@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+.student-item {
+  background: var(--background);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.student-info h4 {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.student-meta {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.attendance-calendar-day {
+  padding: 8px;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.attendance-calendar-day:hover {
+  background: var(--background);
+}
+
+.attendance-calendar-day.has-class {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+
+.attendance-request-item {
+  padding: 20px;
+  background: var(--background);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.request-info h4 {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.request-meta {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.request-reason {
+  background: white;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.document-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--primary);
+  cursor: pointer;
+  margin-top: 8px;
+}
