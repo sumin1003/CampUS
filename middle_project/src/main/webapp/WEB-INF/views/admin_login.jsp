@@ -9,6 +9,9 @@
   <title>관리자 로그인 - CampUS</title>
   <link rel="stylesheet" href="/css/common.css">
   <link rel="stylesheet" href="/css/admin_login_style.css">
+  
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script type="text/javascript" src="/js/hyeyoonJS/admin_login_js.js"></script>
 
 </head>
 <body>
@@ -20,13 +23,13 @@
         <div class="login-subtitle">학사지원팀 로그인</div>
       </div>
 
-      <form action="admin-dashboard.jsp" method="post">
+      <form action="admin_dashboard" method="post">
         <div class="form-group">
           <label class="form-label" for="adminId">관리자 아이디</label>
           <input 
             type="text" 
             id="adminId" 
-            name="adminId"
+            name="admin_id"
             class="form-input" 
             placeholder="관리자 아이디를 입력하세요"
             required
@@ -38,7 +41,7 @@
           <input 
             type="password" 
             id="password" 
-            name="password"
+            name="admin_password"
             class="form-input" 
             placeholder="비밀번호를 입력하세요"
             required
@@ -49,7 +52,7 @@
       </form>
 
       <div class="back-link">
-        <a href="Login.jsp">← 일반 로그인으로 돌아가기</a>
+        <a href="login.jsp">← 일반 로그인으로 돌아가기</a>
       </div>
     </div>
   </div>
