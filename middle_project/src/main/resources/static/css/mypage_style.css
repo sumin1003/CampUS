@@ -1,0 +1,31 @@
+@charset "UTF-8";
+	.verification-status {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .verification-status.verified {
+      background: #d1fae5;
+      color: var(--success);
+    }
+
+    .verification-status.not-verified {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .danger-zone {
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 32px;
+    }
+
+    .danger-zone h3 {
+      color: var(--danger);
+      margin-bottom: 16px;
+    }
