@@ -1,5 +1,5 @@
 package com.example.minwoong.repository;
 
-public class Test {
+public interface MinwoongRepository {
 
 }
