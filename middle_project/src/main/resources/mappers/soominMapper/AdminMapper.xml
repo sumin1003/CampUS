@@ -4,12 +4,12 @@
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 
-<mapper namespace="com.example.soomin.repository.soominMapper.AdminMapper">
+<mapper namespace="mappers.soominMapper.AdminMapper">
 
-	<select id="adminLogin" parameterType="AdminVO" resultType="int">
+	<select id="adminLogin" parameterType="com.example.soomin.domain.AdminVO" resultType="int">
 		SELECT COUNT(*) 
 		FROM ADMIN 
-		WHERE ADMIN_ID=#{admin_id} AND ADMIN_PASSWORD=#{admin_password}
+		WHERE ADMIN_ID=#{admin_id} AND ADMIN_PASSWORD=#{admin_password} 
 	</select>
 
 </mapper>

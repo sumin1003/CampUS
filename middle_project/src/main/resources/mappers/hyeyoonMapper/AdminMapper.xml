@@ -4,9 +4,9 @@
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 
-<mapper namespace="com.example.hyeyoon.repository.hyeyoonMapper.AdminMapper">
+<mapper namespace="mappers.hyeyoonMapper.AdminMapper">
 
-	<select id="adminLogin" parameterType="com.example.hyeyoon.domain.AdminVO" resultType="int">
+	<select id="adminLogin" parameterType="com.example.hyeyooon.domain.AdminVO" resultType="int">
 		SELECT COUNT(*) 
 		FROM ADMIN 
 		WHERE ADMIN_ID=#{admin_id} AND ADMIN_PASSWORD=#{admin_password}
