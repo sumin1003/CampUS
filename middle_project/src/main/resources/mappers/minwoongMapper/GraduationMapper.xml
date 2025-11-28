@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.minwoongMapper.GraduationMapper">
+	<select id="getStudentCredit" parameterType="int" resultType="int">
+		select student_credit from student where student_id = #{studentID}
+	</select>
+	<select id="getStudentGPA" parameterType="int" resultType="com.example.minwoong.domain.MinwoongEnrollVO">
+		select * from enrollment where student_id = #{studentID}
+	</select>
+    
+
+</mapper>

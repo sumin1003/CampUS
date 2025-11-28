@@ -50,6 +50,8 @@
 					<button class="btn btn-primary"
 						onclick="document.getElementById('addCourseModal').classList.add('active')">강의
 						추가</button>
+					<button class="btn btn-outline"
+						onclick="document.getElementById('timeConflictModal').classList.add('active')">시간표충돌</button>
 				</div>
 			</div>
 
