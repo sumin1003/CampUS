@@ -178,6 +178,7 @@
 					<div class="form-group">
 						<input type="text" class="form-input" placeholder="학번 또는 이름으로 검색">
 					</div>
+					<button type="button" class="btn btn-primary">검색하기</button>
 				</div>
 
 				<div class="card">
@@ -187,22 +188,28 @@
 					<form>
 						<div class="grid grid-2">
 							<div class="form-group">
-								<label class="form-label">학번</label> <input type="text"
-									class="form-input" value="20210001" readonly>
+								<label class="form-label">학번</label> 
+								<input type="text"
+									class="form-input" name="student_id" value="20210001" readonly
+								>
 							</div>
 							<div class="form-group">
-								<label class="form-label">이름</label> <input type="text"
-									class="form-input" value="홍길동">
+								<label class="form-label">이름</label> 
+								<input type="text"
+									class="form-input" name="student_name" value="홍길동"
+								>
 							</div>
 							<div class="form-group">
-								<label class="form-label">학과</label> <select class="form-select">
+								<label class="form-label">학과</label> 
+								<select class="form-select" name="major_id">
 									<option>컴퓨터공학과</option>
 									<option>전자공학과</option>
 									<option>기계공학과</option>
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">학년</label> <select class="form-select">
+								<label class="form-label">학년</label> 
+								<select class="form-select" name="student_ay">
 									<option>1학년</option>
 									<option>2학년</option>
 									<option selected>3학년</option>
@@ -210,8 +217,8 @@
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">재학 상태</label> <select
-									class="form-select">
+								<label class="form-label">재학 상태</label> 
+								<select class="form-select" name="student_condition">
 									<option selected>재학</option>
 									<option>휴학</option>
 									<option>졸업</option>
@@ -219,8 +226,9 @@
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">전화번호</label> <input type="tel"
-									class="form-input" value="010-1234-5678">
+								<label class="form-label">전화번호</label> 
+								<input type="tel"
+									class="form-input" name="student_phone" value="010-1234-5678">
 							</div>
 						</div>
 						<button type="submit" class="btn btn-primary">저장하기</button>

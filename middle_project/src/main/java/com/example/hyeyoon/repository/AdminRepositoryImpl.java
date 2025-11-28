@@ -21,7 +21,7 @@ public class AdminRepositoryImpl implements AdminRepository{
 	@Override
 	public int adminLogin(AdminVO vo) {
 		
-		int result = sess.selectOne("AdminMapper.adminLogin", vo);
+		int result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.adminLogin", vo);
 		
 		log.info("[AdminRepositoryImpl - adminLogin() 호출 : "+result);
 		

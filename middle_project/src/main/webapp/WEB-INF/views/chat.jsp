@@ -179,8 +179,9 @@
 			</div>
 			<form>
 				<div class="form-group">
-					<label class="form-label" for="newChatFriendSearch">친구 검색</label> <input
-						type="text" id="newChatFriendSearch" class="form-input"
+					<label class="form-label" for="newChatFriendSearch">친구 검색</label> 
+					<input
+						type="text" id="newChatFriendSearch" class="form-input" name="search_friend"
 						placeholder="채팅할 친구의 학번 또는 이름 입력">
 				</div>
 
@@ -215,7 +216,7 @@
 			<form>
 				<div class="form-group">
 					<label class="form-label" for="friendSearch">학번 또는 이름으로 검색</label>
-					<input type="text" id="friendSearch" class="form-input"
+					<input type="text" id="friendSearch" class="form-input" name="search_friend"
 						placeholder="학번 또는 이름 입력">
 				</div>
 
