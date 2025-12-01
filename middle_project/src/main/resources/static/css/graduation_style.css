@@ -76,22 +76,22 @@
 	font-size: 16px;
 }
 
-.grade-a-plus {
+.A0, .A\+ {
 	background: #d1fae5;
 	color: var(--success);
 }
 
-.grade-a {
+.B\+, .B0 {
 	background: #dbeafe;
 	color: var(--primary);
 }
 
-.grade-b-plus {
+.C\+, .C0 {
 	background: #fef3c7;
 	color: var(--warning);
 }
 
-.grade-b {
+.D\+, .D0, F {
 	background: #fee2e2;
 	color: var(--danger);
 }

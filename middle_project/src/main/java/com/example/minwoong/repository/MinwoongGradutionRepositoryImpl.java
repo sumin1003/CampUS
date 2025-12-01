@@ -1,5 +1,6 @@
 package com.example.minwoong.repository;
 
+import java.util.HashMap;
 import java.util.List;
 
 import org.mybatis.spring.SqlSessionTemplate;
@@ -18,22 +19,36 @@ public class MinwoongGradutionRepositoryImpl implements MinwoongGraduationReposi
 	
 	@Override
 	public int getStudentCredit(Integer studentID) {
-		int studentCredit = 65;
-		//int studentCredit = sess.selectOne("mappers.minwoongMapper.GraduationMapper.getStudentCredit", studentID);
-		//log.info("[[[[[[[[[[[[[[[[[[[Repo Credit 확인하기 : " + studentCredit);
+		int studentCredit = sess.selectOne("mappers.minwoongMapper.GraduationMapper.getStudentCredit", studentID);
 		return studentCredit;
 	}
 
 	
 	@Override
 	public List<MinwoongEnrollVO> getStudentGPA(Integer studentID) {
-		//List<MinwoongEnrollVO> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentGPA", studentID);
-		
-		//for (MinwoongEnrollVO vo : eList) {
-			//log.info("[[[[[[[[[[[[[Repo EnrollVO 값 확인하기 : "+vo.toString());
-		//}
-		
-		return null;
+		//log.info("[[[[[[[[[[[[[[[[[[[[[[[Repo getstudentGPA : " + studentID);
+		List<MinwoongEnrollVO> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentGPA", studentID);
+		//log.info("============== 전체 row 수 = {}", eList.size());
+		/*
+		for (MinwoongEnrollVO vo : eList) {
+			log.info("[[[[[[[[[[[[[Repo EnrollVO 값 확인하기 : "+vo.toString());
+		}
+		*/
+		return eList;
 	}
+	
+	@Override
+	public List<HashMap> getStudentEnrollment(Integer studentID) {
+		//log.info("[[[[[[[[[[[[[[[[[[[[[[[Repo getstudentEnrollment : " + studentID);
+		List<HashMap> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentEnrollment", studentID);
+		//log.info("============== 전체 row 수 = {}", eList.size());
+		/*
+		for (HashMap hm : eList) {
+			log.info("[[[[[[[[[[[[[Repo EnrollVO 값 확인하기 : "+ hm.toString());
+		}
+		*/
+		return eList;
+	}
+	
 	
 }

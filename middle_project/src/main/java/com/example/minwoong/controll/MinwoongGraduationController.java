@@ -1,5 +1,9 @@
 package com.example.minwoong.controll;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,7 +23,9 @@ public class MinwoongGraduationController {
 	
 	@RequestMapping("/graduation")
 	public void graduation(Model m, HttpSession session) {
-		Integer studentID = (Integer) session.getAttribute("studentID");
+		Integer studentID = 20210021;
+		//Integer studentID = (Integer) session.getAttribute("세션에 저장된 Key 값");
+		
 		//학생 Table에서 총 이수 학점 가져오기
 		int studentCredit = graduationService.getStudentCredit(studentID);
 		m.addAttribute("studentCredit", studentCredit);
@@ -27,5 +33,12 @@ public class MinwoongGraduationController {
 		//학생의 GPA 가져오기
 		double studentGPA = graduationService.getStudentGPA(studentID);
 		m.addAttribute("studentGPA", studentGPA);
+		
+		//학기별 수강 과목 리스트 가져오기
+		Map<String, List<HashMap>> semesterMap = graduationService.getStudentEnrollment(studentID);
+		//log.info(semesterMap.toString());
+		m.addAttribute("semesterMap", semesterMap);
+		
+		graduationService.getSemesterGPA(semesterMap);
 	}
 }

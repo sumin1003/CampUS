@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib prefix='c' uri="http://java.sun.com/jsp/jstl/core"%>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -9,7 +10,8 @@
 <title>졸업관리 - CampUS</title>
 <link rel="stylesheet" href="/css/common.css">
 <link rel="stylesheet" href="/css/graduation_style.css">
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="/js/minwoongJS/graduation.js"></script>
 
 </head>
@@ -71,36 +73,26 @@
 					<h3 class="card-title">학기별 성적</h3>
 					<p class="card-description">학기별 이수 과목 및 성적</p>
 				</div>
-
-				<div class="semester-grade-card">
-					<div class="semester-header">
-						<div class="semester-title">2021학년도 1학기</div>
-						<span class="semester-gpa">3.95 / 4.5</span>
-					</div>
-					<div>
-						<div class="course-grade-item">
-							<div class="course-grade-info">
-								<div class="course-grade-name">자료구조</div>
-								<div class="course-grade-details">전공필수 · 3학점</div>
-							</div>
-							<div class="course-grade-badge grade-a-plus">A+</div>
+				<c:forEach var="semesterMap" items="${semesterMap}">
+					<div class="semester-grade-card">
+						<div class="semester-header">
+							<div class="semester-title">${semesterMap.key}학기</div>
+							<span class="semester-gpa">3.95 / 4.5</span>
 						</div>
-						<div class="course-grade-item">
-							<div class="course-grade-info">
-								<div class="course-grade-name">이산수학</div>
-								<div class="course-grade-details">전공필수 · 3학점</div>
-							</div>
-							<div class="course-grade-badge grade-a">A0</div>
-						</div>
-						<div class="course-grade-item">
-							<div class="course-grade-info">
-								<div class="course-grade-name">프로그래밍기초</div>
-								<div class="course-grade-details">전공필수 · 3학점</div>
-							</div>
-							<div class="course-grade-badge grade-a-plus">A+</div>
+						<div>
+							<c:forEach var="hashMap" items="${semesterMap.value}">
+								<div class="course-grade-item">
+									<div class="course-grade-info">
+										<div class="course-grade-name">${hashMap.COURSE_NAME }</div>
+										<div class="course-grade-details">${hashMap.MAJOR_CORE} · ${hashMap.COURSE_CREDIT }학점</div>
+									</div>
+									<div class="course-grade-badge ${hashMap.ENROLL_GRADE }">${hashMap.ENROLL_GRADE }</div>
+								</div>
+							</c:forEach>
 						</div>
 					</div>
-				</div> <!-- end of semester-grade-card  -->
+					<!-- end of semester-grade-card  -->
+				</c:forEach>
 			</div>
 		</div>
 	</main>

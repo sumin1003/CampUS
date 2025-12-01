@@ -5,11 +5,18 @@
 
 <mapper namespace="mappers.minwoongMapper.GraduationMapper">
 	<select id="getStudentCredit" parameterType="int" resultType="int">
-		select student_credit from student where student_id = #{studentID}
+		select member_credit from member where member_number = #{memberNumber}
 	</select>
 	<select id="getStudentGPA" parameterType="int" resultType="com.example.minwoong.domain.MinwoongEnrollVO">
-		select * from enrollment where student_id = #{studentID}
+		select enroll_grade from ENROLLMENT where member_number = #{memberNumber} and enroll_grade != 'N'
 	</select>
-    
+    <select id="getStudentEnrollment" parameterType="int" resultType="hashmap">
+    	select o.OPEN_SEMESTER, c.COURSE_NAME, c.COURSE_CREDIT, c.MAJOR_CORE, e.ENROLL_GRADE
+		from member m
+		join ENROLLMENT e on m.MEMBER_NUMBER = e.MEMBER_NUMBER
+		join OPEN_COURSE o on o.OPEN_ID = e.open_id
+		join COURSE c on c.COURSE_ID = o.COURSE_ID
+		where m.MEMBER_NUMBER = #{memberNumber}
+    </select>
 
 </mapper>
