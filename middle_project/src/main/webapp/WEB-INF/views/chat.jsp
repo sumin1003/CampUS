@@ -11,6 +11,9 @@
 	
 	<link rel="stylesheet" href="/css/common.css">
 	<link rel="stylesheet" href="/css/chat_style.css">
+	
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+	<script type="text/javascript" src="/js/hyeyoonJS/chat_js.js"></script>
 
 </head>
 <body>
@@ -30,7 +33,7 @@
 			</nav>
 			<div class="user-menu">
 				<div class="user-info">
-					<div class="user-name">홍길동</div>
+					<div class="user-name">${sessionScope.id}</div>
 					<div class="user-role">20210001 · 컴퓨터공학과</div>
 				</div>
 				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
