@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/css/common.css">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/course_detail_style.css">
-
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
   <header class="header">
@@ -32,8 +32,8 @@
           <div class="user-name">홍길동</div>
           <div class="user-role">20210001 · 컴퓨터공학과</div>
         </div>
-        <a href="mypage.jsp" class="btn btn-outline">마이페이지</a>
-        <a href="login.jsp" class="btn btn-outline">로그아웃</a>
+        <a href="mypage.jsp" class="btn btn-outline">마이페이지</a><!-- 빈칸발견 -->
+        <a href="login.jsp" class="btn btn-outline">로그아웃</a><!-- 빈칸발견 -->
       </div>
     </div>
   </header>
@@ -41,7 +41,7 @@
   <main class="main-content">
     <div class="container">
       <div class="course-detail-container">
-        <button class="btn btn-outline" onclick="window.history.back()" style="margin-bottom: 20px;">← 뒤로가기</button>
+        <button class="btn btn-outline" onclick="window.history.back()" style="margin-bottom: 20px;">← 뒤로가기</button><!-- 빈칸발견 -->
 
         <div class="course-detail-header">
           <div class="course-detail-title">데이터베이스시스템</div>
@@ -62,7 +62,7 @@
           <div class="course-info-card">
             <div class="course-info-label">강의 종류</div>
             <div class="course-info-value">
-              <span class="badge badge-primary">전공필수</span>
+              <span class="badge badge-primary">전공필수</span><!-- 빈칸발견 -->
             </div>
           </div>
 
@@ -85,7 +85,7 @@
         <div class="rating-section">
           <div class="rating-header">
             <h3 style="font-weight: 600; font-size: 20px;">강의평</h3>
-            <button class="btn btn-primary" onclick="showTab('modal')">강의평 작성</button>
+            <button class="btn btn-primary" onclick="showTab('modal')">강의평 작성</button><!-- 빈칸발견 -->
           </div>
 
           <div class="rating-score">
@@ -181,8 +181,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline">취소</button>
-        <button class="btn btn-primary">작성 완료</button>
+        <button class="btn btn-outline">취소</button><!-- 빈칸발견 -->
+        <button class="btn btn-primary">작성 완료</button><!-- 빈칸발견 -->
       </div>
     </div>
   </div>

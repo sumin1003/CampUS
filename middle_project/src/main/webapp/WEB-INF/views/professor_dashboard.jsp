@@ -9,7 +9,7 @@
   <title>교수 대시보드 - CampUS</title>
   <link rel="stylesheet" href="/css/common.css">
   <link rel="stylesheet" href="/css/professor_dashboard_style.css">
-  
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
   <header class="header">
@@ -25,7 +25,7 @@
           <div class="user-name">김교수</div>
           <div class="user-role">컴퓨터공학과</div>
         </div>
-        <a href="login.jsp" class="btn btn-outline">로그아웃</a>
+        <a href="login.jsp" class="btn btn-outline">로그아웃</a><!-- 빈칸발견 -->
       </div>
     </div>
   </header>
@@ -37,10 +37,10 @@
         <p class="page-description">담당 강의 및 지도학생 관리</p>
       </div>
 
-      <div class="grid grid-3">
+      <div class="grid grid-3"><!-- 빈칸발견 -->
         <div class="card">
           <div class="stat-card">
-            <div class="stat-icon primary">📚</div>
+            <div class="stat-icon primary">📚</div><!-- 빈칸발견 -->
             <div>
               <div class="stat-value">3</div>
               <div class="stat-label">담당 강의</div>
@@ -50,7 +50,7 @@
 
         <div class="card">
           <div class="stat-card">
-            <div class="stat-icon warning">👥</div>
+            <div class="stat-icon warning">👥</div><!-- 빈칸발견 -->
             <div>
               <div class="stat-value">125</div>
               <div class="stat-label">수강 학생</div>
@@ -60,7 +60,7 @@
 
         <div class="card">
           <div class="stat-card">
-            <div class="stat-icon success">🎓</div>
+            <div class="stat-icon success">🎓</div><!-- 빈칸발견 -->
             <div>
               <div class="stat-value">15</div>
               <div class="stat-label">지도학생</div>
@@ -71,7 +71,7 @@
 
       <div class="tabs">
         <ul class="tab-list">
-          <li><button class="tab-button active" onclick="showTab('courses')">담당 강의</button></li>
+          <li><button class="tab-button active" onclick="showTab('courses')">담당 강의</button></li><!-- 빈칸발견 -->
           <li><button class="tab-button" onclick="showTab('attendance')">출석 관리</button></li>
           <li><button class="tab-button" onclick="showTab('grades')">성적 관리</button></li>
           <li><button class="tab-button" onclick="showTab('advisee')">지도학생 관리</button></li>

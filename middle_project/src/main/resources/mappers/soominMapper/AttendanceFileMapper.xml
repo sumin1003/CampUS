@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.soomin.repository.AttendanceFileRepository">
+	<insert id='insertFile' parameterType='com.example.soomin.domain.AttendanceFileVO'>
+		INSERT INTO ATTEND_FILE (
+		    ATTEND_FILE_ID,
+		    ATTEND_ID,
+		    ATTEND_FILE_SAVEPATH,
+		    ATTEND_FILE_MD5,
+		    ATTEND_FILE_REASON,
+		    ATTEND_FILE_ORIGIN
+		) VALUES (
+		    SEQ_ATTEND_FILE.NEXTVAL,
+		    #{attendId,jdbcType=INTEGER},
+		    #{attendFileSavepath,jdbcType=VARCHAR},
+		    #{attendFileMD5,jdbcType=VARCHAR},
+		    #{attendFileReason,jdbcType=VARCHAR},
+		    #{attendFileOrigin,jdbcType=VARCHAR}
+		)
+	</insert>
+     
+</mapper>
