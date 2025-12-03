@@ -77,7 +77,7 @@
 					<div class="semester-grade-card">
 						<div class="semester-header">
 							<div class="semester-title">${semesterMap.key}학기</div>
-							<span class="semester-gpa">3.95 / 4.5</span>
+							<span class="semester-gpa">${semesterGpaMap[semesterMap.key]} / 4.5</span>
 						</div>
 						<div>
 							<c:forEach var="hashMap" items="${semesterMap.value}">

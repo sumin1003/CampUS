@@ -6,7 +6,7 @@ import java.util.List;
 import com.example.minwoong.domain.MinwoongEnrollVO;
 
 public interface MinwoongGraduationRepository {
-	int getStudentCredit(Integer studentID);
-	List<MinwoongEnrollVO> getStudentGPA(Integer studentID);
+	List<HashMap> getStudentCredit(Integer studentID);
+	List<HashMap> getStudentGPA(Integer studentID);
 	List<HashMap> getStudentEnrollment(Integer studentID);
 }

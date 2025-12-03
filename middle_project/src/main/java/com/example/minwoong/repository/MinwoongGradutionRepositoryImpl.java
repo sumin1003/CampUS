@@ -18,16 +18,16 @@ public class MinwoongGradutionRepositoryImpl implements MinwoongGraduationReposi
 	private SqlSessionTemplate sess;
 	
 	@Override
-	public int getStudentCredit(Integer studentID) {
-		int studentCredit = sess.selectOne("mappers.minwoongMapper.GraduationMapper.getStudentCredit", studentID);
-		return studentCredit;
+	public List<HashMap> getStudentCredit(Integer studentID) {
+		List<HashMap> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentCredit", studentID);
+		return eList;
 	}
 
 	
 	@Override
-	public List<MinwoongEnrollVO> getStudentGPA(Integer studentID) {
+	public List<HashMap> getStudentGPA(Integer studentID) {
 		//log.info("[[[[[[[[[[[[[[[[[[[[[[[Repo getstudentGPA : " + studentID);
-		List<MinwoongEnrollVO> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentGPA", studentID);
+		List<HashMap> eList = sess.selectList("mappers.minwoongMapper.GraduationMapper.getStudentGPA", studentID);
 		//log.info("============== 전체 row 수 = {}", eList.size());
 		/*
 		for (MinwoongEnrollVO vo : eList) {

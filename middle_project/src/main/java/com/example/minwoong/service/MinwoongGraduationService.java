@@ -8,5 +8,5 @@ public interface MinwoongGraduationService {
 	int getStudentCredit(Integer studentID);
 	double getStudentGPA(Integer studentID);
 	Map<String, List<HashMap>> getStudentEnrollment(Integer studentID);
-	void getSemesterGPA(Map<String, List<HashMap>> semesterMap);
+	Map<String, String> getSemesterGPA(Map<String, List<HashMap>> semesterMap);
 }

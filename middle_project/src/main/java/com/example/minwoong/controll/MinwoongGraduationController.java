@@ -24,7 +24,7 @@ public class MinwoongGraduationController {
 	@RequestMapping("/graduation")
 	public void graduation(Model m, HttpSession session) {
 		Integer studentID = 20210021;
-		//Integer studentID = (Integer) session.getAttribute("세션에 저장된 Key 값");
+		//Integer studentID = (Integer) session.getAttribute("member_number");
 		
 		//학생 Table에서 총 이수 학점 가져오기
 		int studentCredit = graduationService.getStudentCredit(studentID);
@@ -39,6 +39,7 @@ public class MinwoongGraduationController {
 		//log.info(semesterMap.toString());
 		m.addAttribute("semesterMap", semesterMap);
 		
-		graduationService.getSemesterGPA(semesterMap);
+		Map<String, String> semesterGpaMap = graduationService.getSemesterGPA(semesterMap);
+		m.addAttribute("semesterGpaMap", semesterGpaMap);
 	}
 }
