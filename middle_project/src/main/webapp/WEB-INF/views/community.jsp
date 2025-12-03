@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -56,6 +57,7 @@
           <input 
             type="text" 
             class="form-input search-input" 
+            name="keyword"
             placeholder="게시글 검색"
           >
         </div>
@@ -63,17 +65,62 @@
 
       <div class="tabs">
         <ul class="tab-list">
-          <li><button class="tab-button active">전체</button></li>
-          <li><button class="tab-button">스터디</button></li>
-          <li><button class="tab-button">질문</button></li>
-          <li><button class="tab-button">동아리</button></li>
-          <li><button class="tab-button">맛집</button></li>
-          <li><button class="tab-button">🛒마타</button></li>
-          <li><button class="tab-button">🎋대타</button></li>
+          <li><button class="tab-button active"data-category="">전체</button></li>
+          <li><button class="tab-button" data-category="스터디">스터디</button></li>
+          <li><button class="tab-button" data-category="질문">질문</button></li>
+          <li><button class="tab-button" data-category="동아리">동아리</button></li>
+          <li><button class="tab-button" data-category="맛집">맛집</button></li>
+          <li><button class="tab-button" data-category="마타">🛒마타</button></li>
+          <li><button class="tab-button" data-category="대타">🎋대타</button></li>
         </ul>
       </div>
+      
+     <div id="post-list-area">
+      <c:forEach var="post" items="${postList}">
+    <div class="post-card" onclick="location.href='/post_detail?postId=${post.post_id}'">
+        <div class="post-header">
+           <c:set var="badgeClass">
+    <c:choose>
+        <c:when test="${post.post_category == '스터디'}">badge-primary</c:when>
+        <c:when test="${post.post_category == '질문'}">badge-success</c:when>
+        <c:when test="${post.post_category == '동아리'}">badge-danger</c:when>
+        <c:when test="${post.post_category == '맛집'}">badge-warning</c:when>
+        <c:when test="${post.post_category == '마타'}">badge-primary</c:when>
+        <c:when test="${post.post_category == '대타'}">badge-success</c:when>
+        <c:otherwise>badge-primary</c:otherwise>
+    </c:choose>
+</c:set>
 
-      <div class="post-card" onclick="window.location.href='post-detail.jsp'">
+<span class="badge ${badgeClass}">
+    <c:choose>
+        <c:when test="${post.post_category == '스터디'}">스터디</c:when>
+        <c:when test="${post.post_category == '질문'}">질문</c:when>
+        <c:when test="${post.post_category == '동아리'}">동아리</c:when>
+        <c:when test="${post.post_category == '맛집'}">맛집</c:when>
+        <c:when test="${post.post_category == '마타'}">마타</c:when>
+        <c:when test="${post.post_category == '대타'}">대타</c:when>
+        <c:otherwise>${post.post_category}</c:otherwise>
+    </c:choose>
+</span>
+
+        </div>
+        <div class="post-title">${post.post_title}</div>
+        <div class="post-content">${post.post_content}</div>
+        <div class="post-footer">
+            <div class="post-author">
+                <span>${post.post_nickname}</span>
+                <span>${post.post_date}</span>
+            </div>
+            <div class="post-stats">
+                <span>👍 ${post.post_like}</span>
+                <span>💬 ${post.comment_count}</span>
+                <span>👁 ${post.post_view}</span>
+            </div>
+        </div>
+    </div>
+</c:forEach>
+</div>
+		<!--   <div class="post-card" onclick="window.location.href='post-detail.jsp'">
         <div class="post-header">
           <span class="badge badge-primary">스터디</span>
         </div>
@@ -146,9 +193,11 @@
             <span>💬 18</span>
             <span>👁 421</span>
           </div>
-        </div>
-      </div>
-    </div>
+	
+
+    
+        </div> -->
+  
   </main>
 
   <div id="writePostModal" class="modal">
@@ -156,38 +205,38 @@
       <div class="modal-header">
         <h3 class="modal-title">게시글 작성</h3>
       </div>
-      <form>
+      <form action="/community/write" method="post" enctype="multipart/form-data">
         <div class="form-group">
           <label class="form-label" for="nickname">닉네임</label>
-          <input type="text" id="nickname" class="form-input" placeholder="게시글에 표시될 닉네임" value="길동이">
+          <input type="text" id="nickname" name="nickname" class="form-input" placeholder="게시글에 표시될 닉네임" value="길동이">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="category">카테고리</label>
-          <select id="category" class="form-select">
+          <select id="category" name="category" class="form-select">
             <option value="">카테고리 선택</option>
-            <option value="study">스터디</option>
-            <option value="question">질문</option>
-            <option value="club">동아리</option>
-            <option value="food">맛집</option>
-            <option value="food">🛒마타</option>
-            <option value="food">🎋대타</option>
+            <option value="스터디">스터디</option>
+            <option value="질문">질문</option>
+            <option value="동아리">동아리</option>
+            <option value="맛집">맛집</option>
+            <option value="마타">🛒마타</option>
+            <option value="대타">🎋대타</option>
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="title">제목</label>
-          <input type="text" id="title" class="form-input" placeholder="제목을 입력하세요">
+          <input type="text" id="title" name="title" class="form-input" placeholder="제목을 입력하세요">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="content">내용</label>
-          <textarea id="content" class="form-textarea" style="min-height: 200px;" placeholder="내용을 입력하세요"></textarea>
+          <textarea id="content" name="content" class="form-textarea" style="min-height: 200px;" placeholder="내용을 입력하세요"></textarea>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="images">이미지 첨부</label>
-          <input type="file" id="images" class="form-input" accept="image/*" multiple>
+          <input type="file" id="images" name="images" class="form-input" accept="image/*" multiple>
           <p style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">최대 5개까지 첨부 가능합니다.</p>
         </div>
 
@@ -198,5 +247,6 @@
       </form>
     </div>
   </div>
+  <script src="/js/minjungJS/minjung_community.js"></script>
 </body>
 </html>
