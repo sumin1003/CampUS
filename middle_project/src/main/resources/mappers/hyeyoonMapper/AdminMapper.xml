@@ -12,4 +12,13 @@
 		WHERE ADMIN_ID=#{admin_id} AND ADMIN_PASSWORD=#{admin_password}
 	</select>
 	
+	<select id="getMajorTotalStudent" resultType="hashmap">
+		SELECT COUNT(M.MEMBER_NUMBER) TOTAL_MEMBER
+		     , MJ.MAJOR_NAME MAJOR_NAME
+		FROM MEMBER M
+		JOIN MAJOR MJ ON M.MAJOR_ID = MJ.MAJOR_ID
+		WHERE MEMBER_NUMBER BETWEEN 11000000 AND 79000000
+		GROUP BY M.MAJOR_ID, MJ.MAJOR_NAME
+	</select>
+	
 </mapper>

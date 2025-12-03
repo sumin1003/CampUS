@@ -58,6 +58,131 @@
    background: var(--background);
    border-radius: 8px;
  }
+ 
+ 
+ /* Bar Chart - 가로 스크롤 버전 */
+.bar-chart-container {
+  height: 300px;
+  overflow-x: auto;           /* 가로 스크롤 */
+  overflow-y: hidden;
+  background: var(--background);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+}
+
+.bar-chart-container::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 1px;
+  background: var(--border);
+  z-index: 10;
+}
+
+.bar-chart-container::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  height: 1px;
+  background: var(--border);
+  z-index: 10;
+}
+
+.bar-chart-bar-wrapper {
+  display: flex;
+  flex-direction: row;        /* 가로 배열 */
+  gap: 30px;
+  width: max-content;         /* 내용만큼 넓어짐 */
+  height: 100%;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 1px;
+  align-items: flex-end;      /* 아래 정렬 */
+}
+
+.bar-chart-bar {
+/*   width: 30px;
+  min-height: 20px;
+  max-height: 250px;
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease-out;
+  position: relative;
+  flex-shrink: 0;    */          /* 크기 유지 */
+    width: 30px;
+  background: var(--primary);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease-out, transform 0.2s ease;  /* transform 추가 */
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* .bar-chart-bar:hover {
+  transform: scale(1.1);
+  z-index: 20;
+} */
+
+.bar-chart-bar-label {
+  /* position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 500; */
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  max-width: 60px;           /* 2-1. 평소 축약 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+
+/* 호버시: 전체 학과명 표시 */
+.bar-chart-bar:hover .bar-chart-bar-label {
+  min-width: 100px;
+  overflow: visible;
+  text-overflow: clip;
+  opacity: 1;
+  font-size: 13px;
+  bottom: 10px;
+  background: var(--background);
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.bar-chart-bar-value {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 700;
+  background: var(--background);
+  padding: 2px 6px;
+  border-radius: 4px;
+  /* box-shadow: 0 1px 3px rgba(0,0,0,0.1); */
+}
+
     
     
     
@@ -390,4 +515,6 @@
   .time-selector .form-input {
     width: 100%;
   }
+  
+  
 }

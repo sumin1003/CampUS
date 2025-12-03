@@ -1,5 +1,8 @@
 package com.example.hyeyoon.service;
 
+import java.util.HashMap;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +22,12 @@ public class AdminServiceImpl implements AdminService{
 	public int adminLogin(AdminVO vo) {
 		
 		return adminRepo.adminLogin(vo);
+	}
+	
+	
+	// 관리자 통계 대시보드 - 학과별 학생 총 수
+	public List<HashMap> getMajorTotalStudent() {
+		return adminRepo.getMajorTotalStudent();
 	}
 
 }

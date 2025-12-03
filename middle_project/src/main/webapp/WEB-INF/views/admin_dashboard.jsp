@@ -1,6 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 
+<!-- JSTL core 라이브러리 설정 -->
+<%@ taglib prefix='c' uri="http://java.sun.com/jsp/jstl/core" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -839,7 +842,7 @@
 				</div>
 			</div>
 
-			<div id="stats-tab" class="tab-content">
+			<!-- <div id="stats-tab" class="tab-content">
 				<div class="grid grid-2">
 					<div class="card">
 						<div class="card-header">
@@ -871,6 +874,7 @@
 						<div class="card-header">
 							<h3 class="card-title">학기 개설 강의 수</h3>
 						</div>
+						
 						<div class="bar-chart-container">
 							<div class="bar-chart-bar-wrapper">
 								<div class="bar-chart-bar" style="height: 70%;">
@@ -887,6 +891,7 @@
 								</div>
 							</div>
 						</div>
+						
 					</div>
 
 					<div class="card" style="grid-column: span 2;">
@@ -936,7 +941,159 @@
 						</table>
 					</div>
 				</div>
-			</div>
+			</div> -->
+			
+			<div id="stats-tab" class="tab-content">
+				  <div class="grid grid-2">
+				    
+				    <!-- 1. 학과별 학생 분포 (가로 스크롤) -->
+				    <div class="card">
+				      <div class="card-header">
+				        <h3 class="card-title">학과별 학생 분포</h3>
+				      </div>
+				      <div class="bar-chart-container" data-chart-type="department">
+				        <div class="bar-chart-bar-wrapper" id="deptChart">
+				        	<c:forEach var="m" items="${mts}">
+				        		<div class="bar-chart-bar" style="height: 70%;">
+									<span class="bar-chart-bar-value">${m.TOTAL_MEMBER}</span> 
+									<span class="bar-chart-bar-label">전자</span>
+								</div>
+				        	</c:forEach>
+				          <!-- <div class="bar-chart-bar" style="height: 80%;">
+									<span class="bar-chart-bar-value">342</span> <span
+										class="bar-chart-bar-label">컴퓨터</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 70%;">
+									<span class="bar-chart-bar-value">298</span> <span
+										class="bar-chart-bar-label">전자</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 65%;">
+									<span class="bar-chart-bar-value">276</span> <span
+										class="bar-chart-bar-label">기계</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 75%;">
+									<span class="bar-chart-bar-value">318</span> <span
+										class="bar-chart-bar-label">경영</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 80%;">
+									<span class="bar-chart-bar-value">342</span> <span
+										class="bar-chart-bar-label">컴퓨터</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 70%;">
+									<span class="bar-chart-bar-value">298</span> <span
+										class="bar-chart-bar-label">전자</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 65%;">
+									<span class="bar-chart-bar-value">276</span> <span
+										class="bar-chart-bar-label">기계</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 75%;">
+									<span class="bar-chart-bar-value">318</span> <span
+										class="bar-chart-bar-label">경영경영경영경영경영경영경영</span>
+								</div> -->
+				        </div>
+				      </div>
+				    </div>
+				
+				    <!-- 2. 학기 개설 강의 수 (가로 스크롤) -->
+				    <div class="card">
+				      <div class="card-header">
+				        <h3 class="card-title">학기 개설 강의 수</h3>
+				      </div>
+				      <div class="bar-chart-container" data-chart-type="semester">
+				        <div class="bar-chart-bar-wrapper" id="semesterChart">
+				          <!-- JS로 동적 생성 -->
+				          <div class="bar-chart-bar" style="height: 70%;">
+									<span class="bar-chart-bar-value">120</span> <span
+										class="bar-chart-bar-label">2023-1</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 85%;">
+								<span class="bar-chart-bar-value">145</span> <span
+									class="bar-chart-bar-label">2023-2</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 90%;">
+								<span class="bar-chart-bar-value">156</span> <span
+									class="bar-chart-bar-label">2024-1</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 70%;">
+								<span class="bar-chart-bar-value">120</span> <span
+									class="bar-chart-bar-label">2023-1</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 85%;">
+								<span class="bar-chart-bar-value">145</span> <span
+									class="bar-chart-bar-label">2023-2</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 90%;">
+								<span class="bar-chart-bar-value">156</span> <span
+									class="bar-chart-bar-label">2024-1</span>
+							</div>
+							<div class="bar-chart-bar" style="height: 70%;">
+									<span class="bar-chart-bar-value">120</span> <span
+										class="bar-chart-bar-label">2023-1</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 85%;">
+									<span class="bar-chart-bar-value">145</span> <span
+										class="bar-chart-bar-label">2023-2</span>
+								</div>
+								<div class="bar-chart-bar" style="height: 90%;">
+									<span class="bar-chart-bar-value">156</span> <span
+										class="bar-chart-bar-label">2024-1</span>
+								</div>
+				        </div>
+				      </div>
+				    </div>
+				
+				    <!-- 3. 전공별 학생 평균 성적 (테이블은 그대로) -->
+				    <div class="card" style="grid-column: span 2;">
+				      <div class="card-header">
+				        <h3 class="card-title">전공별 학생 평균 성적 (학년별)</h3>
+				      </div>
+				      <table class="table" id="gradeTable">
+				        <!-- JS로 동적 생성 또는 JSP 데이터 바인딩 -->
+				        <thead>
+								<tr>
+									<th>학과</th>
+									<th>1학년</th>
+									<th>2학년</th>
+									<th>3학년</th>
+									<th>4학년</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td>컴퓨터공학과</td>
+									<td>3.5</td>
+									<td>3.6</td>
+									<td>3.7</td>
+									<td>3.8</td>
+								</tr>
+								<tr>
+									<td>전자공학과</td>
+									<td>3.4</td>
+									<td>3.5</td>
+									<td>3.6</td>
+									<td>3.7</td>
+								</tr>
+								<tr>
+									<td>기계공학과</td>
+									<td>3.3</td>
+									<td>3.4</td>
+									<td>3.5</td>
+									<td>3.6</td>
+								</tr>
+								<tr>
+									<td>경영학과</td>
+									<td>3.6</td>
+									<td>3.7</td>
+									<td>3.8</td>
+									<td>3.9</td>
+								</tr>
+							</tbody>
+				      </table>
+				    </div>
+				  </div>
+				</div>
+							
 		</div>
 	</main>
 
