@@ -6,13 +6,47 @@
 
 <mapper namespace="mappers.hyeyoonMapper.FriendsMapper">
 
-	<select id="getFriendsList" parameterType="com.example.hyeyooon.domain.MemberVO" resultType="com.example.hyeyooon.domain.MemberVO">
-		SELECT *
-		FROM MEMBER 
-		WHERE MEMBER_NUMBER IN (SELECT USER2 FROM FRIENDS WHERE USER1 = ${member_number}
+	<select id="getFriendsList" parameterType="Integer" resultType="hashmap">
+		SELECT M.MEMBER_NUMBER MEMBER_NUMBER 
+		      , M.SNS_ID SNS_ID
+		      , M.MEMBER_ID MEMBER_ID
+		      , M.MEMBER_EMAIL MEMBER_EMAIL
+		      , M.MEMBER_PHONE MEMBER_PHONE
+		      , M.MEMBER_PASSWORD MEMBER_PASSWORD
+		      , M.MAJOR_ID MAJOR_ID
+		      , M.MEMBER_CONDITION MEMBER_CONDITION
+		      , M.MEMBER_AY MEMBER_AY
+		      , M.MEMBER_CREDIT MEMBER_CREDIT
+		      , M.MEMBER_MENTOR MEMBER_MENTOR
+		      , M.MEMBER_ROLE MEMBER_ROLE
+		      , M.MEMBER_NAME MEMBER_NAME
+		      , MJ.MAJOR_NAME MAJOR_NAME
+		FROM MEMBER M
+		INNER JOIN MAJOR MJ ON (M.MAJOR_ID = MJ.MAJOR_ID) 
+		WHERE MEMBER_NUMBER IN (SELECT USER2 FROM FRIENDS WHERE USER1 = 20210028
 		                        UNION
-		                        SELECT USER1 FROM FRIENDS WHERE USER2 = ${member_number}
-		                        );
+		                        SELECT USER1 FROM FRIENDS WHERE USER2 = 20210028
+		                        )
+	</select>
+	
+	<select id="searchFriends" parameterType="Integer" resultType="hashmap">
+		SELECT M.MEMBER_NUMBER MEMBER_NUMBER 
+		      , M.SNS_ID SNS_ID
+		      , M.MEMBER_ID MEMBER_ID
+		      , M.MEMBER_EMAIL MEMBER_EMAIL
+		      , M.MEMBER_PHONE MEMBER_PHONE
+		      , M.MEMBER_PASSWORD MEMBER_PASSWORD
+		      , M.MAJOR_ID MAJOR_ID
+		      , M.MEMBER_CONDITION MEMBER_CONDITION
+		      , M.MEMBER_AY MEMBER_AY
+		      , M.MEMBER_CREDIT MEMBER_CREDIT
+		      , M.MEMBER_MENTOR MEMBER_MENTOR
+		      , M.MEMBER_ROLE MEMBER_ROLE
+		      , M.MEMBER_NAME MEMBER_NAME
+		      , MJ.MAJOR_NAME MAJOR_NAME
+		FROM MEMBER M
+		INNER JOIN MAJOR MJ ON (M.MAJOR_ID = MJ.MAJOR_ID) 
+		WHERE MEMBER_NUMBER = #{mNum} AND MEMBER_NUMBER BETWEEN 11000000 AND 79000000
 	</select>
 	
 </mapper>

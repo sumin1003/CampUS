@@ -1,6 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 
+<!-- JSTL core 라이브러리 설정 -->
+<%@ taglib prefix='c' uri="http://java.sun.com/jsp/jstl/core" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -218,13 +221,13 @@
 			</div>
 			<form>
 				<div class="form-group">
-					<label class="form-label" for="friendSearch">학번 또는 이름으로 검색</label>
+					<label class="form-label" for="friendSearch">학번으로 친구 검색</label>
 					<input type="text" id="friendSearch" class="form-input" name="search_friend"
-						placeholder="학번 또는 이름 입력">
+						placeholder="학번 입력">
 				</div>
 
 				<div style="margin: 20px 0;">
-					<div
+					<!-- <div
 						style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
 						<div
 							style="display: flex; justify-content: space-between; align-items: center;">
@@ -235,7 +238,7 @@
 							</div>
 							<button type="button" class="btn btn-primary">추가</button>
 						</div>
-					</div>
+					</div> -->
 				</div>
 
 				<div class="modal-footer">
@@ -253,56 +256,7 @@
 			</div>
 
 			<div style="max-height: 400px; overflow-y: auto;">
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center;">
-						<div style="display: flex; align-items: center; gap: 12px;">
-							<div
-								style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">김</div>
-							<div>
-								<div style="font-weight: 600;">김철수</div>
-								<div style="color: var(--text-secondary); font-size: 14px;">20210002
-									· 컴퓨터공학과</div>
-							</div>
-						</div>
-						<button type="button" class="btn btn-outline">삭제</button>
-					</div>
-				</div>
-
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center;">
-						<div style="display: flex; align-items: center; gap: 12px;">
-							<div
-								style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">이</div>
-							<div>
-								<div style="font-weight: 600;">이영희</div>
-								<div style="color: var(--text-secondary); font-size: 14px;">20210015
-									· 전자공학과</div>
-							</div>
-						</div>
-						<button type="button" class="btn btn-outline">삭제</button>
-					</div>
-				</div>
-
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center;">
-						<div style="display: flex; align-items: center; gap: 12px;">
-							<div
-								style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">박</div>
-							<div>
-								<div style="font-weight: 600;">박민수</div>
-								<div style="color: var(--text-secondary); font-size: 14px;">20210045
-									· 컴퓨터공학과</div>
-							</div>
-						</div>
-						<button type="button" class="btn btn-outline">삭제</button>
-					</div>
-				</div>
+				<!-- 에이젝스로 친구리스트 출력 -->
 			</div>
 
 			<div class="modal-footer">
