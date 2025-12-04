@@ -39,6 +39,7 @@ public class MinwoongGraduationController {
 		//log.info(semesterMap.toString());
 		m.addAttribute("semesterMap", semesterMap);
 		
+		//학기별 수강 과목 리스트 기반 학기별 GPA계산
 		Map<String, String> semesterGpaMap = graduationService.getSemesterGPA(semesterMap);
 		m.addAttribute("semesterGpaMap", semesterGpaMap);
 	}
