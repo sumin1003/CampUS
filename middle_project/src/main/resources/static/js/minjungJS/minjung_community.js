@@ -42,7 +42,7 @@ function loadPostList(category = "", keyword = "") {
                 const badgeClass = getBadgeClass(post.post_category);
 
                 html += `
-                <div class="post-card" onclick="location.href='/post_detail?postId=${post.post_id}'">
+                <div class="post-card" onclick="location.href='/post_detail?post_Id=${post.post_id}'">
                     <div class="post-header">
                         <span class="badge ${badgeClass}">${post.post_category ? post.post_category : ''}</span>
                     </div>

@@ -48,33 +48,41 @@
         <div class="post-detail-card">
           <div class="post-detail-header">
             <div style="margin-bottom: 12px;">
-              <span class="badge badge-primary">스터디</span>
+              <span class="badge badge-primary">${post.post_category}</span>
             </div>
-            <h1 class="post-detail-title">중간고사 스터디 모집합니다</h1>
+            <h1 class="post-detail-title">${post.post_title}</h1>
             <div class="post-detail-meta">
               <div class="post-detail-author">
-                <span>길동이</span>
-                <span>2024.01.15 14:30</span>
+                <span>${post.post_nickname}</span>
+                <span>${post.post_date}</span>
               </div>
               <div class="post-detail-stats">
-                <span>👍 24</span>
-                <span>💬 8</span>
-                <span>👁 156</span>
+                <span>👍  ${post.post_like}</span>
+                <span>💬 0</span>  <!-- 댓글 기능은 나중에 -->
+                <span>👁 ${post.post_view}</span>
               </div>
             </div>
           </div>
 
           <div class="post-detail-content">
-            <p>데이터베이스 과목 같이 공부하실 분 구합니다.</p>
+          ${post.post_content}
+          
+           <!--  <p>데이터베이스 과목 같이 공부하실 분 구합니다.</p>
             <p>주 2회 정도 만나서 공부하려고 합니다.</p>
             <p>중간고사 대비해서 함께 준비하면 좋을 것 같아요!</p>
-            <p>관심있으신 분들은 댓글 남겨주세요 😊</p>
-          </div>
+            <p>관심있으신 분들은 댓글 남겨주세요 😊</p> -->
+        
 
-          <div class="post-detail-images">
+         <!--  <div class="post-detail-images">
             <div class="post-detail-image"></div>
             <div class="post-detail-image"></div>
-          </div>
+          </div> -->
+          
+      <c:forEach var="file" items="${post.fileList}">
+   		 <img src="/minjung_files/community/${file.post_file_md5}"
+         style="max-width: 100%; border-radius: 8px; margin-bottom: 12px;" />
+		</c:forEach>
+
 
           <div class="post-detail-actions">
             <button class="btn btn-primary">👍 좋아요 24</button>

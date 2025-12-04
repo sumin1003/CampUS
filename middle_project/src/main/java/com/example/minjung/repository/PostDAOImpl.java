@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 
 import com.example.minjung.domain.*;
 
+
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Repository
 public class PostDAOImpl implements PostDAO {
 
@@ -28,4 +31,21 @@ public class PostDAOImpl implements PostDAO {
         System.out.println("===> Mybatis getPostListByParams() 호출");
         return result;
     }
+    
+    public Integer savePost(PostVO vo) {
+    	Integer result = sess.insert("com.example.minjung.repository.PostDAO.savePost", vo);
+    	return result;
+    }
+    
+    public Integer selectId() {
+    	Integer result = sess.selectOne("com.example.minjung.repository.PostDAO.selectId");
+    	log.info("[ PostDAOImpl - selectId() ] " + result);
+    	return result;
+    }
+    
+    @Override
+    public PostVO getPostDetail(int post_id) {
+    	return sess.selectOne("com.example.minjung.repository.PostDAO.getPostDetail", post_id);
+    }
+    
 }

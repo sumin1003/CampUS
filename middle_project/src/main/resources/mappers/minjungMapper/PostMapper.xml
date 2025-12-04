@@ -45,5 +45,43 @@
 
     ORDER BY POST_ID DESC
   </select>
+  
+  <insert id="savePost" parameterType="PostVO">
+  	INSERT INTO post(
+  		post_id
+  		, post_nickname
+  		, post_category
+  		, post_title
+  		, post_content
+  		, post_like
+  		, post_view
+  		, post_report
+  		, post_date
+  		, member_number
+  		)
+		VALUES(
+		SEQ_POST.nextval
+		, #{post_nickname}
+		, #{post_category}
+		, #{post_title}
+		, #{post_content}
+		, #{post_like, jdbcType=INTEGER}
+		, #{post_view, jdbcType=INTEGER}
+		, #{post_report}
+		, sysdate
+		, #{member_number, jdbcType=INTEGER}
+		)
+  </insert>
+  
+	<select id="selectId" resultType="int">
+    	 SELECT SEQ_POST.currval FROM dual
+	</select>
+	
+	<select id="getPostDetail" parameterType="int" resultType="com.example.minjung.domain.PostVO">
+		SELECT *
+		FROM post
+		WHERE post_id = #{post_id}
+	
+	</select>
 
 </mapper>

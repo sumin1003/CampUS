@@ -10,4 +10,5 @@ public class Post_FileVO {
 	private String post_file_md5;		//암호화파일명 , 저장된 파일명
 	private String post_file_savepath;	//파일저장path , 저장된 경로
 	private Integer post_id;		//시퀀스 게시글
+	
 }

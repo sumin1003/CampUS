@@ -77,7 +77,7 @@
       
      <div id="post-list-area">
       <c:forEach var="post" items="${postList}">
-    <div class="post-card" onclick="location.href='/post_detail?postId=${post.post_id}'">
+    <div class="post-card" onclick="location.href='/post_detail?post_id=${post.post_id}'">
         <div class="post-header">
            <c:set var="badgeClass">
     <c:choose>
@@ -205,15 +205,17 @@
       <div class="modal-header">
         <h3 class="modal-title">게시글 작성</h3>
       </div>
-      <form action="/community/write" method="post" enctype="multipart/form-data">
+      <form action="/community_write" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="member_number" value="${sessionScope.loginMember.member_number}">
+      
         <div class="form-group">
           <label class="form-label" for="nickname">닉네임</label>
-          <input type="text" id="nickname" name="nickname" class="form-input" placeholder="게시글에 표시될 닉네임" value="길동이">
+          <input type="text" id="nickname" name="post_nickname" class="form-input" placeholder="게시글에 표시될 닉네임" value="길동이">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="category">카테고리</label>
-          <select id="category" name="category" class="form-select">
+          <select id="category" name="post_category" class="form-select">
             <option value="">카테고리 선택</option>
             <option value="스터디">스터디</option>
             <option value="질문">질문</option>
@@ -226,17 +228,17 @@
 
         <div class="form-group">
           <label class="form-label" for="title">제목</label>
-          <input type="text" id="title" name="title" class="form-input" placeholder="제목을 입력하세요">
+          <input type="text" id="title" name="post_title" class="form-input" placeholder="제목을 입력하세요">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="content">내용</label>
-          <textarea id="content" name="content" class="form-textarea" style="min-height: 200px;" placeholder="내용을 입력하세요"></textarea>
+          <textarea id="content" name="post_content" class="form-textarea" style="min-height: 200px;" placeholder="내용을 입력하세요"></textarea>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="images">이미지 첨부</label>
-          <input type="file" id="images" name="images" class="form-input" accept="image/*" multiple>
+          <input type="file" id="file" name="post_file" class="form-input" accept="image/*" multiple>
           <p style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">최대 5개까지 첨부 가능합니다.</p>
         </div>
 
