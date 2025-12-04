@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -9,6 +10,9 @@
 <title>시간표 - CampUS</title>
 <link rel="stylesheet" href="/css/common.css">
 <link rel="stylesheet" href="/css/timetable_style.css">
+<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="/js/minwoongJS/timetable.js"></script>
 </head>
 <body>
 	<header class="header">
@@ -226,83 +230,29 @@
 			</div>
 
 			<div style="margin-bottom: 20px;">
-				<div class="form-group">
-					<input type="text" class="form-input" placeholder="강의명 또는 강의코드로 검색">
-				</div>
-
 				<div style="display: flex; gap: 12px; margin-top: 12px;">
 					<select class="form-select" style="flex: 1;">
-						<option value="">전체</option>
+						<option value="default">전체</option>
 						<option value="major">전공</option>
 						<option value="general">교양</option>
 					</select> <select class="form-select" style="flex: 1;">
-						<option value="">학과 전체</option>
-						<option value="computer">컴퓨터공학과</option>
-						<option value="electronic">전자공학과</option>
+						<option value="default">학과 전체</option>
+						<c:forEach var="major" items="${major}">
+							<option value="${major.MAJOR_ID}">${major.MAJOR_NAME}</option>
+						</c:forEach>
 					</select>
 				</div>
+
+				<div class="form-group" style="margin-top: 7px">
+					<input type="text" class="form-input" placeholder="강의명 또는 강의코드로 검색">
+				</div>
+
+
 			</div>
 
-			<div style="max-height: 400px; overflow-y: auto;">
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-						<div style="flex: 1;">
-							<div style="font-weight: 600; margin-bottom: 4px;">데이터베이스시스템</div>
-							<div style="color: var(--text-secondary); font-size: 14px;">CS401
-								· 김교수 · 3학점</div>
-							<div
-								style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">월/수
-								09:00-10:30 · 공학관 301</div>
-						</div>
-						<div style="display: flex; gap: 8px;">
-							<button class="btn btn-outline"
-								onclick="window.open('course-detail.html', '_blank')">상세보기</button>
-							<button class="btn btn-primary">추가</button>
-						</div>
-					</div>
-				</div>
+			<div style="max-height: 400px; overflow-y: auto;" class="classList">
+				<!-- 과목 List -->
 
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-						<div style="flex: 1;">
-							<div style="font-weight: 600; margin-bottom: 4px;">인공지능개론</div>
-							<div style="color: var(--text-secondary); font-size: 14px;">CS402
-								· 이교수 · 3학점</div>
-							<div
-								style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">화/목
-								11:00-12:30 · 공학관 205</div>
-						</div>
-						<div style="display: flex; gap: 8px;">
-							<button class="btn btn-outline"
-								onclick="window.open('course-detail.html', '_blank')">상세보기</button>
-							<button class="btn btn-primary">추가</button>
-						</div>
-					</div>
-				</div>
-
-				<div
-					style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-					<div
-						style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-						<div style="flex: 1;">
-							<div style="font-weight: 600; margin-bottom: 4px;">웹프로그래밍</div>
-							<div style="color: var(--text-secondary); font-size: 14px;">CS403
-								· 박교수 · 3학점</div>
-							<div
-								style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">월/금
-								14:00-15:30 · 정보관 401</div>
-						</div>
-						<div style="display: flex; gap: 8px;">
-							<button class="btn btn-outline"
-								onclick="window.open('course-detail.html', '_blank')">상세보기</button>
-							<button class="btn btn-primary">추가</button>
-						</div>
-					</div>
-				</div>
 			</div>
 
 			<div class="modal-footer">
@@ -311,6 +261,8 @@
 			</div>
 		</div>
 	</div>
+
+
 
 	<!-- 시간 중복 알림 모달 -->
 	<div id="timeConflictModal" class="modal">
