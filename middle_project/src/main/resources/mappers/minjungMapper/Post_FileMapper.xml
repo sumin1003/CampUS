@@ -30,10 +30,11 @@
 </select>
 
 <!-- 특정 게시글의 모든 파일 조회 -->
-<select id="getFilesByPostId" parameterType="Post_FileVO" resultType="com.example.minjung.domain.Post_FileVO">
-	SELECT *
-	FROM POST_FILE
-	WHERE post_id = #{value}
+<select id="getFilesByPostId" parameterType="int" resultType="com.example.minjung.domain.Post_FileVO">
+	SELECT post_file_id, post_file_origin, post_file_md5, post_file_savepath, post_id
+    FROM post_file
+    WHERE post_id = #{post_id}
+    ORDER BY post_file_id
 </select>
 
 </mapper>

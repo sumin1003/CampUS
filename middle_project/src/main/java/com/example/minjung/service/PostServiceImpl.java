@@ -1,5 +1,6 @@
 package com.example.minjung.service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,10 @@ public class PostServiceImpl implements PostService {
     	 
     	// 2)첨부파일 목록 가져오기
     	List<Post_FileVO> fileList = postFileDAO.getFilesByPostId(post_id);
+    	
+    	if (fileList == null) {
+    		fileList = new ArrayList<>();
+    	}
     	
     	// 3) PostVO 안에 파일 리스트 넣기
     	post.setFileList(fileList);

@@ -132,18 +132,34 @@ public class PostController {
     }
     
     @GetMapping("/post_detail")
-    public String postDetail(@RequestParam("post_id") int post_id, Model m) {
-    	
-    	// 1) 게시글 조회
-    	PostVO post = postService.getPostDetail(post_id);
-    	
-    	// 2) 필요하다면 조회수 증가 (선택)
-    	// postService.updateViewCount(post_id);
-    	
-    	// 3) model에 담기
-    	m.addAttribute("post",post);
-    	
-    	return "post_detail"; //-> post_detail.jsp
+    public String postDetail(
+            @RequestParam(value = "post_id", required = false) Integer post_id, 
+            Model m) {
+        
+        // post_id가 없는 경우
+        if (post_id == null) {
+            log.warn("post_id 파라미터가 없습니다.");
+            return "redirect:/community";
+        }
+        
+        // 게시글 조회
+        PostVO post = postService.getPostDetail(post_id);
+        
+        // 게시글이 없는 경우
+        if (post == null) {
+            log.warn("게시글을 찾을 수 없습니다. post_id: {}", post_id);
+            return "redirect:/community";
+        }
+        
+        // 디버그 로그
+        log.info("postDetail: id={}, title={}, files={}", 
+                 post_id, 
+                 post.getPost_title(),
+                 post.getFileList() == null ? 0 : post.getFileList().size());
+        
+        m.addAttribute("post", post);
+        
+        return "post_detail";
     }
 				
 }
