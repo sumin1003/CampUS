@@ -6,7 +6,7 @@ const postListArea = document.querySelector("#post-list-area");
 // debounce 타이머
 let debounceTimer = null;
 
-// 🔥 카테고리 → 색상 클래스 매핑 함수 추가
+// 카테고리 → 색상 클래스 매핑 함수 추가
 function getBadgeClass(category) {
     switch(category) {
         case "스터디": return "badge-primary";   // 파랑
@@ -38,11 +38,11 @@ function loadPostList(category = "", keyword = "") {
 
             data.forEach(post => {
 
-                // 🔥 AJAX에서도 색상 클래스 적용
+                // AJAX에서도 색상 클래스 적용
                 const badgeClass = getBadgeClass(post.post_category);
 
                 html += `
-                <div class="post-card" onclick="location.href='/post_detail?post_Id=${post.post_id}'">
+                <div class="post-card" onclick="location.href='/post_detail?post_id=${post.post_id}'">
                     <div class="post-header">
                         <span class="badge ${badgeClass}">${post.post_category ? post.post_category : ''}</span>
                     </div>
@@ -89,11 +89,31 @@ function truncate(str, maxLen) {
     return str.substring(0, maxLen) + "...";
 }
 
-// 날짜 포맷
+// 날짜 포맷 (YYYY-MM-DD HH:mm:ss 형식으로 변환)
 function formatDate(raw) {
     if (!raw) return "";
-    return raw;
-}
+	
+	//Java Date 객체나 문자열을 Javascript Date로 변환
+	const date = new Date(raw);
+	
+	if (isNaN(date.getTime())) return raw; // 변환 실패시 원본 반환
+
+	  const year = date.getFullYear();
+	    let month = date.getMonth() + 1;
+	    let day = date.getDate();
+	    let hours = date.getHours();
+	    let minutes = date.getMinutes();
+	    let seconds = date.getSeconds();
+	    
+	    // 2자리로 맞추기 (10보다 작으면 앞에 0 붙이기)
+	    month = month < 10 ? '0' + month : month;
+	    day = day < 10 ? '0' + day : day;
+	    hours = hours < 10 ? '0' + hours : hours;
+	    minutes = minutes < 10 ? '0' + minutes : minutes;
+	    seconds = seconds < 10 ? '0' + seconds : seconds;
+	    
+	    return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds;
+	}
 
 // 탭 클릭 이벤트
 tabButtons.forEach(btn => {
@@ -131,9 +151,7 @@ searchInput.addEventListener("keydown", e => {
     }
 });
 
-// 초기 로드
+// 초기 로드는 JSP에서 서버사이드 렌더링으로 처리하므로 제거
 document.addEventListener("DOMContentLoaded", () => {
-    const activeTab = document.querySelector(".tab-button.active");
-    const category = activeTab ? (activeTab.dataset.category ?? "") : "";
-    const keyword = searchInput.value ?? "";
+	// 초기 로드는 필요없음 - JSP에서 이미 렌더링됨
 });

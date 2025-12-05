@@ -3,6 +3,9 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -75,9 +78,11 @@
         </ul>
       </div>
       
+      <!-- 게시글 목록 영역 -->
      <div id="post-list-area">
       <c:forEach var="post" items="${postList}">
     <div class="post-card" onclick="location.href='/post_detail?post_id=${post.post_id}'">
+        <!-- 카테고리 배지 -->
         <div class="post-header">
            <c:set var="badgeClass">
     <c:choose>
@@ -91,30 +96,34 @@
     </c:choose>
 </c:set>
 
-<span class="badge ${badgeClass}">
-    <c:choose>
-        <c:when test="${post.post_category == '스터디'}">스터디</c:when>
-        <c:when test="${post.post_category == '질문'}">질문</c:when>
-        <c:when test="${post.post_category == '동아리'}">동아리</c:when>
-        <c:when test="${post.post_category == '맛집'}">맛집</c:when>
-        <c:when test="${post.post_category == '마타'}">마타</c:when>
-        <c:when test="${post.post_category == '대타'}">대타</c:when>
-        <c:otherwise>${post.post_category}</c:otherwise>
-    </c:choose>
-</span>
+<span class="badge ${badgeClass}">${post.post_category}</span>
+</div>
 
-        </div>
+       <!-- 제목 -->
         <div class="post-title">${post.post_title}</div>
-        <div class="post-content">${post.post_content}</div>
+        
+        <!-- 내용 미리보기 -->
+        <div class="post-content">
+          <c:choose>
+                  <c:when test="${fn:length(post.post_content) > 200}">
+                    ${fn:substring(post.post_content, 0, 200)}...
+                  </c:when>
+                  <c:otherwise>
+                    ${post.post_content}
+                  </c:otherwise>
+                </c:choose>
+              </div>
+        
+        <!-- 작성자 정보 & 통계 -->
         <div class="post-footer">
             <div class="post-author">
                 <span>${post.post_nickname}</span>
-                <span>${post.post_date}</span>
+                <span><fmt:formatDate value="${post.post_date}" pattern="yyyy-MM-dd HH:mm:ss"/></span>
             </div>
             <div class="post-stats">
-                <span>👍 ${post.post_like}</span>
-                <span>💬 ${post.comment_count}</span>
-                <span>👁 ${post.post_view}</span>
+                 <span>👍 ${post.post_like != null ? post.post_like : 0}</span>
+                 <span>💬 ${post.comment_count != null ? post.comment_count : 0}</span>
+                 <span>👁 ${post.post_view != null ? post.post_view : 0}</span>
             </div>
         </div>
     </div>
@@ -199,17 +208,19 @@
         </div> -->
   
   </main>
-
+	<!-- 글쓰기 모달 -->
   <div id="writePostModal" class="modal">
     <div class="modal-content" style="max-width: 700px;">
       <div class="modal-header">
         <h3 class="modal-title">게시글 작성</h3>
       </div>
       <form action="/community_write" method="post" enctype="multipart/form-data">
+      <!-- 세션에서 member_number 가져오기 - hidden으로 전송 -->
       <input type="hidden" name="member_number" value="${sessionScope.loginMember.member_number}">
       
         <div class="form-group">
           <label class="form-label" for="nickname">닉네임</label>
+          <!-- 세션에 저장된 이름을 기본값으로 -->
           <input type="text" id="nickname" name="post_nickname" class="form-input" placeholder="게시글에 표시될 닉네임" value="길동이">
         </div>
 

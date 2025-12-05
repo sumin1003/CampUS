@@ -19,14 +19,21 @@ import com.example.minjung.domain.*;
 import com.example.minjung.service.*;
 import com.example.minjung.util.MD5Generator;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Controller
 public class PostController {
 
+    private final PostServiceImpl postService_1;
+
     @Autowired
     private PostService postService;
+
+    PostController(PostServiceImpl postService_1) {
+        this.postService_1 = postService_1;
+    }
 
 	/*
 	 * @PostMapping("/community/write") 
@@ -55,7 +62,7 @@ public class PostController {
             @RequestParam(value = "keyword", required = false) String keyword
     ) {
 
-        // "all" or empty -> 전체을 의미 (mapper 조건에서 생략)
+        // "all" or empty -> 전체를 의미 (mapper 조건에서 생략)
         if (category != null && category.trim().equalsIgnoreCase("all")) {
             category = "";
         }
@@ -74,11 +81,37 @@ public class PostController {
     //글 저장
     @RequestMapping("/community_write")
     public String insertPost(
-    		@RequestParam("post_file") MultipartFile post_files, PostVO vo) {
+    		@RequestParam("post_file") MultipartFile post_files,
+    		PostVO vo, 
+    		HttpSession session) { // HttpSession 추가
     	try {
     		
-    		// ⭐ 테스트용 member_number 강제 지정
-            vo.setMember_number(1);   // 로그인 없이 테스트이므로 임시 값 넣기
+    		// 세션에서 로그인한 사용자 정보 가져오기 
+            // 팀원들과 협의한 세션 키 이름을 사용해야 함
+            // 예: "loginMember", "loginUser", "member" 등
+    		
+    		//====테스트용 코드 (합치기 전까지 사용)===
+    		vo.setMember_number(1); 
+    		
+    		 /* ===== 실제 배포용 코드 (합칠 때 주석 해제) =====
+            // 방법 1: MemberVO 객체를 세션에 저장한 경우
+    		MemberVO loginMember = (MemberVO) session.getAttribute("loginMember");
+    		
+    		if(loginMember == null) {
+    			// 로그인 안 되어 있으면 로그인 페이지로 리다이렉트
+    			log.warn("로그인하지 않은 사용자의 글쓰기 시도");
+    			return "redirect:/login"; // 또는 "redirect:/login.jsp"
+    		}
+    		
+    		// 로그인한 사용자의 member_number 세팅
+            vo.setMember_number(loginMember.getMember_number());   
+            
+            // 닉네임도 세션에서 가져올 수 있음 (선택사항)
+            // vo.setPost_nickname(loginMember.getMember_name());
+            
+            log.info("글 작성 사용자: member_number={}, nickname={}",
+            		loginMember.getMember_number();
+            		================================================ */
     		
     		//파일의 원본이름
 			String originPost_Filename = post_files.getOriginalFilename();
@@ -125,6 +158,7 @@ public class PostController {
 			}
 			 
     	} catch (Exception e) {
+    		log.error("글 작성 중 오류 발생", e);
     		e.printStackTrace();
     	}
 				
@@ -133,33 +167,23 @@ public class PostController {
     
     @GetMapping("/post_detail")
     public String postDetail(
-            @RequestParam(value = "post_id", required = false) Integer post_id, 
-            Model m) {
-        
-        // post_id가 없는 경우
-        if (post_id == null) {
-            log.warn("post_id 파라미터가 없습니다.");
-            return "redirect:/community";
-        }
+            @RequestParam("post_id") int post_id, Model m) {
         
         // 게시글 조회
         PostVO post = postService.getPostDetail(post_id);
         
         // 게시글이 없는 경우
         if (post == null) {
-            log.warn("게시글을 찾을 수 없습니다. post_id: {}", post_id);
+            log.warn("존재하지 않는 게시글 조회 시도: post_id={}", post_id);
             return "redirect:/community";
         }
         
-        // 디버그 로그
-        log.info("postDetail: id={}, title={}, files={}", 
-                 post_id, 
-                 post.getPost_title(),
-                 post.getFileList() == null ? 0 : post.getFileList().size());
+        // 2) 조회수 증가 (선택 - 나중에 구현)
+        //postService.updateViewCount(post_id);
         
         m.addAttribute("post", post);
         
-        return "post_detail";
+        return "post_detail";	// -> post_detail.jsp
     }
 				
 }
