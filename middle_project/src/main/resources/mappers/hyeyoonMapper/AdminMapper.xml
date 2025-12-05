@@ -21,13 +21,50 @@
 
 	</select>
 	
-	<!-- 해당 학기 전체 개섥강의 수 -->
+	<!-- 해당 학기 전체 개설강의 수 -->
 	<select id="getTotalCourse" resultType="int">
 	
 		SELECT COUNT(*)
 		FROM OPEN_COURSE 
 		WHERE OPEN_SEMESTER=#{semester}
 		
+	</select>
+	
+	
+	<!-- 출석인정 승인 대기목록 조회 -->
+	<select id="getAllowAttendanceList" resultType="hashmap">
+		SELECT M.MEMBER_NAME                            MEMBER_NAME
+		     , M.MEMBER_NUMBER                          MEMBER_NUMBER
+		     , MJ.MAJOR_NAME                            MAJOR_NAME
+		     , C.COURSE_NAME                            COURSE_NAME
+		     , M2.MEMBER_NAME                           PROFESSOR_NAME
+		     , TO_CHAR(ATT.ATTEND_DATE, 'YYYY-mm-DD')   APPLY_DATE
+		     , CASE ATT.ATTEND_CONDITION 
+		            WHEN 'ABSENT' THEN '결석'
+		            WHEN 'LATE'   THEN '지각'
+		            END
+		        AS                          ATTEND_CONDITION
+		     , ATTF.ATTEND_FILE_REASON      FILE_REASON
+		     , ATTF.ATTEND_FILE_ORIGIN      FILE_ORIGIN
+		     , ATTF.ATTEND_FILE_SAVEPATH    FILE_SAVEPATH
+		     , ATTF.ATTEND_FILE_MD5         FILE_MD5
+		FROM MEMBER M
+		INNER JOIN MAJOR MJ         ON M.MAJOR_ID = MJ.MAJOR_ID
+		INNER JOIN ENROLLMENT EN    ON M.MEMBER_NUMBER = EN.MEMBER_NUMBER
+		INNER JOIN OPEN_COURSE O    ON EN.OPEN_ID = O.OPEN_ID
+		INNER JOIN COURSE C         ON O.COURSE_ID = C.COURSE_ID
+		INNER JOIN MEMBER M2        ON O.MEMBER_NUMBER = M2.MEMBER_NUMBER
+		INNER JOIN ATTENDANCE ATT   ON EN.ENROLL_ID = ATT.ENROLL_ID
+		INNER JOIN ATTEND_FILE ATTF ON ATT.ATTEND_ID = ATTF.ATTEND_ID
+		WHERE ATT.ATTEND_ACCEPT = 'W'
+	</select>
+	
+	
+	<!-- 학생정보 수정 대시보드 - 학생 조회 -->
+	<select id="searchStudentInfo" parameterType="int" resultType="com.example.hyeyoon.domain.MemberVO">
+		SELECT * 
+		FROM MEMBER 
+		WHERE MEMBER_NUMBER = #{stdNum}
 	</select>
 	
 	

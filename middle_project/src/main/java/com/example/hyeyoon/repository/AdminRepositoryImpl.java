@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.MemberVO;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,6 +48,30 @@ public class AdminRepositoryImpl implements AdminRepository{
 		
 		return result;
 	}
+	
+	
+	// 관리자 승인 관리 대시보드 - 출석인정 승인 대기목록
+	public List<HashMap> getAllowAttendanceList() {
+		
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getAllowAttendanceList");
+		
+		log.info("AdminRepositoryImpl - getAllowAttendanceList() 호출 : "+result.toString());
+		
+		return result;
+	}
+	
+	
+	// 관리자 학생정보 수정 대시보드 - 학생 조회
+	public MemberVO searchStudentInfo(int stdNum) {
+		
+		MemberVO result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.searchStudentInfo", stdNum);
+		
+		log.info("AdminRepositoryImpl - searchStudentInfo() 호출 : "+result.toString());
+		
+		return result;
+		
+	}
+	
 	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수

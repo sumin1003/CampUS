@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.MemberVO;
 import com.example.hyeyoon.repository.AdminRepositoryImpl;
 
 
@@ -36,6 +37,18 @@ public class AdminServiceImpl implements AdminService{
 	}
 	
 	
+	// 관리자 학생정보 수정 대시보드 - 학생 조회
+	public MemberVO searchStudentInfo(int stdNum) {
+		return adminRepo.searchStudentInfo(stdNum);
+	}
+	
+	
+	// 관리자 승인관리 대시보드 - 출석 인정 대기목록
+	public List<HashMap> getAllowAttendanceList() {
+		return adminRepo.getAllowAttendanceList();
+	}
+	
+	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
 		return adminRepo.getMajorTotalStudent();
@@ -45,5 +58,6 @@ public class AdminServiceImpl implements AdminService{
 	public List<HashMap> getSemestarTotalCourse() {
 		return adminRepo.getSemestarTotalCourse();
 	}
+	
 
 }

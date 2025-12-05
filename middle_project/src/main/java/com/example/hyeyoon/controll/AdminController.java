@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.domain.MemberVO;
 import com.example.hyeyoon.service.AdminServiceImpl;
 
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +45,11 @@ public class AdminController {
 		m.addAttribute("totalStudent", totalStudent);
 		
 		
+		// 관리자 통계 대시보드 - 대기 중인 승인 수
+		int totalAllow = adminService.getAllowAttendanceList().size();
+		m.addAttribute("totalAllow", totalAllow);
+		
+		
 		// 관리자 통계 대시보드 - 개설 강의 수
 		// 해당학기 값 가져오기 xxxx-x
 		LocalDate today = LocalDate.now(); // 현재 날짜
@@ -56,6 +62,36 @@ public class AdminController {
 		
 		
 	}
+	
+	
+	@GetMapping("getAllowAttendanceList")
+	@ResponseBody
+	public List<HashMap> getAllowAttendanceList() {
+		
+		// 관리자 승인관리 대시보드 - 출석 인정 승인 대기 목록 조회
+		List<HashMap> result = adminService.getAllowAttendanceList();
+		
+		//System.out.println(result.toString());
+		
+		return result;
+	}
+	
+	
+	@GetMapping("searchStudentInfo")
+	@ResponseBody
+	public MemberVO searchStudentInfo(String searchStdNum) {
+		
+		// int 학번으로 변경
+		int stdNum = Integer.parseInt(searchStdNum);
+		
+		// 관리자 학생정보 수정 대시보드 - 학번으로 조회
+		MemberVO result = adminService.searchStudentInfo(stdNum);
+		
+		System.out.println(result.toString());
+		
+		return result;
+	}
+	
 	
 	@GetMapping("getDepartmentStatisticsBar")
 	@ResponseBody

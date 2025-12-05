@@ -20,30 +20,7 @@
 
 </head>
 <body>
-	<header class="header">
-		<div class="header-content">
-			<a href="dashboard.jsp" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li><a href="dashboard.jsp">대시보드</a></li>
-					<li><a href="timetable.jsp">시간표</a></li>
-					<li><a href="courses.jsp">강의조회</a></li>
-					<li><a href="community.jsp">커뮤니티</a></li>
-					<li><a href="attendance.jsp">출석관리</a></li>
-					<li><a href="graduation.jsp">졸업관리</a></li>
-					<li><a href="chat.jsp" class="active">채팅</a></li>
-				</ul>
-			</nav>
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">${sessionScope.id}</div>
-					<div class="user-role">20210001 · 컴퓨터공학과</div>
-				</div>
-				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
-					href="login.jsp" class="btn btn-outline">로그아웃</a>
-			</div>
-		</div>
-	</header>
+	<jsp:include page="/WEB-INF/views/common/header.jsp" /> 
 
 	<main class="main-content">
 		<div class="container">

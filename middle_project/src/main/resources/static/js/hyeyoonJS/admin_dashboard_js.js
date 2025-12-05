@@ -46,6 +46,8 @@ function showTab(tabName) {
 
 }
 
+
+
 ////////////////////////////////////////////
 
 // 출결, 휴학 승인 관리 
@@ -61,19 +63,20 @@ const allowData = {
 
 // 승인요청 알람 생성 함수
 function createAlarm(alarmId, dataKey) {
+	
 	const container = $("#approval-tab div:eq(0)")
 	if(!container) {
 		console.error(`Container ${alarmId} not found`); 
 		return;
 	}
 	
-	const data = chartData[dataKey];
+	const data = allowData[dataKey];
 	if(!data || data.length === 0) {
 		return;
 	}
 	
 	// 요청 내용 제목
-	const alarmTitle = ""
+	let alarmTitle = ""
 	switch(dataKey) {
 		case("attendance"):
 			alarmTitle = "출석 인정 요청"
@@ -90,18 +93,18 @@ function createAlarm(alarmId, dataKey) {
 	data.forEach((item, index) => {
 		
 		// 출석인정 요청일 경우 지각/결석 상태, 휴학및복학 요청일 경우 ""
-		const isAtt = ""
-		if(item.ATTEND_CONDITION != null) {
+		let isAtt = ""
+		if(alarmTitle == "출석 인정 요청") {
 			isAtt = item.ATTEND_CONDITION;
 		}
 		
-		const div = '<div class="approval-item" id="attendanceAlarm">';
+		let div = '<div class="approval-item" id="attendanceAlarm">';
 			  div += 	'<div class="approval-header">';
 			  div += 		'<div class="approval-info">';
 			  div += 			'<h4>'+item.MEMBER_NAME+' - '+alarmTitle+'</h4>';
 			  div += 			'<div class="approval-meta">';
 			  div += 				'<span>'+item.MEMBER_NUMBER+' · '+item.MAJOR_NAME+'</span> <span style="margin-left: 12px;">'+item.COURSE_NAME;
-			  div += 					'('+item.PROFESSOR_NAME+')</span> <span style="margin-left: 12px;">'+item.DATE+' '+isAtt+'</span>';
+			  div += 					'('+item.PROFESSOR_NAME+')</span> <span style="margin-left: 12px;">'+item.APPLY_DATE+' '+isAtt+'</span>';
 			  div +=			'</div>';
 			  div += 		'</div>';
 			  div += 	'</div>';
@@ -120,7 +123,46 @@ function createAlarm(alarmId, dataKey) {
 }
 
 
-/////////////////////////////////////////
+
+///////////////////////////////////////////
+
+// 학생정보 수정
+$(function() {
+	
+	$("#student-tab button:eq(0)").click(function() {
+		let param = { searchStdNum : $("#student-tab input:eq(0)").val() };
+		
+		$.ajax({
+			type: "GET"
+			, url: "searchStudentInfo"
+			, data: param
+			, success: function(result) {
+
+				if(result == null || Object.keys(result).length === 0) {
+					alert("해당 학번은 존재하지 않습니다.");
+					return false;
+				}
+				
+				$("#student-tab input[name='student_id']").val(result.member_number);
+				$("#student-tab input[name='student_name']").val(result.member_name);
+				$("#student-tab input[name='major_id']").val(result.major_id);
+				$("#student-tab input[name='student_ay']").val(result.member_ay);
+				$("#student-tab input[name='student_condition']").val(result.member_condition);
+				$("#student-tab input[name='student_phone']").val(result.member_phone);
+				
+			}
+			, error : function(err) {
+				alert("검색 실패 : "+err);
+				console.log(err);
+			}
+		})
+	})
+	
+})
+
+
+
+///////////////////////////////////////////
 
 // 차트 데이터 (DB에서 가져올 구조)
 const chartData = {
@@ -132,6 +174,7 @@ const chartData = {
 
 // 막대 그래프 생성 함수 (최신 버전)
 function createBarChart(containerId, dataKey) {  // containerId : 'deptChat', 'semesterChat' id값 / dataKey : 'department', 'semester' chartData의 키
+	
 	const container = document.getElementById(containerId);
 	if (!container) {
 		console.error(`Container ${containerId} not found`);  // #deptChat div 없으면 에러 로그
@@ -180,8 +223,52 @@ function createBarChart(containerId, dataKey) {  // containerId : 'deptChat', 's
 	});
 }
 
+
+////////////////////////////////////////////////////////////
+
+
+
 // 페이지 로드 완료 후 실행
 document.addEventListener('DOMContentLoaded', function() {
+	
+	// 승인 대기 목록 생성
+	$.ajax({
+		type: "GET"
+		, url: "getAllowAttendanceList"
+		, success: function(result) {  // 출석 승인 대기목록
+			
+			createAlarm.attendance = [];
+			
+			for(const a of result) {
+				
+				const params = {
+					MEMBER_NAME : a.MEMBER_NAME
+					, MEMBER_NUMBER : a.MEMBER_NUMBER
+					, MAJOR_NAME : a.MAJOR_NAME
+					, COURSE_NAME : a.COURSE_NAME
+					, PROFESSOR_NAME : a.PROFESSOR_NAME
+					, APPLY_DATE : a.APPLY_DATE
+					, ATTEND_CONDITION : a.ATTEND_CONDITION
+					, FILE_REASON : a.FILE_REASON
+					, FILE_ORIGIN : a.FILE_ORIGIN
+					, FILE_SAVEPATH : a.FILE_SAVEPATH
+					, FILE_MD5 : a.FILE_MD5
+				}
+				
+				allowData.attendance.push(params);
+			}
+			
+			createAlarm("approval-tab", "attendance");
+			console.log("출석 인정 승인 대기 목록 조회 완료")
+			
+		}
+		, error(err) {
+			console.log("출석 승인 대기목록 조회 실패: "+err);
+		}
+	})
+	
+	
+	
 
 	// 학과별 학생 분포 차트 데이터 가져오기 및 막대그래프 생성
 	$.ajax({

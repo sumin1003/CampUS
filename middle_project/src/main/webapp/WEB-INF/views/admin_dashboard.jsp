@@ -62,7 +62,7 @@
 					<div class="stat-card">
 						<div class="stat-icon danger">📄</div>
 						<div>
-							<div class="stat-value">23</div>
+							<div class="stat-value">${totalAllow}</div>
 							<div class="stat-label">대기 중인 승인</div>
 						</div>
 					</div>
@@ -111,26 +111,7 @@
 						<p class="card-description">교수 승인 요청 및 학생 서류 처리</p>
 					</div>
 
-					<div class="approval-item" id="attendanceAlarm">
-						<div class="approval-header">
-							<div class="approval-info">
-								<h4>홍길동 - 출석 인정 요청</h4>
-								<div class="approval-meta">
-									<span>20210001 · 컴퓨터공학과</span> <span style="margin-left: 12px;">데이터베이스
-										(김교수)</span> <span style="margin-left: 12px;">2024.01.10 결석</span>
-								</div>
-							</div>
-						</div>
-						<div class="approval-reason">
-							<strong>교수 승인 사유:</strong> 병원 진료로 인한 결석. 진료확인서 제출 완료.
-						</div>
-						<div class="document-preview">📄 진료확인서.pdf</div>
-						<div class="approval-actions" style="margin-top: 16px;">
-							<button class="btn btn-primary">출석 처리 승인</button>
-							<button class="btn btn-outline">반려</button>
-						</div>
-					</div>
-
+					<!-- 
 					<div class="approval-item" id="takeAYearAlarm">
 						<div class="approval-header">
 							<div class="approval-info">
@@ -169,7 +150,7 @@
 							<button class="btn btn-primary">복학 승인</button>
 							<button class="btn btn-outline">반려</button>
 						</div>
-					</div>
+					</div> -->
 				</div>
 			</div>
 
