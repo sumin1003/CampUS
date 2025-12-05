@@ -25,9 +25,25 @@ public class AdminServiceImpl implements AdminService{
 	}
 	
 	
+	// 관리자 대시보드 - 전체 학생 수
+	public int getTotalStudent() {
+		return adminRepo.getTotalStudent();
+	}
+	
+	// 관리자 대시보드 - 전체 개설 강의 수 (해당 학기)
+	public int getTotalCourse(String semester) {
+		return adminRepo.getTotalCourse(semester);
+	}
+	
+	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
 		return adminRepo.getMajorTotalStudent();
+	}
+	
+	// 관리자 통계 대시보드 - 학기별 강의 총 수
+	public List<HashMap> getSemestarTotalCourse() {
+		return adminRepo.getSemestarTotalCourse();
 	}
 
 }

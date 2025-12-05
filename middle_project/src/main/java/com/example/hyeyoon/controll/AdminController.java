@@ -1,12 +1,15 @@
 package com.example.hyeyoon.controll;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.example.hyeyoon.service.AdminServiceImpl;
 
@@ -37,8 +40,42 @@ public class AdminController {
 	public void setDashboard(Model m) {
 		
 		// 관리자 통계 대시보드 - 학과별 학생 총 수
-		List<HashMap> mts = adminService.getMajorTotalStudent();
-		m.addAttribute("mts", mts);
+		int totalStudent = adminService.getTotalStudent();
+		m.addAttribute("totalStudent", totalStudent);
+		
+		
+		// 관리자 통계 대시보드 - 개설 강의 수
+		// 해당학기 값 가져오기 xxxx-x
+		LocalDate today = LocalDate.now(); // 현재 날짜
+		int year = today.getYear();
+		int sem  = (today.getMonthValue() < 9)? 1: 2; // 9월보다 작으면 1, 아니면 2
+		
+		String semester = year + "-" + sem;
+		int totalCourse = adminService.getTotalCourse(semester);
+		m.addAttribute("totalCourse", totalCourse);
+		
+		
+	}
+	
+	@GetMapping("getDepartmentStatisticsBar")
+	@ResponseBody
+	public List<HashMap> getDepartmentStatisticsBar() {
+		
+		// 관리자 통계 대시보드 - 학과별 학생 총 수
+		List<HashMap> result = adminService.getMajorTotalStudent();
+
+		return result;
+		
+	}
+	
+	@GetMapping("getSemesterStaticsBar")
+	@ResponseBody
+	public List<HashMap> getSemesterStaticsBar() {
+		
+		// 관리자 통계 대시보드 - 학과별 학생 총 수
+		List<HashMap> result = adminService.getSemestarTotalCourse();
+		
+		return result;
 		
 	}
 	

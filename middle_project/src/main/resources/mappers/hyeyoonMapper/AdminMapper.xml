@@ -12,6 +12,26 @@
 		WHERE ADMIN_ID=#{admin_id} AND ADMIN_PASSWORD=#{admin_password}
 	</select>
 	
+	<!-- 학교 전체 학생 수 -->
+	<select id="getTotalStudent" parameterType="String" resultType="int">
+		
+		SELECT COUNT(*) 
+		FROM MEMBER 
+		WHERE MEMBER_NUMBER BETWEEN 11000000 AND 79000000
+
+	</select>
+	
+	<!-- 해당 학기 전체 개섥강의 수 -->
+	<select id="getTotalCourse" resultType="int">
+	
+		SELECT COUNT(*)
+		FROM OPEN_COURSE 
+		WHERE OPEN_SEMESTER=#{semester}
+		
+	</select>
+	
+	
+	<!-- 학과별 총 학생 수 -->
 	<select id="getMajorTotalStudent" resultType="hashmap">
 		SELECT COUNT(M.MEMBER_NUMBER) TOTAL_MEMBER
 		     , MJ.MAJOR_NAME MAJOR_NAME
@@ -19,6 +39,14 @@
 		JOIN MAJOR MJ ON M.MAJOR_ID = MJ.MAJOR_ID
 		WHERE MEMBER_NUMBER BETWEEN 11000000 AND 79000000
 		GROUP BY M.MAJOR_ID, MJ.MAJOR_NAME
+	</select>
+	
+	<!-- 학기별 총 개설강의 수 -->
+	<select id="getSemestarTotalCourse" resultType="hashmap">
+		SELECT OPEN_SEMESTER, COUNT(*) TOTAL_COURSE
+		FROM OPEN_COURSE 
+		GROUP BY OPEN_SEMESTER 
+		ORDER BY OPEN_SEMESTER
 	</select>
 	
 </mapper>

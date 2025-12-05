@@ -52,7 +52,7 @@
 					<div class="stat-card">
 						<div class="stat-icon primary">👥</div>
 						<div>
-							<div class="stat-value">1,234</div>
+							<div class="stat-value">${totalStudent}</div>
 							<div class="stat-label">전체 학생</div>
 						</div>
 					</div>
@@ -72,7 +72,7 @@
 					<div class="stat-card">
 						<div class="stat-icon warning">📚</div>
 						<div>
-							<div class="stat-value">156</div>
+							<div class="stat-value">${totalCourse}</div>
 							<div class="stat-label">개설 강의</div>
 						</div>
 					</div>
@@ -111,7 +111,7 @@
 						<p class="card-description">교수 승인 요청 및 학생 서류 처리</p>
 					</div>
 
-					<div class="approval-item">
+					<div class="approval-item" id="attendanceAlarm">
 						<div class="approval-header">
 							<div class="approval-info">
 								<h4>홍길동 - 출석 인정 요청</h4>
@@ -131,7 +131,7 @@
 						</div>
 					</div>
 
-					<div class="approval-item">
+					<div class="approval-item" id="takeAYearAlarm">
 						<div class="approval-header">
 							<div class="approval-info">
 								<h4>김철수 - 휴학 신청</h4>
@@ -151,7 +151,7 @@
 						</div>
 					</div>
 
-					<div class="approval-item">
+					<div class="approval-item" id="returnToSchoolAlarm">
 						<div class="approval-header">
 							<div class="approval-info">
 								<h4>이영희 - 복학 신청</h4>
@@ -179,7 +179,7 @@
 						<h3 class="card-title">학생 정보 검색</h3>
 					</div>
 					<div class="form-group">
-						<input type="text" class="form-input" placeholder="학번 또는 이름으로 검색">
+						<input type="text" class="form-input" placeholder="학번으로 검색">
 					</div>
 					<button type="button" class="btn btn-primary">검색하기</button>
 				</div>
@@ -842,106 +842,6 @@
 				</div>
 			</div>
 
-			<!-- <div id="stats-tab" class="tab-content">
-				<div class="grid grid-2">
-					<div class="card">
-						<div class="card-header">
-							<h3 class="card-title">학과별 학생 분포</h3>
-						</div>
-						<div class="bar-chart-container">
-							<div class="bar-chart-bar-wrapper">
-								<div class="bar-chart-bar" style="height: 80%;">
-									<span class="bar-chart-bar-value">342</span> <span
-										class="bar-chart-bar-label">컴퓨터</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">298</span> <span
-										class="bar-chart-bar-label">전자</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 65%;">
-									<span class="bar-chart-bar-value">276</span> <span
-										class="bar-chart-bar-label">기계</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 75%;">
-									<span class="bar-chart-bar-value">318</span> <span
-										class="bar-chart-bar-label">경영</span>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<div class="card">
-						<div class="card-header">
-							<h3 class="card-title">학기 개설 강의 수</h3>
-						</div>
-						
-						<div class="bar-chart-container">
-							<div class="bar-chart-bar-wrapper">
-								<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">120</span> <span
-										class="bar-chart-bar-label">2023-1</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 85%;">
-									<span class="bar-chart-bar-value">145</span> <span
-										class="bar-chart-bar-label">2023-2</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 90%;">
-									<span class="bar-chart-bar-value">156</span> <span
-										class="bar-chart-bar-label">2024-1</span>
-								</div>
-							</div>
-						</div>
-						
-					</div>
-
-					<div class="card" style="grid-column: span 2;">
-						<div class="card-header">
-							<h3 class="card-title">전공별 학생 평균 성적 (학년별)</h3>
-						</div>
-						<table class="table">
-							<thead>
-								<tr>
-									<th>학과</th>
-									<th>1학년</th>
-									<th>2학년</th>
-									<th>3학년</th>
-									<th>4학년</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>컴퓨터공학과</td>
-									<td>3.5</td>
-									<td>3.6</td>
-									<td>3.7</td>
-									<td>3.8</td>
-								</tr>
-								<tr>
-									<td>전자공학과</td>
-									<td>3.4</td>
-									<td>3.5</td>
-									<td>3.6</td>
-									<td>3.7</td>
-								</tr>
-								<tr>
-									<td>기계공학과</td>
-									<td>3.3</td>
-									<td>3.4</td>
-									<td>3.5</td>
-									<td>3.6</td>
-								</tr>
-								<tr>
-									<td>경영학과</td>
-									<td>3.6</td>
-									<td>3.7</td>
-									<td>3.8</td>
-									<td>3.9</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div> -->
 			
 			<div id="stats-tab" class="tab-content">
 				  <div class="grid grid-2">
@@ -953,44 +853,9 @@
 				      </div>
 				      <div class="bar-chart-container" data-chart-type="department">
 				        <div class="bar-chart-bar-wrapper" id="deptChart">
-				        	<c:forEach var="m" items="${mts}">
-				        		<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">${m.TOTAL_MEMBER}</span> 
-									<span class="bar-chart-bar-label">전자</span>
-								</div>
-				        	</c:forEach>
-				          <!-- <div class="bar-chart-bar" style="height: 80%;">
-									<span class="bar-chart-bar-value">342</span> <span
-										class="bar-chart-bar-label">컴퓨터</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">298</span> <span
-										class="bar-chart-bar-label">전자</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 65%;">
-									<span class="bar-chart-bar-value">276</span> <span
-										class="bar-chart-bar-label">기계</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 75%;">
-									<span class="bar-chart-bar-value">318</span> <span
-										class="bar-chart-bar-label">경영</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 80%;">
-									<span class="bar-chart-bar-value">342</span> <span
-										class="bar-chart-bar-label">컴퓨터</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">298</span> <span
-										class="bar-chart-bar-label">전자</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 65%;">
-									<span class="bar-chart-bar-value">276</span> <span
-										class="bar-chart-bar-label">기계</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 75%;">
-									<span class="bar-chart-bar-value">318</span> <span
-										class="bar-chart-bar-label">경영경영경영경영경영경영경영</span>
-								</div> -->
+				        
+				        	<!-- JS로 동적 생성 -->
+				        	
 				        </div>
 				      </div>
 				    </div>
@@ -1002,43 +867,9 @@
 				      </div>
 				      <div class="bar-chart-container" data-chart-type="semester">
 				        <div class="bar-chart-bar-wrapper" id="semesterChart">
+				        
 				          <!-- JS로 동적 생성 -->
-				          <div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">120</span> <span
-										class="bar-chart-bar-label">2023-1</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 85%;">
-								<span class="bar-chart-bar-value">145</span> <span
-									class="bar-chart-bar-label">2023-2</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 90%;">
-								<span class="bar-chart-bar-value">156</span> <span
-									class="bar-chart-bar-label">2024-1</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 70%;">
-								<span class="bar-chart-bar-value">120</span> <span
-									class="bar-chart-bar-label">2023-1</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 85%;">
-								<span class="bar-chart-bar-value">145</span> <span
-									class="bar-chart-bar-label">2023-2</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 90%;">
-								<span class="bar-chart-bar-value">156</span> <span
-									class="bar-chart-bar-label">2024-1</span>
-							</div>
-							<div class="bar-chart-bar" style="height: 70%;">
-									<span class="bar-chart-bar-value">120</span> <span
-										class="bar-chart-bar-label">2023-1</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 85%;">
-									<span class="bar-chart-bar-value">145</span> <span
-										class="bar-chart-bar-label">2023-2</span>
-								</div>
-								<div class="bar-chart-bar" style="height: 90%;">
-									<span class="bar-chart-bar-value">156</span> <span
-										class="bar-chart-bar-label">2024-1</span>
-								</div>
+				          
 				        </div>
 				      </div>
 				    </div>

@@ -31,6 +31,24 @@ public class AdminRepositoryImpl implements AdminRepository{
 		return result;
 	}
 	
+	
+	// 관리자 대시보드 - 전체 학생 수
+	public int getTotalStudent() {
+		
+		int result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.getTotalStudent");
+		
+		return result;
+	}
+	
+	// 관리자 대시보드 - 전체 개설 강의 수 (해당 학기)
+	public int getTotalCourse(String semester) {
+		
+		int result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.getTotalCourse", semester);
+		
+		return result;
+	}
+	
+	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
 		
@@ -41,4 +59,13 @@ public class AdminRepositoryImpl implements AdminRepository{
 		return result;
 	}
 	
+	// 관리자 통계 대시보드 - 학기별 강의 총 수
+	public List<HashMap> getSemestarTotalCourse() {
+
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getSemestarTotalCourse");
+		
+		log.info("AdminRepositoryImpl - getSemestarTotalCourse() 호출 : "+result.toString());
+		
+		return result;	
+	}
 }
