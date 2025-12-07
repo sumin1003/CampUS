@@ -2,7 +2,6 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 24px;
 }
 
 .timetable-actions {
@@ -13,7 +12,7 @@
 .timetable-tabs {
 	display: flex;
 	gap: 8px;
-	margin-bottom: 24px;
+	margin-bottom: 12px;
 	overflow-x: auto;
 }
 
@@ -22,7 +21,6 @@
 	background: var(--card);
 	border: 2px solid var(--border);
 	border-radius: 8px;
-	cursor: pointer;
 	transition: all 0.2s;
 	white-space: nowrap;
 }
@@ -46,8 +44,10 @@
 
 .timetable {
 	min-width: 800px;
-	border-collapse: separate;
-	border-spacing: 8px;
+	border-collapse: collapse;
+	border-radius: 10px;  
+	overflow: hidden;    
+
 }
 
 .timetable th {
@@ -55,16 +55,16 @@
 	padding: 12px;
 	font-weight: 600;
 	text-align: center;
-	border-radius: 8px;
+	border: 1px solid white;
 }
 
 .timetable td {
 	height: 60px;
 	background: var(--background);
-	border-radius: 8px;
 	position: relative;
 	vertical-align: top;
 	padding: 4px;
+	border: 1px solid white;
 }
 
 .timetable .time-cell {
@@ -75,8 +75,8 @@
 }
 
 .class-block {
-	left: 4px;
-	right: 4px;
+	left: 0px;
+	right: 0px;
 	padding: 8px;
 	border-radius: 6px;
 	color: white;

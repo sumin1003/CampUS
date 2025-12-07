@@ -23,59 +23,47 @@ import lombok.extern.slf4j.Slf4j;
 public class MinwoongTimetableController {
 	@Autowired
 	private MinwoongTimetableService timetableService;
-	
-	//학과 전공 선택 List 종류 가져오기 
+
+	// 학과 전공 선택 List 종류 가져오기
 	@RequestMapping("/timetable")
 	public void timetable(Model m, HttpSession session) {
 		List<HashMap> mList = timetableService.selectMajor();
 		m.addAttribute("major", mList);
 	}
-	
+
 	@GetMapping("/selectCourseList")
 	@ResponseBody
-	public List<HashMap> selectCourseList (String searchType, String searchMajor, String searchKey) {
+	public List<HashMap> selectCourseList(String searchType, String searchMajor, String searchKey) {
 		HashMap hm = new HashMap();
-		List<HashMap> cList = null;
 		
-		//키워드 검색 시 해당 되는 List 가져오기
-		if (searchType != null && searchMajor != null && searchKey != null) {
-			log.info(searchType+"  " + "  "+searchMajor+"  " + searchKey);
+		
+		// 앞쪽 select의 option (전체/교양/전공) DB에서 추출 가능한 값으로 변환
+		if ("default".equals(searchType)) {
+		    searchType = null;
+		} else if ("general".equals(searchType)) {
+			searchType = "교양";
+		} else if ("major".equals(searchType)) {
+		    searchType = "전공";
 		}
 		
-		//강의 추가 모달에서 뒤쪽 option의 특정 전공 선택했을 때 해당되는 강의 List 가져오기
-		if (searchType != null && searchMajor != null && searchKey == null) {
-			//학과 전체 선택 새
-			if (searchMajor.equals("default")) {
-				hm.put("searchType", "전공");
-				cList = timetableService.selectCourseList(hm);
-				//log.info(""+cList.toString());
-			} else {
-				hm.put("majorID", searchMajor);
-				cList = timetableService.selectCourseList(hm);
-				//log.info(""+cList.toString());
-			}
+		//전체 선택 시 null 값으로 변환
+		if ("default".equals(searchMajor)) {
+		    searchMajor = null;
 		}
 		
-		//강의 추가 모달에서 앞쪽 option (전체/전공/교양) select 바뀌었을 때
-		if (searchType != null && searchMajor == null && searchKey == null) {
-			//전체
-			if (searchType.equals("default")) {
-				cList = timetableService.selectCourseList();
-			} 
-			//교양
-			else if (searchType.equals("general")) {
-				hm.put("searchType", "교양");
-				cList = timetableService.selectCourseList(hm);
-				//log.info("교양");
-			} 
-			//전공
-			else if (searchType.equals("major")) {
-				hm.put("searchType", "전공");
-				cList = timetableService.selectCourseList(hm);
-				//log.info("전공");
-			}
+		//공백이나 띄어쓰기 검색 시 null 값으로 변환
+		if (searchKey != null && searchKey.trim().isEmpty()) {
+			searchKey = null;
 		}
+		
+		//log.info(searchType+":"+searchMajor+":" + searchKey);
+		hm.put("searchType", searchType);
+		hm.put("searchMajor", searchMajor);
+		hm.put("searchKey", searchKey);
+		
+		List<HashMap> cList = timetableService.selectCourseList(hm);
 		
 		return cList;
+
 	}
 }

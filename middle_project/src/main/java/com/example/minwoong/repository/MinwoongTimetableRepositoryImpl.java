@@ -24,12 +24,6 @@ public class MinwoongTimetableRepositoryImpl implements MinwoongTimetableReposit
 	}
 
 	@Override
-	public List<HashMap> selectCourseList() {
-		List<HashMap> cList = sess.selectList("mappers.minwoongMapper.TimetableMapper.selectCourseList");
-		return cList;
-	}
-
-	@Override
 	public List<HashMap> selectCourseList(HashMap hm) {
 		List<HashMap> cList = sess.selectList("mappers.minwoongMapper.TimetableMapper.selectCourseList", hm);
 		//log.info(""+cList.size());

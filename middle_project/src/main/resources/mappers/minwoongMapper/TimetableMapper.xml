@@ -14,8 +14,11 @@
 		<if test="searchType != null">
 			and c.MAJOR_CORE like '${searchType}%'
 		</if>
-		<if test="majorID != null">
-			and c.COURSE_ID like '${majorID}%'
+		<if test="searchMajor != null">
+			and c.COURSE_ID like '${searchMajor}%'
+		</if>
+		<if test="searchKey != null">
+			and c.COURSE_NAME like '%${searchKey}%'
 		</if>
 	</select>
 	

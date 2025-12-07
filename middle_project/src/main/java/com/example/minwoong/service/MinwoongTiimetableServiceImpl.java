@@ -24,10 +24,6 @@ public class MinwoongTiimetableServiceImpl implements MinwoongTimetableService {
 	}
 	
 	@Override
-	public List<HashMap> selectCourseList() {
-		return timetableRepo.selectCourseList();
-	}
-	@Override
 	public List<HashMap> selectCourseList(HashMap hm) {
 		return timetableRepo.selectCourseList(hm);
 	}

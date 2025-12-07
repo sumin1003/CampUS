@@ -7,6 +7,5 @@ import com.example.minwoong.domain.MinwoongEnrollVO;
 
 public interface MinwoongTimetableRepository {
 	List<HashMap> selectMajor();
-	List<HashMap> selectCourseList();
 	List<HashMap> selectCourseList(HashMap hm);
 }

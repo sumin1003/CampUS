@@ -6,6 +6,5 @@ import java.util.Map;
 
 public interface MinwoongTimetableService {
 	List<HashMap> selectMajor();
-	List<HashMap> selectCourseList();
 	List<HashMap> selectCourseList(HashMap hm);
 }

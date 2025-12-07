@@ -20,12 +20,12 @@ $(document).ready(function() {
 			alert("입력된 검색어가 없습니다"); return;
 		}
 		//카테고리 선택 안 할 시 함수 종료
-		if ($('.form-select').find(":selected").val()=="") {
+		if ($('.form-select').find(":selected").val() == "") {
 			alert("카테고리를 선택해주세요"); return;
 		}
 		//option selected 된 value 와 input value 변수 설정
 		let param = {
-			searchType: $('.form-select').find(":selected").val()
+			searchType: $('.form-select').find(" :selected").val()
 			, searchKey: $("input[class='form-input search-input']").val().trim()
 		}
 		//Ajax 실행 함수
@@ -151,11 +151,9 @@ $(document).ready(function() {
 
 	function majorCoreCSS() {
 		$(".major-core").each(function() {
-			if ($(this).text().trim() == "전공필수") {
+			if ($(this).text().trim() == "전공") {
 				$(this).addClass("badge badge-primary");
-			} else if ($(this).text().trim() == "전공선택") {
-				$(this).addClass("badge badge-success");
-			} else if ($(this).text().trim() == "교양수업") {
+			} else if ($(this).text().trim() == "교양") {
 				$(this).addClass("badge badge-warning");
 			}
 		});

@@ -60,10 +60,7 @@
 			</div>
 
 			<div class="timetable-tabs">
-				<div class="timetable-tab active">2024-1학기</div>
-				<div class="timetable-tab">2023-2학기</div>
-				<div class="timetable-tab">2023-1학기</div>
-				<div class="timetable-tab">2022-2학기</div>
+				<div class="timetable-tab">2025-2학기</div>
 			</div>
 
 			<div class="timetable-container">
@@ -81,23 +78,11 @@
 					<tbody>
 						<tr>
 							<td class="time-cell">09:00</td>
-							<td style="position: relative;">
-								<div class="class-block primary"
-									style="top: 4px; height: 200px;">
-									<div class="class-name">데이터베이스</div>
-									<div class="class-room">공학관 301</div>
-								</div>
-							</td>
-							<td></td>
-							<td style="position: relative;">
-								<div class="class-block primary"
-									style="top: 4px; height: 110px;">
-									<div class="class-name">데이터베이스</div>
-									<div class="class-room">공학관 301</div>
-								</div>
-							</td>
-							<td></td>
-							<td></td>
+							<td class="월"></td>
+							<td class="화"></td>
+							<td class="수"></td>
+							<td class="목"></td>
+							<td class="금"></td>
 						</tr>
 						<tr>
 							<td class="time-cell">10:00</td>
@@ -110,21 +95,9 @@
 						<tr>
 							<td class="time-cell">11:00</td>
 							<td></td>
-							<td style="position: relative;">
-								<div class="class-block secondary"
-									style="top: 4px; height: 290px;">
-									<div class="class-name">알고리즘</div>
-									<div class="class-room">공학관 205</div>
-								</div>
-							</td>
 							<td></td>
-							<td style="position: relative;">
-								<div class="class-block secondary"
-									style="top: 4px; height: 116px;">
-									<div class="class-name">알고리즘</div>
-									<div class="class-room">공학관 205</div>
-								</div>
-							</td>
+							<td></td>
+							<td></td>
 							<td></td>
 						</tr>
 						<tr>
@@ -145,23 +118,11 @@
 						</tr>
 						<tr>
 							<td class="time-cell">14:00</td>
-							<td style="position: relative;">
-								<div class="class-block tertiary"
-									style="top: 4px; height: 116px;">
-									<div class="class-name">웹프로그래밍</div>
-									<div class="class-room">정보관 401</div>
-								</div>
-							</td>
 							<td></td>
 							<td></td>
 							<td></td>
-							<td style="position: relative;">
-								<div class="class-block tertiary"
-									style="top: 4px; height: 116px;">
-									<div class="class-name">웹프로그래밍</div>
-									<div class="class-room">정보관 401</div>
-								</div>
-							</td>
+							<td></td>
+							<td></td>
 						</tr>
 						<tr>
 							<td class="time-cell">15:00</td>
@@ -244,7 +205,7 @@
 				</div>
 
 				<div class="form-group" style="margin-top: 7px">
-					<input type="text" class="form-input" placeholder="강의명 또는 강의코드로 검색">
+					<input type="text" class="form-input" placeholder="강의명으로 검색">
 				</div>
 
 
