@@ -131,6 +131,7 @@ $(function() {
 	
 	$("#student-tab button:eq(0)").click(function() {
 		let param = { searchStdNum : $("#student-tab input:eq(0)").val() };
+		//alert(param.searchStdNum);
 		
 		$.ajax({
 			type: "GET"
@@ -138,17 +139,30 @@ $(function() {
 			, data: param
 			, success: function(result) {
 
-				if(result == null || Object.keys(result).length === 0) {
+				/*if(result.exists === false || !result) {
+					alert("해당 학번은 존재하지 않습니다.");
+					return false;
+				}*/
+				if(result.member_number == null) {
 					alert("해당 학번은 존재하지 않습니다.");
 					return false;
 				}
 				
-				$("#student-tab input[name='student_id']").val(result.member_number);
+				alert("학생정보 조회 성공");
+				
+				$("#student-tab input[name='student_num']").val(result.member_number);
 				$("#student-tab input[name='student_name']").val(result.member_name);
-				$("#student-tab input[name='major_id']").val(result.major_id);
-				$("#student-tab input[name='student_ay']").val(result.member_ay);
-				$("#student-tab input[name='student_condition']").val(result.member_condition);
+				$("#student-tab select[name='major_id']").val(result.major_id);
+				$("#student-tab select[name='student_ay']").val(result.member_ay);
+				$("#student-tab select[name='student_condition']").val(result.member_condition);
 				$("#student-tab input[name='student_phone']").val(result.member_phone);
+				
+				/*alert(				$("#student-tab input[name='student_name']").val()+" "+
+							   $("#student-tab input[name='major_id']").val()+" "+
+						   	   $("#student-tab input[name='student_ay']").val()+" "+
+						   	   $("#student-tab input[name='student_condition']").val()+" "+
+						       $("#student-tab input[name='student_phone']").val()
+							);*/
 				
 			}
 			, error : function(err) {
@@ -156,6 +170,66 @@ $(function() {
 				console.log(err);
 			}
 		})
+	})
+	
+	
+	// 학생정보 수정하기
+	$("#student-tab button:eq(1)").click(function(evt) {
+		
+		evt.preventDefault();
+		
+		if ($("#student-tab input[name='student_id']").val() == "") {
+			alert("수정할 학생 정보가 없습니다.");
+			return false;
+		}
+		
+		if($("#student-tab input[name='student_name']").val() 	   == "" || 
+			   $("#student-tab select[name='major_id']").val() 		   == "" ||
+		   	   $("#student-tab select[name='student_ay']").val() 	   == "" ||
+		   	   $("#student-tab select[name='student_condition']").val() == "" ||
+		       $("#student-tab input[name='student_phone']").val()     == "") {
+			
+			alert("학생 정보가 올바르게 입력되지 않았습니다.");
+			return false;
+		   }
+		
+		let params = {
+			member_number : parseInt($("#student-tab input[name='student_num']").val().trim(), 10)
+			, member_name : $("#student-tab input[name='student_name']").val()
+			, major_id : $("#student-tab select[name='major_id']").val()
+			, member_ay : $("#student-tab select[name='student_ay']").val()
+			, member_condition : $("#student-tab select[name='student_condition']").val()
+			, member_phone : $("#student-tab input[name='student_phone']").val()
+		}
+		
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "updateStudentInfo"
+			, success : function(result) {
+				
+				if(result === 1) {
+
+					alert("학생 정보 수정 완료");
+					
+					$("#student-tab input[name='student_num']").val("");
+					$("#student-tab input[name='student_name']").val("");
+					$("#student-tab select[name='major_id']").val("");
+					$("#student-tab select[name='student_ay']").val("");
+					$("#student-tab select[name='student_condition']").val("");
+					$("#student-tab input[name='student_phone']").val("");
+				}
+				else {
+					alert("다시 시도해 주세요");
+				}
+				
+			}
+			, error : function(err) {
+				console.log("학생정보 수정 실패 : "+err);
+			}
+		})
+		
+		
 	})
 	
 })
@@ -267,6 +341,25 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 	})
 	
+	
+	
+	// 학생정보 수정 - 학과 선택지 조회
+	$.ajax({
+		type: "GET"
+		, url: "getMajorList"
+		, success: function(result) {
+			
+			$("#student-tab select[name='major_id']").empty();
+			let firstOption = '<option value="" selected>전체</option>';
+			$("#student-tab select[name='major_id']").append(firstOption);
+			
+			for(let a of result) {
+				let option = '<option value="'+a.major_id+'">'+a.major_name+'</option>';
+				
+				$("#student-tab select[name='major_id']").append(option);
+			}
+		}
+	})
 	
 	
 

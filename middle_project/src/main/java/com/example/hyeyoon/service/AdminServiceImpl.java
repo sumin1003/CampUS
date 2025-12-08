@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
 import com.example.hyeyoon.repository.AdminRepositoryImpl;
 
@@ -40,6 +41,18 @@ public class AdminServiceImpl implements AdminService{
 	// 관리자 학생정보 수정 대시보드 - 학생 조회
 	public MemberVO searchStudentInfo(int stdNum) {
 		return adminRepo.searchStudentInfo(stdNum);
+	}
+	
+	
+	// 관리자 학생정보 수정 대시보드 - 학생 정보 수정
+	public int updateStudentInfo(MemberVO vo) {
+		return adminRepo.updateStudentInfo(vo);
+	}
+	
+	
+	// 관리자 학생정보 수정 대시보드 - 학과 전체 조회(select)
+	public List<MajorVO> getMajorList() {
+		return adminRepo.getMajorList();
 	}
 	
 	

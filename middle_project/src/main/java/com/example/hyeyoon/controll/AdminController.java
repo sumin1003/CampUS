@@ -1,6 +1,7 @@
 package com.example.hyeyoon.controll;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
 import com.example.hyeyoon.service.AdminServiceImpl;
 
@@ -87,10 +89,32 @@ public class AdminController {
 		// 관리자 학생정보 수정 대시보드 - 학번으로 조회
 		MemberVO result = adminService.searchStudentInfo(stdNum);
 		
+		//System.out.println(result.toString());
+		
+		return result;
+	}
+	
+	
+	@GetMapping("updateStudentInfo")
+	@ResponseBody
+	public int updateStudentInfo(MemberVO vo) {
+		
+		int result = adminService.updateStudentInfo(vo);
+		
+		return result;
+		
+	}
+	
+	@GetMapping("getMajorList")
+	@ResponseBody
+	public List<MajorVO> getMajorList() {
+		List<MajorVO> result = adminService.getMajorList();
+		
 		System.out.println(result.toString());
 		
 		return result;
 	}
+	
 	
 	
 	@GetMapping("getDepartmentStatisticsBar")
@@ -110,6 +134,10 @@ public class AdminController {
 		
 		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		List<HashMap> result = adminService.getSemestarTotalCourse();
+		
+		if(result == null) {
+			return result = new ArrayList<HashMap>();
+		}
 		
 		return result;
 		

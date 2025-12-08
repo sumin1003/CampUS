@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
 
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +67,25 @@ public class AdminRepositoryImpl implements AdminRepository{
 		
 		MemberVO result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.searchStudentInfo", stdNum);
 		
-		log.info("AdminRepositoryImpl - searchStudentInfo() 호출 : "+result.toString());
+		//log.info("AdminRepositoryImpl - searchStudentInfo() 호출 : "+result.toString());
+		
+		return result;
+		
+	}
+	
+	
+	// 관리자 학생정보 수정 대시보드 - 학생 정보 수정
+	public int updateStudentInfo(MemberVO vo) {
+		int result = sess.update("mappers.hyeyoonMapper.AdminMapper.updateStudentInfo", vo);
+		
+		return result;
+	}
+	
+	
+	// 관리자 학생정보 수정 대시보드 - 학과 전체 조회
+	public List<MajorVO> getMajorList() {
+		
+		List<MajorVO> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getMajorList");
 		
 		return result;
 		
@@ -79,7 +98,7 @@ public class AdminRepositoryImpl implements AdminRepository{
 		
 		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getMajorTotalStudent");
 		
-		log.info("AdminRepositoryImpl - getMajorTotalStudent() 호출 : "+result.toString());
+//		log.info("AdminRepositoryImpl - getMajorTotalStudent() 호출 : "+result.toString());
 		
 		return result;
 	}

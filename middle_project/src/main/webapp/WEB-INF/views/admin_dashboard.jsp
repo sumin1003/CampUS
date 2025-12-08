@@ -174,45 +174,50 @@
 							<div class="form-group">
 								<label class="form-label">학번</label> 
 								<input type="text"
-									class="form-input" name="student_id" value="20210001" readonly
+									class="form-input" name="student_num" readonly
 								>
 							</div>
 							<div class="form-group">
 								<label class="form-label">이름</label> 
 								<input type="text"
-									class="form-input" name="student_name" value="홍길동"
+									class="form-input" name="student_name"
 								>
 							</div>
 							<div class="form-group">
 								<label class="form-label">학과</label> 
 								<select class="form-select" name="major_id">
-									<option>컴퓨터공학과</option>
-									<option>전자공학과</option>
-									<option>기계공학과</option>
+									<!-- <option value="" selected>전체</option> -->
+									<!-- <option value="CS">컴퓨터공학과</option>
+									<option value="EE">전자공학과</option>
+									<option value="ME">기계공학과</option> -->
 								</select>
 							</div>
 							<div class="form-group">
 								<label class="form-label">학년</label> 
 								<select class="form-select" name="student_ay">
-									<option>1학년</option>
-									<option>2학년</option>
-									<option selected>3학년</option>
-									<option>4학년</option>
+									<option value="">전체</option>
+									<option value="2025">1학년</option>
+									<option value="2024">2학년</option>
+									<option value="2023">3학년</option>
+									<option value="2022">4학년</option>
+									<option value="2021">5학년</option>
+									<option value="2020">6학년</option>
 								</select>
 							</div>
 							<div class="form-group">
 								<label class="form-label">재학 상태</label> 
 								<select class="form-select" name="student_condition">
-									<option selected>재학</option>
-									<option>휴학</option>
-									<option>졸업</option>
-									<option>자퇴</option>
+									<option value="" selected>전체</option>
+									<option value="J">재학</option>
+									<option value="H">휴학</option>
+									<option value="G">졸업</option>
+									<option value="">자퇴</option>
 								</select>
 							</div>
 							<div class="form-group">
 								<label class="form-label">전화번호</label> 
 								<input type="tel"
-									class="form-input" name="student_phone" value="010-1234-5678">
+									class="form-input" name="student_phone" placeholder="010-0000-0000">
 							</div>
 						</div>
 						<button type="submit" class="btn btn-primary">저장하기</button>
