@@ -23,6 +23,10 @@ public class LogoutController {
     @Value("${spring.security.oauth2.client.registration.kakao.client-id}")
     private String kakaoClientId;
 
+    
+    /*
+     * SecurityConfig가 가로채서 실행 안됨  SecurityConfig의 addLogoutHandler 실행
+     */
     @GetMapping("/logout")
     public String logout(HttpServletRequest request, HttpServletResponse response, 
                          Authentication authentication) {
@@ -39,14 +43,14 @@ public class LogoutController {
         if (session != null) {
             System.out.println("📋 세션 ID: " + session.getId());
             
-            Object memberObj = session.getAttribute("MEMBER");
-            Object studentObj = session.getAttribute("STUDENT");
+         // 1. 세션에서 MEMBER_NUMBER (Long 타입)를 가져옵니다.
+    	    Long memberNumber = (Long) session.getAttribute("MEMBER_NUMBER");
+            
             snsType = (String) session.getAttribute("SNS_TYPE");
             snsUserId = (String) session.getAttribute("SNS_USER_ID");
             
             System.out.println("📌 세션 정보:");
-            System.out.println("   - MEMBER: " + (memberObj != null ? "존재" : "null"));
-            System.out.println("   - STUDENT: " + (studentObj != null ? "존재" : "null"));
+            System.out.println("   - SESSION_MEMBER: " + (memberNumber != null ? "존재" : "null"));
             System.out.println("   - SNS_TYPE: " + snsType);
             System.out.println("   - SNS_USER_ID: " + snsUserId);
         } else {
@@ -98,7 +102,7 @@ public class LogoutController {
             logoutUrl = String.format(
                 "https://kauth.kakao.com/oauth/logout?client_id=%s&logout_redirect_uri=%s",
                 kakaoClientId,
-                "http://localhost:8080/login?logout=true"
+                "http://localhost:8080/login?logout=true"// 카카오 디벨로퍼 로그아웃url 지정경로
             );
             System.out.println("🟡 카카오 로그아웃 URL로 리다이렉트");
         } else if ("NAVER".equals(snsType)) {

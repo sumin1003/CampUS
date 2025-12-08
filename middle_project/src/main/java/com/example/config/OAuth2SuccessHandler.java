@@ -13,7 +13,6 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import com.example.joohyun.domain.MemberVO;
-import com.example.joohyun.domain.SessionMemberVO;
 import com.example.joohyun.domain.SnsVO;
 import com.example.joohyun.service.SignupService;
 import com.example.joohyun.service.SnsLinkService;
@@ -62,23 +61,16 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         System.out.println("📧 이메일: " + email);
 
         // 3. 기존 SNS 연동 계정 확인
-        MemberVO existingMember = snsLinkService.findMemberBySnsUser(snsType, snsUserId);
+        MemberVO member = snsLinkService.findMemberBySnsUser(snsType, snsUserId);
 
-        if (existingMember != null) {
+        if (member != null) {
             // ✅ 케이스 1: 이미 연동된 계정이 있음 → 바로 로그인
             System.out.println("✅ 기존 연동 계정 발견 → 로그인 처리");
             
-         // 세션에는 SessionMemberVO만 저장 (member_number, member_role)
-            SessionMemberVO sessionMember = new SessionMemberVO(
-                    existingMember.getMember_number(),
-                    existingMember.getMember_role()
-                    
-            );
-
-            handleExistingMember(session, sessionMember, snsType, snsUserId);
+            handleExistingMember(session, snsType, snsUserId);
 
             // 권한에 따른 대시보드로 리다이렉트
-            String targetUrl = getRedirectPageByRole(existingMember.getMember_role());
+            String targetUrl = getRedirectPageByRole(member.getMember_role());
             getRedirectStrategy().sendRedirect(request, response, targetUrl);
             return;
         }
@@ -104,21 +96,24 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
      * 기존 회원 로그인 처리 및 Spring Security Context 업데이트
      * 🔹 세션에는 SessionMemberVO만 저장
      */
-    private void handleExistingMember(HttpSession session, SessionMemberVO sessionMember, String snsType, String snsUserId) {
+    private void handleExistingMember(HttpSession session, String snsType, String snsUserId) {
         
+    	MemberVO member = snsLinkService.findMemberBySnsUser(snsType, snsUserId);
+    	
         // 1. 일반 세션 정보 저장
-        session.setAttribute("SESSION_MEMBER", sessionMember);
+        session.setAttribute("MEMBER_NUMBER", member.getMember_number());
+        session.setAttribute("MEMBER_ROLE", member.getMember_role());
         session.setAttribute("SNS_TYPE", snsType);
         session.setAttribute("SNS_USER_ID", snsUserId);
         
         System.out.println("✅ 세션 저장 완료 (member_number, member_role)");
-        System.out.println("    - MEMBER NUMBER: " + sessionMember.getMember_number());
-        System.out.println("    - MEMBER ROLE: " + sessionMember.getMember_role());
+        System.out.println("    - MEMBER NUMBER: " + member.getMember_number());
+        System.out.println("    - MEMBER ROLE: " + member.getMember_role());
         
         // 2. Spring Security Context 업데이트 (403 Forbidden 방지 핵심)
         // LocalUserDetailsService의 Principal이 member_number의 String 값인 것을 참고합니다.
-        String principalId = String.valueOf(sessionMember.getMember_number());
-        String roleName = sessionMember.getMember_role().toUpperCase();
+        String principalId = String.valueOf(member.getMember_number());
+        String roleName = member.getMember_role().toUpperCase();
 
         //Authentication: "인증" 또는 "신원 확인"
         Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
@@ -188,16 +183,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
      * 권한별 페이지 리다이렉트
      */
     private String getRedirectPageByRole(String role) {
-        if (role == null) {
-            System.out.println("❌ 역할 정보가 없어 /dashboard로 기본 리다이렉트.");
-            return "/dashboard";
-        }
-        
-        switch (role.toUpperCase()) {
-            case "ADMIN": return "/admin/admin_dashboard";
-            case "PROFESSOR": return "/professor/professor_dashboard";
-            case "STUDENT": return "/student/dashboard";
-            default: return "/dashboard";
-        }
+        // ✅ 모든 권한이 /dashboard로 이동
+        return "/dashboard";
     }
 }

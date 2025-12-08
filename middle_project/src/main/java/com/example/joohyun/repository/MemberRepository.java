@@ -1,18 +1,14 @@
 package com.example.joohyun.repository;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import com.example.joohyun.domain.MemberVO;
 
-@Mapper
 public interface MemberRepository {
 
     /**
      * ⭐ MEMBER_ID로 조회 (학생이 설정한 로그인 아이디)
      * 예: "student001"
      */
-    MemberVO findByMemberId(String memberId);
+	MemberVO findByMemberId(String memberId);
 
     /**
      * ⭐ MEMBER_NUMBER로 조회 (학번/교수코드/관리자코드 - PK)
@@ -58,8 +54,8 @@ public interface MemberRepository {
     /**
      * SNS_ID만 UPDATE (연동/해제)
      */
-    void updateSnsId(@Param("memberNumber") Long memberNumber,
-                     @Param("snsId") Long snsId);
+
+    void updateSnsId(Long memberNumber, Long snsId);
 
     /**
      * 회원 정보 전체 UPDATE

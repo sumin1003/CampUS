@@ -1,19 +1,14 @@
 package com.example.joohyun.repository;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import com.example.joohyun.domain.SnsVO;
 
-@Mapper
 public interface SnsRepository {
 
     /**
      * SNS 타입과 SNS 고유 ID로 사용자 조회
      */
-    SnsVO findBySnsTypeAndSnsUserId(@Param("snsType") String snsType, 
-                                   @Param("snsUserId") String snsUserId);
 
+    SnsVO findBySnsTypeAndSnsUserId(String snsType, String snsUserId);
     /**
      * SNS ID로 조회
      */
@@ -32,12 +27,12 @@ public interface SnsRepository {
     /**
      * 로그아웃 시 토큰 삭제
      */
-    void deleteToken(@Param("snsType") String snsType, 
-                     @Param("snsUserId") String snsUserId);
+    
+    void deleteToken(String snsType, String snsUserId);
 
     /**
      * SNS 계정 삭제
      */
-    void delete(@Param("snsType") String snsType, 
-                @Param("snsUserId") String snsUserId);
+    
+    void delete(String snsType, String snsUserId);
 }

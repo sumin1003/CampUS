@@ -146,9 +146,9 @@ public class SnsLinkController {
         }
         
         return switch (role.toUpperCase()) {
-            case "ADMIN" -> "redirect:/admin/admin_dashboard";
-            case "PROFESSOR" -> "redirect:/professor/professor_dashboard";
-            case "STUDENT" -> "redirect:/student/dashboard";
+            case "ADMIN" -> "redirect:/admin_dashboard";
+            case "PROFESSOR" -> "redirect:/professor_dashboard";
+            case "STUDENT" -> "redirect:/dashboard";
             default -> "redirect:/default/home";
         };
     }

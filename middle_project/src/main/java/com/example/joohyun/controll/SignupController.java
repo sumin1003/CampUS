@@ -3,6 +3,7 @@ package com.example.joohyun.controll;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,8 +20,11 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class SignupController {
 
-    private final SignupService signupService;
-    private final MemberService memberService;
+	@Autowired
+    private SignupService signupService;
+	
+	@Autowired
+    private MemberService memberService;
 
     public SignupController(SignupService signupService, MemberService memberService) {
         this.signupService = signupService;
@@ -82,13 +86,19 @@ public class SignupController {
             return "redirect:/signup_step2?error=alreadyMember";
         }
 
-        // 4. 이메일 중복 체크
+        // 4. 아이디 중복 체크 (추가 보안)
+        if (signupService.isIdDuplicate(member_id)) {
+            System.out.println("❌ 이미 사용 중인 아이디: " + member_id);
+            return "redirect:/signup_step2?error=duplicateId";
+        }
+
+        // 5. 이메일 중복 체크
         if (signupService.isEmailDuplicate(member_email)) {
             System.out.println("❌ 이미 사용 중인 이메일: " + member_email);
             return "redirect:/signup_step2?error=duplicateEmail";
         }
 
-        // 5. Member 객체 생성 및 정보 설정
+        // 6. Member 객체 생성 및 정보 설정
         MemberVO member = new MemberVO();
         member.setMember_number(member_number);       // 학번 (PK, 변경 안함)
         member.setMember_name(member_name);           // 이름 (변경 안함)
@@ -98,7 +108,7 @@ public class SignupController {
         member.setMember_phone(member_phone);         // 전화번호
         member.setMember_role("STUDENT");             // 회원 역할
 
-        // 6. 회원가입 처리
+        // 7. 회원가입 처리
         try {
             signupService.registerNewMember(member);
             System.out.println("✅ 회원가입 완료");
@@ -108,11 +118,11 @@ public class SignupController {
             return "redirect:/signup_step2?error=failed";
         }
 
-        // 7. 자동 로그인 처리
+        // 8. 자동 로그인 처리
         MemberVO registeredMember = signupService.getMemberByMemberNumber(member_number);
         session.setAttribute("MEMBER", registeredMember);
 
-        // 8. 권한별 페이지 리다이렉트
+        // 9. 권한별 페이지 리다이렉트
         return getRedirectPageByRole(registeredMember.getMember_role());
     }
 
@@ -133,7 +143,7 @@ public class SignupController {
         } catch (Exception e) {
             System.err.println("❌ 아이디 중복 확인 중 오류: " + e.getMessage());
             e.printStackTrace();
-            response.put("isAvailable", false); // 오류 시 안전하게 false 반환
+            response.put("isAvailable", false);
         }
         return response;
     }
@@ -145,28 +155,34 @@ public class SignupController {
     @ResponseBody
     public Map<String, Boolean> authenticateStudent(@RequestBody Map<String, Object> payload) {
         System.out.println("=== 학적 인증 요청 ===");
+        System.out.println("받은 페이로드: " + payload);
 
         Map<String, Boolean> result = new HashMap<>();
 
         try {
-            // 1️⃣ payload에서 학번과 이름 가져오기 (안전하게 처리)
+            // 1️⃣ payload에서 학번과 이름 가져오기
             Long memberNumber = null;
             String memberName = null;
 
             Object numObj = payload.get("member_number");
             if (numObj != null) {
                 try {
+                    // String이나 Integer로 올 수 있으므로 안전하게 처리
                     memberNumber = Long.parseLong(numObj.toString());
                 } catch (NumberFormatException e) {
                     System.err.println("❌ 학번 변환 실패: " + e.getMessage());
                     result.put("isVerified", false);
                     return result;
                 }
+            } else {
+                System.err.println("❌ 학번 정보가 없습니다");
+                result.put("isVerified", false);
+                return result;
             }
 
             Object nameObj = payload.get("member_name");
             if (nameObj != null) {
-                memberName = nameObj.toString();
+                memberName = nameObj.toString().trim();
             } else {
                 System.err.println("❌ 이름 정보가 없습니다");
                 result.put("isVerified", false);
@@ -197,11 +213,11 @@ public class SignupController {
 
         switch (role.toUpperCase()) {
             case "ADMIN":
-                return "redirect:/admin/admin_dashboard";
+                return "redirect:/admin_dashboard";
             case "PROFESSOR":
-                return "redirect:/professor/professor_dashboard";
+                return "redirect:/professor_dashboard";
             case "STUDENT":
-                return "redirect:/student/dashboard";
+                return "redirect:/dashboard";
             default:
                 return "redirect:/dashboard";
         }
