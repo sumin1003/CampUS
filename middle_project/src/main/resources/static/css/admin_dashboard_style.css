@@ -183,7 +183,19 @@
   /* box-shadow: 0 1px 3px rgba(0,0,0,0.1); */
 }
 
-    
+
+/* 개설강의 관리 - 강의 목록 스타일 수정 */
+.data-table th, .data-table td {
+    padding: 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+/* 강의목록 - 구분 - 교양 스타일 */
+.badge-tertiary {
+    background: #6bbf94;
+    color: white;
+}
     
     
     /* 학기 헤더 */

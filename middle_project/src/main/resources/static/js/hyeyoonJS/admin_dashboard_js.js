@@ -132,12 +132,14 @@ $(function() {
 	
 	// 출결 승인 버튼
 	$(document).on("click", ".attendanceAlarm .approval-actions .btn-primary", function() {
-		
+
 		let parent = $(this).closest(".attendanceAlarm");
-		
+		let mNum = parent.find(".approval-meta span:eq(0)").text().split(" · ")[0];
+		let aDate = parent.find(".approval-meta span:eq(2)").text().split(" ")[0];
+
 		let params = {
-			member_number : parent.find(".approval-meta span:eq(0)").text().split(" · ")[0]
-			, attend_date : parent.find(".approval-meta span:eq(2)").text().split(" ")[0]
+			member_number : mNum
+			, attend_date : aDate
 		}
 		//alert(params.member_number+" "+params.attend_date);
 		
@@ -147,8 +149,22 @@ $(function() {
 			, url: "updateAttendanceY"
 			, success: function(result) {
 				if (result === 1) {
-					alert("출결 승인이 정상적으로 처리되었습니다.");
+					
+					// 승인 대기 목록 데이터 배열에서 해당 목록 삭제
+					allowData["attendance"] = allowData["attendance"].filter(item => 
+						!(item.MEMBER_NUMBER == mNum && item.APPLY_DATE === aDate)
+					);
+					
+					// 승인 대기 목록 다시 조회
+					const container = $("#approval-tab div:eq(0)")
+					container.empty();
 					createAlarm("approval-tab", "attendance");
+					
+					// 대기중인 승인 목록 개수 -1 하기 (맨 위)
+					let totalAllow = $(".main-content div.stat-value:eq(1)").text();
+					$(".main-content div.stat-value:eq(1)").text(totalAllow-1);
+
+					alert("출결 승인이 정상적으로 처리되었습니다.");
 				}
 				else {
 					alert("다시 시도해 주세요");
@@ -166,10 +182,12 @@ $(function() {
 	$(document).on("click", ".attendanceAlarm .approval-actions .btn-outline", function() {
 		
 		let parent = $(this).closest(".attendanceAlarm");
+		let mNum = parent.find(".approval-meta span:eq(0)").text().split(" · ")[0];
+		let aDate = parent.find(".approval-meta span:eq(2)").text().split(" ")[0];
 		
 		let params = {
-			member_number : parent.find(".approval-meta span:eq(0)").text().split(" · ")[0]
-			, attend_date : parent.find(".approval-meta span:eq(2)").text().split(" ")[0]
+			member_number : mNum
+			, attend_date : aDate
 		}
 		//alert(params.member_number+" "+params.attend_date);
 		
@@ -179,8 +197,22 @@ $(function() {
 			, url: "updateAttendanceR"
 			, success: function(result) {
 				if (result === 1) {
-					alert("출결 반려 처리가 정상적으로 처리되었습니다.");
+					// 승인 대기 목록 데이터 배열에서 해당 목록 삭제
+					allowData["attendance"] = allowData["attendance"].filter(item => 
+						!(item.MEMBER_NUMBER == mNum && item.APPLY_DATE === aDate)
+					);
+	
+					// 승인 대기 목록 다시 조회
+					const container = $("#approval-tab div:eq(0)");
+					container.empty();
 					createAlarm("approval-tab", "attendance");
+					
+					// 대기중인 승인 목록 개수 -1 하기 (맨 위)
+					let totalAllow = $(".main-content div.stat-value:eq(1)").text();
+					$(".main-content div.stat-value:eq(1)").text(totalAllow-1);
+					
+					
+					alert("출결 승인이 정상적으로 처리되었습니다.");
 				}
 				else {
 					alert("다시 시도해 주세요");

@@ -78,7 +78,7 @@
 					</div>
 				</div>
 
-				<div class="card">
+				<!-- <div class="card">
 					<div class="stat-card">
 						<div class="stat-icon success">✓</div>
 						<div>
@@ -86,7 +86,7 @@
 							<div class="stat-label">오늘 처리 완료</div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 			</div>
 
 			<div class="tabs">
@@ -246,13 +246,13 @@
 							<div class="stat-value">156개</div>
 						</div>
 						<div class="stat-course-card">
-							<div class="stat-label">전공필수</div>
+							<div class="stat-label">전공</div>
 							<div class="stat-value">45개</div>
 						</div>
-						<div class="stat-course-card">
+						<!-- <div class="stat-course-card">
 							<div class="stat-label">전공선택</div>
 							<div class="stat-value">68개</div>
-						</div>
+						</div> -->
 						<div class="stat-course-card">
 							<div class="stat-label">교양</div>
 							<div class="stat-value">43개</div>
@@ -335,7 +335,7 @@
 										<th>정원</th>
 										<th>시간</th>
 										<th>강의실</th>
-										<th>상태</th>
+										<!-- <th>상태</th> -->
 										<th>관리</th>
 									</tr>
 								</thead>
@@ -346,12 +346,12 @@
 										<td>데이터베이스</td>
 										<td>김교수</td>
 										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-primary">전공필수</span></td>
+										<td><span class="badge badge-primary">전공</span></td>
 										<td>3</td>
 										<td>45/50</td>
-										<td>월/수 09:00-10:30</td>
+										<td>월 09:00~10:30/수 09:00~10:30</td>
 										<td>공학관 301</td>
-										<td><span class="status-badge status-active">개설</span></td>
+										<!-- <td><span class="status-badge status-active">개설</span></td> -->
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -363,12 +363,12 @@
 										<td>알고리즘</td>
 										<td>이교수</td>
 										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-primary">전공필수</span></td>
+										<td><span class="badge badge-primary">전공</span></td>
 										<td>3</td>
 										<td>38/45</td>
 										<td>화/목 11:00-12:30</td>
 										<td>공학관 205</td>
-										<td><span class="status-badge status-active">개설</span></td>
+										<!-- <td><span class="status-badge status-active">개설</span></td> -->
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -380,12 +380,12 @@
 										<td>웹프로그래밍</td>
 										<td>박교수</td>
 										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-secondary">전공선택</span></td>
+										<td><span class="badge badge-primary">전공</span></td>
 										<td>3</td>
 										<td>42/50</td>
 										<td>월/금 14:00-15:30</td>
 										<td>정보관 401</td>
-										<td><span class="status-badge status-active">개설</span></td>
+										<!-- <td><span class="status-badge status-active">개설</span></td> -->
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -397,12 +397,12 @@
 										<td>인공지능</td>
 										<td>최교수</td>
 										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-secondary">전공선택</span></td>
+										<td><span class="badge badge-primary">전공</span></td>
 										<td>3</td>
 										<td>0/40</td>
 										<td>화/목 14:00-15:30</td>
 										<td>공학관 501</td>
-										<td><span class="status-badge status-pending">대기</span></td>
+										<!-- <td><span class="status-badge status-pending">대기</span></td> -->
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -419,7 +419,7 @@
 										<td>50/50</td>
 										<td>수 13:00-14:50</td>
 										<td>인문관 201</td>
-										<td><span class="status-badge status-full">마감</span></td>
+										<!-- <td><span class="status-badge status-full">마감</span></td> -->
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -432,7 +432,6 @@
 						<!-- 일괄 작업 버튼 -->
 						<div class="bulk-actions">
 							<button class="btn btn-outline">선택 항목 삭제</button>
-							<button class="btn btn-outline">선택 항목 복사</button>
 							<button class="btn btn-outline">엑셀 다운로드</button>
 						</div>
 					</div>
