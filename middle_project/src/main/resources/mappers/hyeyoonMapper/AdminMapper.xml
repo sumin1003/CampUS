@@ -38,7 +38,7 @@
 		     , MJ.MAJOR_NAME                            MAJOR_NAME
 		     , C.COURSE_NAME                            COURSE_NAME
 		     , M2.MEMBER_NAME                           PROFESSOR_NAME
-		     , TO_CHAR(ATT.ATTEND_DATE, 'YYYY-mm-DD')   APPLY_DATE
+		     , TO_CHAR(ATT.ATTEND_DATE, 'YYYY.mm.DD')   APPLY_DATE
 		     , CASE ATT.ATTEND_CONDITION 
 		            WHEN 'ABSENT' THEN '결석'
 		            WHEN 'LATE'   THEN '지각'
@@ -56,8 +56,34 @@
 		INNER JOIN MEMBER M2        ON O.MEMBER_NUMBER = M2.MEMBER_NUMBER
 		INNER JOIN ATTENDANCE ATT   ON EN.ENROLL_ID = ATT.ENROLL_ID
 		INNER JOIN ATTEND_FILE ATTF ON ATT.ATTEND_ID = ATTF.ATTEND_ID
-		WHERE ATT.ATTEND_ACCEPT = 'W'
+		WHERE ATT.ATTEND_ACCEPT = 'WH'
 	</select>
+	
+	
+	<!-- 출결 승인 처리 -->
+	<update id="updateAttendanceY" parameterType="hashmap">
+		UPDATE (SELECT ATTEND_ACCEPT
+		        FROM MEMBER M
+		        INNER JOIN ENROLLMENT EM ON M.MEMBER_NUMBER = EM.MEMBER_NUMBER
+		        INNER JOIN ATTENDANCE ATT ON EM.ENROLL_ID = ATT.ENROLL_ID
+		        WHERE ATT.ATTEND_ACCEPT = 'WH' 
+		            AND M.MEMBER_NUMBER = #{member_number}
+		            AND TO_CHAR(ATT.ATTEND_DATE, 'YYYY.mm.DD') = #{attend_date})
+		SET ATTEND_ACCEPT = 'Y'
+	</update>
+	
+	
+	<!-- 출결 반려 처리 -->
+	<update id="updateAttendanceR" parameterType="hashmap">
+		UPDATE (SELECT ATTEND_ACCEPT
+		        FROM MEMBER M
+		        INNER JOIN ENROLLMENT EM ON M.MEMBER_NUMBER = EM.MEMBER_NUMBER
+		        INNER JOIN ATTENDANCE ATT ON EM.ENROLL_ID = ATT.ENROLL_ID
+		        WHERE ATT.ATTEND_ACCEPT = 'WH' 
+		            AND M.MEMBER_NUMBER = #{member_number}
+		            AND TO_CHAR(ATT.ATTEND_DATE, 'YYYY.mm.DD') = #{attend_date})
+		SET ATTEND_ACCEPT = 'R'
+	</update>
 	
 	
 	<!-- 학생정보 수정 대시보드 - 학생 조회 -->

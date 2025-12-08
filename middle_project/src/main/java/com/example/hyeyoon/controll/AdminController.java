@@ -78,6 +78,28 @@ public class AdminController {
 		return result;
 	}
 	
+	@GetMapping("updateAttendanceY")
+	@ResponseBody
+	public int updateAttendanceY(int member_number, String attend_date) {
+		
+		// 관리자 승인관리 대시보드 - 학생 출결 승인 처리
+		int result = adminService.updateAttendanceY(member_number, attend_date);
+		
+		return result;
+		
+	}
+	
+	@GetMapping("updateAttendanceR")
+	@ResponseBody
+	public int updateAttendanceR(int member_number, String attend_date) {
+		
+		// 관리자 승인관리 대시보드 - 학생 출결 승인 처리
+		int result = adminService.updateAttendanceR(member_number, attend_date);
+		
+		return result;
+		
+	}
+	
 	
 	@GetMapping("searchStudentInfo")
 	@ResponseBody
@@ -99,6 +121,7 @@ public class AdminController {
 	@ResponseBody
 	public int updateStudentInfo(MemberVO vo) {
 		
+		// 관리자 학생정보 수정 대시보드 - 정보 수정
 		int result = adminService.updateStudentInfo(vo);
 		
 		return result;
@@ -108,6 +131,7 @@ public class AdminController {
 	@GetMapping("getMajorList")
 	@ResponseBody
 	public List<MajorVO> getMajorList() {
+		// 관리자 통계 대시보드 - 전체 학과 조회
 		List<MajorVO> result = adminService.getMajorList();
 		
 		System.out.println(result.toString());

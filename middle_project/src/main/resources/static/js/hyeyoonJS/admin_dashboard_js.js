@@ -98,7 +98,7 @@ function createAlarm(alarmId, dataKey) {
 			isAtt = item.ATTEND_CONDITION;
 		}
 		
-		let div = '<div class="approval-item" id="attendanceAlarm">';
+		let div = '<div class="approval-item attendanceAlarm">';
 			  div += 	'<div class="approval-header">';
 			  div += 		'<div class="approval-info">';
 			  div += 			'<h4>'+item.MEMBER_NAME+' - '+alarmTitle+'</h4>';
@@ -124,11 +124,78 @@ function createAlarm(alarmId, dataKey) {
 
 
 
+
 ///////////////////////////////////////////
 
-// 학생정보 수정
+// 화면 로딩
 $(function() {
 	
+	// 출결 승인 버튼
+	$(document).on("click", ".attendanceAlarm .approval-actions .btn-primary", function() {
+		
+		let parent = $(this).closest(".attendanceAlarm");
+		
+		let params = {
+			member_number : parent.find(".approval-meta span:eq(0)").text().split(" · ")[0]
+			, attend_date : parent.find(".approval-meta span:eq(2)").text().split(" ")[0]
+		}
+		//alert(params.member_number+" "+params.attend_date);
+		
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "updateAttendanceY"
+			, success: function(result) {
+				if (result === 1) {
+					alert("출결 승인이 정상적으로 처리되었습니다.");
+					createAlarm("approval-tab", "attendance");
+				}
+				else {
+					alert("다시 시도해 주세요");
+				}
+			}
+			, error: function(err) {
+				console.log("출결 승인 실패: "+err);
+			}
+		})
+		
+	})
+
+
+	// 출결 반려 버튼
+	$(document).on("click", ".attendanceAlarm .approval-actions .btn-outline", function() {
+		
+		let parent = $(this).closest(".attendanceAlarm");
+		
+		let params = {
+			member_number : parent.find(".approval-meta span:eq(0)").text().split(" · ")[0]
+			, attend_date : parent.find(".approval-meta span:eq(2)").text().split(" ")[0]
+		}
+		//alert(params.member_number+" "+params.attend_date);
+		
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "updateAttendanceR"
+			, success: function(result) {
+				if (result === 1) {
+					alert("출결 반려 처리가 정상적으로 처리되었습니다.");
+					createAlarm("approval-tab", "attendance");
+				}
+				else {
+					alert("다시 시도해 주세요");
+				}
+			}
+			, error: function(err) {
+				console.log("출결 반려 실패: "+err);
+			}
+		})
+		
+	})
+	
+	
+
+	// 학생정보 수정
 	$("#student-tab button:eq(0)").click(function() {
 		let param = { searchStdNum : $("#student-tab input:eq(0)").val() };
 		//alert(param.searchStdNum);
@@ -139,10 +206,6 @@ $(function() {
 			, data: param
 			, success: function(result) {
 
-				/*if(result.exists === false || !result) {
-					alert("해당 학번은 존재하지 않습니다.");
-					return false;
-				}*/
 				if(result.member_number == null) {
 					alert("해당 학번은 존재하지 않습니다.");
 					return false;
@@ -156,13 +219,6 @@ $(function() {
 				$("#student-tab select[name='student_ay']").val(result.member_ay);
 				$("#student-tab select[name='student_condition']").val(result.member_condition);
 				$("#student-tab input[name='student_phone']").val(result.member_phone);
-				
-				/*alert(				$("#student-tab input[name='student_name']").val()+" "+
-							   $("#student-tab input[name='major_id']").val()+" "+
-						   	   $("#student-tab input[name='student_ay']").val()+" "+
-						   	   $("#student-tab input[name='student_condition']").val()+" "+
-						       $("#student-tab input[name='student_phone']").val()
-							);*/
 				
 			}
 			, error : function(err) {

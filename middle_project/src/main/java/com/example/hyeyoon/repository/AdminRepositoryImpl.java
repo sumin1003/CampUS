@@ -61,6 +61,34 @@ public class AdminRepositoryImpl implements AdminRepository{
 		return result;
 	}
 	
+	// 관리자 승인관리 대시보드 - 출결 승인처리
+	public int updateAttendanceY(int member_number, String attend_date) {
+		
+		HashMap attendInfo = new HashMap();
+		attendInfo.put("member_number", member_number);
+		attendInfo.put("attend_date", attend_date);
+		
+		int result = sess.update("mappers.hyeyoonMapper.AdminMapper.updateAttendanceY", attendInfo);
+
+		log.info("AdminRepositoryImpl - updateAttendanceY() 호출 : "+result);
+		
+		return result;
+	}
+	
+	// 관리자 승인관리 대시보드 - 출결 반려처리
+	public int updateAttendanceR(int member_number, String attend_date) {
+		
+		HashMap attendInfo = new HashMap();
+		attendInfo.put("member_number", member_number);
+		attendInfo.put("attend_date", attend_date);
+		
+		int result = sess.update("mappers.hyeyoonMapper.AdminMapper.updateAttendanceR", attendInfo);
+		
+		log.info("AdminRepositoryImpl - updateAttendanceY() 호출 : "+result);
+		
+		return result;
+	}
+	
 	
 	// 관리자 학생정보 수정 대시보드 - 학생 조회
 	public MemberVO searchStudentInfo(int stdNum) {

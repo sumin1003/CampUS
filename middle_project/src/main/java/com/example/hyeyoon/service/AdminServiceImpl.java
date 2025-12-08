@@ -61,6 +61,16 @@ public class AdminServiceImpl implements AdminService{
 		return adminRepo.getAllowAttendanceList();
 	}
 	
+	// 관리자 승인관리 대시보드 - 출결 승인 처리
+	public int updateAttendanceY(int member_number, String attend_date) {
+		return adminRepo.updateAttendanceY(member_number, attend_date);
+	}
+	
+	// 관리자 승인관리 대시보드 - 출결 반려 처리
+	public int updateAttendanceR(int member_number, String attend_date) {
+		return adminRepo.updateAttendanceR(member_number, attend_date);
+	}
+	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
