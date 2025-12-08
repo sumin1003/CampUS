@@ -82,5 +82,10 @@ public class AdminServiceImpl implements AdminService{
 		return adminRepo.getSemestarTotalCourse();
 	}
 	
+	// 관리자 통계 대시보드 - 전공별 학생 평균 성적
+	public List<HashMap> getMajorGradeScoreAvg() {
+		return adminRepo.getMajorGradeScoreAvg();
+	}
+	
 
 }

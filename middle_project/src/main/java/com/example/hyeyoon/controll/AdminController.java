@@ -168,4 +168,16 @@ public class AdminController {
 	}
 	
 	
+	@GetMapping("getMajorGradeScoreAvg")
+	@ResponseBody
+	public List<HashMap> getMajorGradeScoreAvg() {
+		
+		// 관리자 통계 대시보드 - 전공별 학생 평균 성적
+		List<HashMap> result = adminService.getMajorGradeScoreAvg();
+		
+		return result;
+		
+	}
+	
+	
 }

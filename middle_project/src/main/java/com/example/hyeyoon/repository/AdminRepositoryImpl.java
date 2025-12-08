@@ -140,4 +140,16 @@ public class AdminRepositoryImpl implements AdminRepository{
 		
 		return result;	
 	}
+	
+	
+	// 관리자 통계 대시보드 - 전공, 학년별 평균 성적
+	public List<HashMap> getMajorGradeScoreAvg() {
+		
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getMajorGradeScoreAvg");
+		
+		log.info("AdminRepositoryImpl - getMajorGradeScoreAvg() 호출 : "+result.toString());
+		
+		return result;
+		
+	}
 }

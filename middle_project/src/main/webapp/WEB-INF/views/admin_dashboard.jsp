@@ -876,34 +876,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr>
-									<td>컴퓨터공학과</td>
-									<td>3.5</td>
-									<td>3.6</td>
-									<td>3.7</td>
-									<td>3.8</td>
-								</tr>
-								<tr>
-									<td>전자공학과</td>
-									<td>3.4</td>
-									<td>3.5</td>
-									<td>3.6</td>
-									<td>3.7</td>
-								</tr>
-								<tr>
-									<td>기계공학과</td>
-									<td>3.3</td>
-									<td>3.4</td>
-									<td>3.5</td>
-									<td>3.6</td>
-								</tr>
-								<tr>
-									<td>경영학과</td>
-									<td>3.6</td>
-									<td>3.7</td>
-									<td>3.8</td>
-									<td>3.9</td>
-								</tr>
+								<!-- 동적으로 추가 -->
 							</tbody>
 				      </table>
 				    </div>

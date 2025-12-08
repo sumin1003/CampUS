@@ -131,4 +131,44 @@
 		ORDER BY OPEN_SEMESTER
 	</select>
 	
+	<!-- 학과, 학년별 총점 평균 -->
+	<select id="getMajorGradeScoreAvg" resultType="hashmap">
+		WITH STUDENT_GPA AS (
+		    SELECT 
+		        M.MEMBER_NUMBER 
+		        , M.MEMBER_AY 
+		        , MJ.MAJOR_NAME 
+		        , SUM(
+		                CASE E.ENROLL_GRADE
+		                    WHEN 'A+' THEN 4.5 
+		                    WHEN 'A0' THEN 4.0
+		                    WHEN 'B+' THEN 3.5
+		                    WHEN 'B0' THEN 3.0
+		                    WHEN 'C+' THEN 2.5
+		                    WHEN 'C0' THEN 2.0
+		                    WHEN 'D+' THEN 1.5
+		                    WHEN 'D0' THEN 1.0
+		                    ELSE 0
+		                END * C.COURSE_CREDIT
+		            ) / SUM(C.COURSE_CREDIT) AS GPA
+		    FROM ENROLLMENT E
+		    INNER JOIN OPEN_COURSE O ON E.OPEN_ID = O.OPEN_ID
+		    INNER JOIN COURSE C      ON O.COURSE_ID = C.COURSE_ID 
+		    INNER JOIN MEMBER M      ON E.MEMBER_NUMBER = M.MEMBER_NUMBER
+		    INNER JOIN MAJOR MJ      ON M.MAJOR_ID = MJ.MAJOR_ID
+		    WHERE M.MEMBER_CONDITION = 'J'
+		    GROUP BY M.MEMBER_NUMBER, M.MEMBER_AY, MJ.MAJOR_NAME
+		)
+		
+		SELECT 
+		    MAJOR_NAME,
+		    NVL( ROUND( AVG( CASE WHEN( TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY')) - MEMBER_AY + 1) = 1 THEN GPA END), 2), 0) AS "FIRST_SCORE_AVG"
+		    , NVL( ROUND( AVG( CASE WHEN( TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY')) - MEMBER_AY + 1) = 2 THEN GPA END), 2), 0) AS "SECOND_SCORE_AVG"
+		    , NVL( ROUND( AVG( CASE WHEN( TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY')) - MEMBER_AY + 1) = 3 THEN GPA END), 2), 0) AS "THIRD_SCORE_AVG"
+		    , NVL( ROUND( AVG( CASE WHEN( TO_NUMBER(TO_CHAR(SYSDATE, 'YYYY')) - MEMBER_AY + 1) >= 4 THEN GPA END), 2), 0) AS "FOURTH_SCORE_AVG" 
+		FROM STUDENT_GPA
+		GROUP BY MAJOR_NAME
+		ORDER BY MAJOR_NAME
+	</select>
+	
 </mapper>

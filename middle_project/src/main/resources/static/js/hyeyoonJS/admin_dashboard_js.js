@@ -19,6 +19,8 @@ function showTab(tabName) {
 	const excelModal = document.getElementById("excelModal");
 
 	const closeButtons = document.querySelectorAll(".modal-close");
+	// 강의 개설 상세 탭 닫기 버튼
+	const closeButton2 = document.querySelectorAll(".btn-outline");
 
 	// 강의 개설 모달 열기
 	addCourseBtn.addEventListener("click", () => {
@@ -32,6 +34,13 @@ function showTab(tabName) {
 
 	// 닫기 버튼
 	closeButtons.forEach(btn => {
+		btn.addEventListener("click", () => {
+			btn.closest(".modal").classList.remove("active");
+		});
+	});
+	
+	// 강의 개설 상세 탭 닫기 버튼
+	closeButton2.forEach(btn => {
 		btn.addEventListener("click", () => {
 			btn.closest(".modal").classList.remove("active");
 		});
@@ -497,6 +506,32 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		, error: function(err) {
 			console.log("학기 개설 강의 수 차트 데이터 조회 실패")
+		}
+	})
+	
+	
+	// 전공별 학생 평균 성적
+	$.ajax({
+		type: "GET"
+		, url: "getMajorGradeScoreAvg"
+		, success: function(result) {
+			
+			let tbody = $("#stats-tab div.card:eq(2) table:eq(0) tbody");
+			tbody.empty();
+			
+			result.forEach(function(a) {
+				
+				let div = `<tr> 
+								<td>${a.MAJOR_NAME}</td>
+								<td>${a.FIRST_SCORE_AVG}</td>
+								<td>${a.SECOND_SCORE_AVG}</td>
+								<td>${a.THIRD_SCORE_AVG}</td>
+								<td>${a.FOURTH_SCORE_AVG}</td>
+						  </tr>`
+					
+				tbody.append(div);
+			})
+			
 		}
 	})
 
