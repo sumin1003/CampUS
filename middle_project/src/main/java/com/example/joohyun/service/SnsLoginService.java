@@ -13,6 +13,10 @@ import com.example.joohyun.repository.SnsRepository;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
+/**
+ * SNS 로그인 서비스
+ * ✅ 수정: Long → Integer 타입 변경
+ */
 @Service
 @RequiredArgsConstructor
 public class SnsLoginService {
@@ -52,9 +56,9 @@ public class SnsLoginService {
     }
 
     /**
-     * SNS ID로 회원 조회
+     * ✅ 수정: SNS ID로 회원 조회 (Integer 타입)
      */
-    public MemberVO getMemberBySnsId(Long snsId) {
+    public MemberVO getMemberBySnsId(Integer snsId) {
         return memberRepository.findBySnsId(snsId);
     }
 
@@ -67,10 +71,10 @@ public class SnsLoginService {
     }
 
     /**
-     * 회원 탈퇴 (SNS 계정 및 회원 삭제)
+     * ✅ 수정: 회원 탈퇴 (SNS 계정 및 회원 삭제) - Integer 타입
      */
     @Transactional
-    public void withdrawMember(Long memberNumber) {
+    public void withdrawMember(Integer memberNumber) {
 
         MemberVO member = memberRepository.findByMemberNumber(memberNumber);
 

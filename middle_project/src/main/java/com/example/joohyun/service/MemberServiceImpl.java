@@ -32,12 +32,12 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public boolean isMemberCodeAlreadyExists(Long memberNumber) {
+    public boolean isMemberCodeAlreadyExists(Integer memberNumber) {
         return memberRepository.findByMemberNumber(memberNumber) != null;
     }
 
     @Override
-    public MemberVO getMemberByMemberNumber(Long memberNumber) {
+    public MemberVO getMemberByMemberNumber(Integer memberNumber) {
         return memberRepository.findByMemberNumber(memberNumber);
     }
 

@@ -23,7 +23,7 @@ public class SnsRepositoryImpl implements SnsRepository {
     }
 
     @Override
-    public SnsVO findById(Long snsId) {
+    public SnsVO findById(Integer snsId) {
         return sess.selectOne("mappers.joohyunMapper.SnsMapper.findById", snsId);
     }
 

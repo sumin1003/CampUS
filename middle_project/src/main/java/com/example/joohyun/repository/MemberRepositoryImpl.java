@@ -23,7 +23,7 @@ public class MemberRepositoryImpl implements MemberRepository {
     }
 
     @Override
-    public MemberVO findByMemberNumber(Long memberNumber) {
+    public MemberVO findByMemberNumber(Integer memberNumber) {
         return sqlSession.selectOne(NAMESPACE + "findByMemberNumber", memberNumber);
     }
 
@@ -33,7 +33,7 @@ public class MemberRepositoryImpl implements MemberRepository {
     }
 
     @Override
-    public MemberVO findBySnsId(Long snsId) {
+    public MemberVO findBySnsId(Integer snsId) {
         return sqlSession.selectOne(NAMESPACE + "findBySnsId", snsId);
     }
 
@@ -58,7 +58,7 @@ public class MemberRepositoryImpl implements MemberRepository {
     }
 
     @Override
-    public void updateSnsId(Long memberNumber, Long snsId) {
+    public void updateSnsId(Integer memberNumber, Integer snsId) {
         Map<String, Object> param = new HashMap<>();
         param.put("memberNumber", memberNumber);
         param.put("snsId", snsId);
@@ -71,7 +71,7 @@ public class MemberRepositoryImpl implements MemberRepository {
     }
 
     @Override
-    public void delete(Long memberNumber) {
+    public void delete(Integer memberNumber) {
         sqlSession.delete(NAMESPACE + "delete", memberNumber);
     }
 }

@@ -54,7 +54,7 @@ public class SignupController {
     // ===============================
     @PostMapping("/member/signup")
     public String completeSignup(
-            @RequestParam Long member_number,
+            @RequestParam Integer member_number,
             @RequestParam String member_name,
             @RequestParam String member_id,
             @RequestParam String member_password,
@@ -161,14 +161,14 @@ public class SignupController {
 
         try {
             // 1️⃣ payload에서 학번과 이름 가져오기
-            Long memberNumber = null;
+        	Integer memberNumber = null;
             String memberName = null;
 
             Object numObj = payload.get("member_number");
             if (numObj != null) {
                 try {
                     // String이나 Integer로 올 수 있으므로 안전하게 처리
-                    memberNumber = Long.parseLong(numObj.toString());
+                    memberNumber = Integer.parseInt(numObj.toString());
                 } catch (NumberFormatException e) {
                     System.err.println("❌ 학번 변환 실패: " + e.getMessage());
                     result.put("isVerified", false);

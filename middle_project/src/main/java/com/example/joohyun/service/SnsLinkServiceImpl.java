@@ -10,6 +10,10 @@ import com.example.joohyun.domain.SnsVO;
 import com.example.joohyun.repository.MemberRepository;
 import com.example.joohyun.repository.SnsRepository;
 
+/**
+ * SNS 연동 서비스 구현체
+ * ✅ 수정: member_id 대신 member_number로 인증하도록 변경
+ */
 @Service
 public class SnsLinkServiceImpl implements SnsLinkService {
 
@@ -55,7 +59,6 @@ public class SnsLinkServiceImpl implements SnsLinkService {
 		if (member != null) {
 			System.out.println("✅ 연동된 계정 발견: " + member.getMember_id());
 		} else {
-			// 현재 시나리오에서는 이 경우는 발생하지 않아야 함.
 			System.out.println("ℹ️ SNS 정보는 있지만 아직 회원과 연동 안됨. (비정상 상태일 수 있음)");
 		}
 		
@@ -63,22 +66,26 @@ public class SnsLinkServiceImpl implements SnsLinkService {
 	}
 
 	/**
-	 * 일반 로그인 계정에 SNS 연동 (본인 인증 필수)
-	 * @param memberNumber 학번 또는 교직원 번호 (로그인 ID)
+	 * ✅ 수정: 일반 로그인 계정에 SNS 연동 (본인 인증 필수)
+	 * - member_number/비밀번호로 본인 인증 후, SNS_ID를 회원 정보에 업데이트합니다.
+	 * 
+	 * @param memberNumber 회원 번호 (학번/교수코드/관리자코드) - Integer 타입
+	 * @param password 비밀번호 (본인 인증용)
+	 * @param snsId SNS 테이블 PK
+	 * @return 연동 성공 여부
 	 */
 	@Override
 	@Transactional
-	public boolean linkSnsToExistingAccount(String memberNumber, String password, Long snsId) {
+	public boolean linkSnsToExistingAccount(Integer memberNumber, String password, Integer snsId) {
 		System.out.println("=== 기존 계정에 SNS 연동 시작 ===");
-		System.out.println("사용자 ID (학번): " + memberNumber);
+		System.out.println("회원 번호 (Member Number): " + memberNumber);
 		System.out.println("연동할 SNS_ID: " + snsId);
 		
-		// 1. 학번(로그인 ID)로 회원 조회 -> MemberRepository.findByMemberId(String) 사용
-		// memberNumber는 로그인 ID(String)이므로 findByMemberId를 사용합니다.
-		MemberVO member = memberRepository.findByMemberId(memberNumber); 
+		// 1. ✅ member_number(Integer)로 회원 조회
+		MemberVO member = memberRepository.findByMemberNumber(memberNumber); 
 		
 		if (member == null) {
-			System.out.println("❌ 존재하지 않는 아이디(학번)입니다");
+			System.out.println("❌ 존재하지 않는 회원번호입니다");
 			return false;
 		}
 		
@@ -97,7 +104,6 @@ public class SnsLinkServiceImpl implements SnsLinkService {
 		
 		// 4. SNS_ID 업데이트
 		member.setSns_id(snsId);
-		// updateSnsId 메서드는 PK인 memberNumber(Long)와 snsId(Long)를 사용
 		memberRepository.updateSnsId(member.getMember_number(), snsId); 
 		
 		System.out.println("✅ SNS 연동 완료");
@@ -105,31 +111,29 @@ public class SnsLinkServiceImpl implements SnsLinkService {
 	}
 
 	/**
-	 * 회원 번호로 회원 조회 (컨트롤러에서 로그인 세션 갱신 시 사용)
-	 * 이 메서드는 컨트롤러에서 연동 성공 후 '로그인 ID'(String)를 기반으로 회원 정보를 다시 가져올 때 사용됩니다.
-	 * 따라서 MemberRepository의 findByMemberId(String)를 사용하여 조회합니다.
-	 * * @param loginId 학번 또는 교직원 번호 (로그인 ID - String)
+	 * ✅ 수정: 회원 번호(Integer)로 회원 조회
+	 * - 컨트롤러에서 연동 성공 후 회원 정보를 다시 가져올 때 사용합니다.
+	 * 
+	 * @param memberNumber 회원 번호 (학번/교수코드/관리자코드) - Integer
 	 * @return Member 객체
 	 */
 	@Override
-	public MemberVO findMemberByMemberNumber(String loginId) {
-		System.out.println("=== Login ID로 회원 정보 조회 ===");
-		// Repository의 findByMemberId(String)를 호출합니다.
-		return memberRepository.findByMemberId(loginId);
+	public MemberVO findMemberByMemberNumber(Integer memberNumber) {
+		System.out.println("=== Member Number로 회원 정보 조회 ===");
+		return memberRepository.findByMemberNumber(memberNumber);
 	}
 
 
 	/**
 	 * SNS 연동 해제
-	 * @param memberNumber 회원 PK (Long)
+	 * @param memberNumber 회원 PK (Integer)
 	 */
 	@Override
 	@Transactional
-	public boolean unlinkSns(Long memberNumber) {
+	public boolean unlinkSns(Integer memberNumber) {
 		System.out.println("=== SNS 연동 해제 ===");
 		System.out.println("회원번호 (PK): " + memberNumber);
 
-		// memberRepository.findByMemberNumber(Long)를 사용하여 PK로 조회
 		MemberVO member = memberRepository.findByMemberNumber(memberNumber);
 		
 		if (member == null) {

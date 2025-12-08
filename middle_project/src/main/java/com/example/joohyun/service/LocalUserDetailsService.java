@@ -33,7 +33,7 @@ public class LocalUserDetailsService implements UserDetailsService {
         // 2. **찾지 못했으면, MEMBER_NUMBER(학번/교수코드)로 조회 시도**
         if (member == null) {
             try {
-                Long memberNumber = Long.parseLong(username);
+            	Integer memberNumber = Integer.parseInt(username);
                 member = memberRepository.findByMemberNumber(memberNumber);
                 System.out.println("member_number로 조회 결과: " + (member != null ? "발견" : "없음"));
             } catch (NumberFormatException e) {

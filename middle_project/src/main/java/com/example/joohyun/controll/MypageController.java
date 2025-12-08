@@ -5,7 +5,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -15,6 +14,10 @@ import com.example.joohyun.service.MemberService;
 
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * 마이페이지 컨트롤러
+ * ✅ 수정: Long → Integer 타입 변경
+ */
 @Controller
 public class MypageController {
 
@@ -24,30 +27,43 @@ public class MypageController {
 	@Autowired
 	MemberService memberService;
 
+	/**
+	 * 마이페이지 조회
+	 * GET /mypage
+	 */
 	@GetMapping("/mypage")
 	public String mypage(Model m, HttpSession session) {
 
-		// 1. 세션에서 MEMBER_NUMBER (Long 타입)를 가져옵니다.
-	    Long memberNumber = (Long) session.getAttribute("MEMBER_NUMBER");
+		// ✅ 1. 세션에서 MEMBER_NUMBER (Integer 타입)를 가져옵니다.
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
         
         if (memberNumber == null) {
             return "redirect:/login"; 
         }
 
-        // 3. 세션에서 가져온 회원 번호로 DB에서 MemberVO 객체를 조회합니다.
+        // 2. 세션에서 가져온 회원 번호로 DB에서 MemberVO 객체를 조회합니다.
 	    MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
-        // 공통 정보 모델에 추가
-        m.addAttribute("MEMBER_NUMBER", member.getMember_number() );
-
+	    
+	    if (member == null) {
+	    	return "redirect:/login";
+	    }
+        
+        // 3. 공통 정보 모델에 추가
+        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
 		m.addAttribute("member_name", member.getMember_name());
 		m.addAttribute("member_phone", member.getMember_phone());
 		m.addAttribute("member_email", member.getMember_email());
 		m.addAttribute("member_password", member.getMember_password());
 		m.addAttribute("major_id", member.getMajor_id());
 		m.addAttribute("member_ay", member.getMember_ay());
+		
 		return "mypage"; // /WEB-INF/views/mypage.jsp
 	}
 
+	/**
+	 * 마이페이지 정보 수정
+	 * POST /mypage/update
+	 */
 	@PostMapping("/mypage/update")
 	public String mypageUpdate(
 	        @RequestParam("email") String email,
@@ -55,14 +71,14 @@ public class MypageController {
 	        HttpSession session,
 	        RedirectAttributes redirectAttributes) {
 
-	    // 1. 세션에서 로그인한 회원 정보 가져오기
-		// 1. 세션에서 MEMBER_NUMBER (Long 타입)를 가져옵니다.
-	    Long memberNumber = (Long) session.getAttribute("MEMBER_NUMBER");
+	    // ✅ 1. 세션에서 MEMBER_NUMBER (Integer 타입)를 가져옵니다.
+	    Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
         
         if (memberNumber == null) {
             return "redirect:/login"; 
         }
 
+        // 2. DB에서 회원 정보 조회
 	    MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
 	    
 	    if (member == null) {
@@ -81,5 +97,4 @@ public class MypageController {
 	    redirectAttributes.addFlashAttribute("msg", "회원 정보가 수정되었습니다.");
 	    return "redirect:/mypage";
 	}
-
 }

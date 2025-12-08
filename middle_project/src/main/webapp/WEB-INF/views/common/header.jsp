@@ -6,7 +6,7 @@
     <%-- 로고 (역할별 대시보드 링크) --%>
     <a href="
       <c:choose>
-        <c:when test='${MEMBER_ROLE eq "STUDENT"}'>/dashboard</c:when>
+        <c:when test='${MEMBER_ROLE eq "STUDENT"}'>/student_dashboard</c:when>
         <c:when test='${MEMBER_ROLE eq "PROFESSOR"}'>/professor_dashboard</c:when>
         <c:when test='${MEMBER_ROLE eq "ADMIN"}'>/admin_dashboard</c:when>
         <c:otherwise>/dashboard</c:otherwise>
@@ -22,7 +22,7 @@
         <c:choose>
           <%-- 학생 메뉴 --%>
           <c:when test="${MEMBER_ROLE eq 'STUDENT'}">
-            <li><a href="/dashboard">대시보드</a></li>
+            <li><a href="/student_dashboard">대시보드</a></li>
             <li><a href="/timetable">시간표</a></li>
             <li><a href="/courses">강의조회</a></li>
             <li><a href="/community">커뮤니티</a></li>

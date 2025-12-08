@@ -24,7 +24,7 @@ public interface LoginService {
      * @param snsId SNS 테이블의 PK
      * @return Member 객체 (없으면 null)
      */
-    MemberVO getMemberBySnsId(Long snsId);
+    MemberVO getMemberBySnsId(Integer snsId);
     
-    MemberVO getMemberByMemberNumber(long memberNumber);
+    MemberVO getMemberByMemberNumber(Integer memberNumber);
 }

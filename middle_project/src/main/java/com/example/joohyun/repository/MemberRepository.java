@@ -14,7 +14,7 @@ public interface MemberRepository {
      * ⭐ MEMBER_NUMBER로 조회 (학번/교수코드/관리자코드 - PK)
      * 예: 20210001, 10000001, 80000001
      */
-    MemberVO findByMemberNumber(Long memberNumber);
+    MemberVO findByMemberNumber(Integer memberNumber);
 
     /**
      * MEMBER_EMAIL로 조회
@@ -24,7 +24,7 @@ public interface MemberRepository {
     /**
      * SNS_ID로 조회 (SNS 연동된 회원)
      */
-    MemberVO findBySnsId(Long snsId);
+    MemberVO findBySnsId(Integer snsId);
 
     /**
      * 새로운 회원 등록 (학적 초기 데이터 INSERT)
@@ -55,7 +55,7 @@ public interface MemberRepository {
      * SNS_ID만 UPDATE (연동/해제)
      */
 
-    void updateSnsId(Long memberNumber, Long snsId);
+    void updateSnsId(Integer memberNumber, Integer snsId);
 
     /**
      * 회원 정보 전체 UPDATE
@@ -65,5 +65,5 @@ public interface MemberRepository {
     /**
      * 회원 탈퇴
      */
-    void delete(Long memberNumber);
+    void delete(Integer memberNumber);
 }

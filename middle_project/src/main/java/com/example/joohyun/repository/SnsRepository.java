@@ -12,7 +12,7 @@ public interface SnsRepository {
     /**
      * SNS ID로 조회
      */
-    SnsVO findById(Long snsId);
+    SnsVO findById(Integer snsId);
 
     /**
      * 새로운 SNS 사용자 등록

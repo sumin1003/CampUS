@@ -4,10 +4,10 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Map;
 
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken; // ✅ 추가
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority; // ✅ 추가
-import org.springframework.security.core.context.SecurityContextHolder; // ✅ 추가
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -24,6 +24,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * OAuth2 로그인 성공 후 처리 핸들러
+ * - SNS 연동 계정 확인
+ * - 연동 안 된 경우: SNS 연동 페이지로 이동
+ * - 연동된 경우: 세션 설정 후 권한별 대시보드로 리다이렉트
+ */
 @Component
 @RequiredArgsConstructor
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
@@ -41,7 +47,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         System.out.println("========================================");
 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-        HttpSession session = request.getSession(true); // 세션 항상 생성
+        HttpSession session = request.getSession(true);
 
         // 1. SNS 타입 결정
         String registrationId = (String) request.getAttribute("registrationId");
@@ -77,7 +83,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         // 4. SNS 테이블에 임시 저장 (또는 기존 SNS 레코드 조회)
         SnsVO sns = snsLoginService.getOrCreateSns(snsType, snsUserId, email, null, null);
-        Long snsId = sns.getSns_id();
+        Integer snsId = sns.getSns_id();
 
         // 5. 세션에 임시 정보 저장
         session.setAttribute("tempSnsId", snsId);
@@ -94,7 +100,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     /**
      * 기존 회원 로그인 처리 및 Spring Security Context 업데이트
-     * 🔹 세션에는 SessionMemberVO만 저장
+     * 📹 세션에는 SessionMemberVO만 저장
      */
     private void handleExistingMember(HttpSession session, String snsType, String snsUserId) {
         
@@ -111,21 +117,17 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         System.out.println("    - MEMBER ROLE: " + member.getMember_role());
         
         // 2. Spring Security Context 업데이트 (403 Forbidden 방지 핵심)
-        // LocalUserDetailsService의 Principal이 member_number의 String 값인 것을 참고합니다.
-        String principalId = String.valueOf(member.getMember_number());
-        String roleName = member.getMember_role().toUpperCase();
+        //String principalId = String.valueOf(member.getMember_number());
+        String roleName = member.getMember_role();
 
-        //Authentication: "인증" 또는 "신원 확인"
         Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
-            principalId, 
-            null, // 인증이 완료되었으므로 비밀번호는 null
-            Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + roleName))
+            //principalId, 
+        	member.getMember_number(),
+            null,
+            Collections.singletonList(new SimpleGrantedAuthority(roleName))
         );
         
-        // Security Context에 새로운 인증 정보 설정
         SecurityContextHolder.getContext().setAuthentication(newAuthentication);
-        
-        // 리다이렉트 후에도 컨텍스트가 유지되도록 세션에 명시적 저장 (Optional이지만 403 방지에 도움)
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
         System.out.println("✅ Spring Security Context 업데이트 완료 (ROLE: ROLE_" + roleName + ")");
@@ -166,7 +168,6 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         switch (snsType) {
             case "KAKAO":
                 Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
-                // null 체크 추가: 카카오에서 이메일 동의를 안 했을 수도 있음
                 if (kakaoAccount == null) return null; 
                 return (String) kakaoAccount.get("email");
             case "NAVER":
@@ -181,9 +182,20 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     /**
      * 권한별 페이지 리다이렉트
+     * ✅ 권한별 컨트롤러로 라우팅
      */
     private String getRedirectPageByRole(String role) {
-        // ✅ 모든 권한이 /dashboard로 이동
-        return "/dashboard";
+        if (role == null) return "/login";
+        
+        switch (role.toUpperCase()) {
+            case "ADMIN":
+                return "/admin_dashboard";  // AdminDashboardController
+            case "PROFESSOR":
+                return "/professor_dashboard";  // ProfessorDashboardController
+            case "STUDENT":
+                return "/student_dashboard";  // StudentDashboardController
+            default:
+                return "/dashboard";
+        }
     }
 }

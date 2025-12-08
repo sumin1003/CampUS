@@ -55,11 +55,11 @@ public class LoginServiceImpl implements LoginService {
 
     }
     
-    public MemberVO getMemberBySnsId(Long snsId) {
+    public MemberVO getMemberBySnsId(Integer snsId) {
     	return memberRepository.findBySnsId(snsId);
     }
     
-    public MemberVO getMemberByMemberNumber(long memberNumber) {
+    public MemberVO getMemberByMemberNumber(Integer memberNumber) {
     	return memberRepository.findByMemberNumber(memberNumber);
     }
        

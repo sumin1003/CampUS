@@ -37,7 +37,7 @@ public class SignupServiceImpl implements SignupService {
      * 학번과 이름으로 학생 존재 여부 확인
      */
     @Override
-    public boolean verifyStudentExists(Long memberNumber, String memberName) {
+    public boolean verifyStudentExists(Integer memberNumber, String memberName) {
         System.out.println("=== 학생 정보 검증 시작 ===");
         System.out.println("입력된 학번: " + memberNumber);
         System.out.println("입력된 이름: " + memberName);
@@ -72,7 +72,7 @@ public class SignupServiceImpl implements SignupService {
      * 이미 회원가입 완료 여부 확인 (비밀번호 설정 여부)
      */
     @Override
-    public boolean isAlreadyRegistered(Long memberNumber) {
+    public boolean isAlreadyRegistered(Integer memberNumber) {
         MemberVO member = memberRepository.findByMemberNumber(memberNumber);
         
         if (member == null) {
@@ -101,7 +101,7 @@ public class SignupServiceImpl implements SignupService {
      * 학번으로 Member 조회
      */
     @Override
-    public MemberVO getMemberByMemberNumber(Long memberNumber) {
+    public MemberVO getMemberByMemberNumber(Integer memberNumber) {
         System.out.println("🔍 학번으로 Member 조회: " + memberNumber);
         return memberRepository.findByMemberNumber(memberNumber);
     }
@@ -115,7 +115,7 @@ public class SignupServiceImpl implements SignupService {
     public void registerNewMember(MemberVO newMember) {
         System.out.println("=== 회원가입 정보 UPDATE 시작 ===");
         
-        Long memberNumber = newMember.getMember_number();
+        Integer memberNumber = newMember.getMember_number();
         
         // 1. 기존 학적 정보 레코드 조회
         MemberVO existingMember = memberRepository.findByMemberNumber(memberNumber);
@@ -152,7 +152,7 @@ public class SignupServiceImpl implements SignupService {
 
     @Override
     @Transactional
-    public void registerWithSns(Long memberNumber, Long snsId, String email) {
+    public void registerWithSns(Integer memberNumber, Integer snsId, String email) {
         System.out.println("=== SNS 회원가입 처리 시작 ===");
         
         MemberVO member = memberRepository.findByMemberNumber(memberNumber);

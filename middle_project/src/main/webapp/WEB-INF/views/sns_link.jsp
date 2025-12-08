@@ -70,22 +70,43 @@
             margin-top: 15px;
             font-weight: 500;
         }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .info-box p {
+            margin: 5px 0;
+            color: #333;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body class="auth-page">
     <div class="sns-link-container">
         <!-- SNS 타입에 맞는 아이콘 표시 -->
         <c:choose>
-            <c:when test="${snsType eq 'KAKAO'}"><i class="fas fa-comment sns-icon" style="color:#FEE500;"></i></c:when>
-            <c:when test="${snsType eq 'NAVER'}"><i class="fas fa-leaf sns-icon" style="color:#03C75A;"></i></c:when>
-            <c:when test="${snsType eq 'GOOGLE'}"><i class="fab fa-google sns-icon" style="color:#DB4437;"></i></c:when>
+            <c:when test="${sessionScope.tempSnsType eq 'KAKAO'}"><i class="fas fa-comment sns-icon" style="color:#FEE500;"></i></c:when>
+            <c:when test="${sessionScope.tempSnsType eq 'NAVER'}"><i class="fas fa-leaf sns-icon" style="color:#03C75A;"></i></c:when>
+            <c:when test="${sessionScope.tempSnsType eq 'GOOGLE'}"><i class="fab fa-google sns-icon" style="color:#DB4437;"></i></c:when>
             <c:otherwise><i class="fas fa-link sns-icon"></i></c:otherwise>
         </c:choose>
         
         <div class="link-header">
-            <h1>${snsType} 계정 연결 필요</h1>
-            <p>${snsType} 계정으로 로그인했지만, 기존 학사 계정과의 연결 정보가 없습니다.</p>
-            <p>기존 학사 계정 정보를 입력하여 ${snsType} 계정과 연결해 주세요.</p>
+            <h1>${sessionScope.tempSnsType} 계정 연결 필요</h1>
+            <p>${sessionScope.tempSnsType} 계정으로 로그인했지만, 기존 학사 계정과의 연결 정보가 없습니다.</p>
+            <p>기존 학사 계정 정보를 입력하여 ${sessionScope.tempSnsType} 계정과 연결해 주세요.</p>
+        </div>
+        
+        <!-- ✅ 안내 메시지 추가 -->
+        <div class="info-box">
+            <p><strong>ℹ️ 인증 방법 안내</strong></p>
+            <p>• <strong>학번/교수코드/관리자코드</strong>와 <strong>비밀번호</strong>로 본인 확인 후 연동됩니다.</p>
+            <p>• 학생: 학번 입력 (예: 20210001)</p>
+            <p>• 교수: 교수코드 입력 (예: 10000001)</p>
+            <p>• 관리자: 관리자코드 입력</p>
         </div>
         
         <!-- 에러 메시지 출력 -->
@@ -93,7 +114,7 @@
             <div class="error-message">
                 <c:choose>
                     <c:when test="${param.error eq 'authFailed'}">
-                        <strong>연결 실패:</strong> 학번 또는 비밀번호가 일치하지 않거나, 이미 다른 SNS에 연동된 계정입니다.
+                        <strong>연결 실패:</strong> 회원번호 또는 비밀번호가 일치하지 않거나, 이미 다른 SNS에 연동된 계정입니다.
                     </c:when>
                     <c:when test="${param.error eq 'sessionExpired'}">
                         <strong>세션 만료:</strong> SNS 인증 정보가 사라졌습니다. 다시 로그인해 주세요.
@@ -105,13 +126,13 @@
             </div>
         </c:if>
 
-        <!-- 핵심 수정 부분: action="/sns/link"로 변경 -->
+        <!-- ✅ 핵심 수정: action="/sns/link", 입력 필드명 memberNumber로 변경 -->
         <form action="<c:url value='/sns/link'/>" method="post">
             
             <div class="link-form-group">
-                <label for="memberNumber">학번 또는 교직원 번호</label>
-                <input type="text" id="memberNumber" name="memberNumber" class="link-input" 
-                       placeholder="기존 학사 계정 ID 입력" required>
+                <label for="memberNumber">회원 번호 (학번/교수코드/관리자코드)</label>
+                <input type="number" id="memberNumber" name="memberNumber" class="link-input" 
+                       placeholder="예: 20210001" required>
             </div>
             
             <div class="link-form-group">

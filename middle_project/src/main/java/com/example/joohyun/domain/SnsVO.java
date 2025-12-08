@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class SnsVO {
-    private Long sns_id;              // SNS ID (시퀀스)
+    private Integer sns_id;              // SNS ID (시퀀스)
     private String sns_type;          // SNS 타입 (KAKAO/NAVER/GOOGLE)
     private String sns_user_id;        // SNS 고유 ID
     private String sns_email;         // 이메일

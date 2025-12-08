@@ -7,8 +7,8 @@ public interface MemberService {
     // 1. 회원 정보 조회 및 중복 확인
     boolean isMemberIdAvailable(String memberId);
     boolean isEmailDuplicate(String email);
-    boolean isMemberCodeAlreadyExists(Long memberNumber);
-    MemberVO getMemberByMemberNumber(Long memberNumber);
+    boolean isMemberCodeAlreadyExists(Integer memberNumber);
+    MemberVO getMemberByMemberNumber(Integer memberNumber);
 
     // 2. 회원 등록
     boolean registerMember(MemberVO member);

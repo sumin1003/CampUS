@@ -6,8 +6,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
+/**
+ * Spring Security 설정
+ * ✅ 수정: 권한별 컨트롤러 경로로 변경
+ * - /student/dashboard (학생)
+ * - /professor/dashboard (교수)
+ * - /admin/dashboard (관리자)
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -34,13 +40,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-    	
-    	// CSRF 비활성화 (개발 환경 단순화를 위함)
+        // CSRF 비활성화 (개발 환경 단순화를 위함)
         http.csrf(csrf -> csrf.disable());
-       // ✅ CSRF 설정 개선 (CookieCsrfTokenRepository 사용)
-//        http.csrf(csrf -> csrf
-//            .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-//        );
 
         http.authorizeHttpRequests(auth -> auth
                 // 1️⃣ 인증 없이 접근 가능한 페이지
@@ -48,28 +49,38 @@ public class SecurityConfig {
                     "/login", 
                     "/signup_step1", 
                     "/signup_step2", 
-                    "/member/signup",                    // 최종 회원가입 처리 (POST)
-                    "/member/checkId",                   // 아이디 중복 확인 (GET)
-                    "/member/authenticateStudent",       // ✅ 학적 인증 (POST) - 추가!
-                    "/sns/link",                         // SNS 연동 페이지
+                    "/member/signup",
+                    "/member/checkId",
+                    "/member/authenticateStudent",
+                    "/sns/link",
+                    "/sns/skip",
                     "/css/**", 
                     "/js/**", 
                     "/images/**", 
                     "/error"
-
                 ).permitAll()
                 
-                // 2️⃣ 권한별 접근 제한 - 간소화! ✅
-                .requestMatchers("/dashboard").authenticated()
+                // 2️⃣ ✅ 권한별 접근 제한 - 권한별 컨트롤러 경로로 변경
+//                .requestMatchers("/student_dashboard").hasRole("STUDENT")
+//                .requestMatchers("/professor_dashboard").hasRole("PROFESSOR")
+//                .requestMatchers("/admin_dashboard").hasRole("ADMIN")
+                .requestMatchers("/student_dashboard", "/professor_dashboard", "/admin_dashboard")
+                .authenticated()
+
+                
+                // ✅ 공통 기능 페이지 (인증만 필요)
                 .requestMatchers("/mypage").authenticated()
                 .requestMatchers("/attendance").authenticated()
-                .requestMatchers("/professor_dashboard").authenticated()
-                .requestMatchers("/admin_dashboard").authenticated()
+                .requestMatchers("/courses").authenticated()
+                .requestMatchers("/timetable").authenticated()
+                .requestMatchers("/graduation").authenticated()
+                
+                // ✅ 레거시 경로 처리 (권한별 리다이렉트용)
+                .requestMatchers("/dashboard").authenticated()
                 
                 // 3️⃣ 나머지는 인증 필요
                 .anyRequest().authenticated()
         );
-
 
         // OAuth2 로그인 설정
         http.oauth2Login(oauth -> oauth
@@ -91,7 +102,7 @@ public class SecurityConfig {
         // 4️⃣ 로그아웃 설정
         http.logout(logout -> logout
                 .logoutUrl("/logout")
-                .addLogoutHandler(oAuth2LogoutHandler) //OAuth2LogoutHandler 실행
+                .addLogoutHandler(oAuth2LogoutHandler)
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
