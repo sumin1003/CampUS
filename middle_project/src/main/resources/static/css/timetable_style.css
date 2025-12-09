@@ -102,6 +102,15 @@
 .class-block.tertiary {
 	background: var(--tertiary);
 }
+.class-block.success{
+	background: var(--success);
+}
+.class-block.warning{
+	background: var(--warning);
+}
+.class-block.danger{
+	background: var(--danger);
+}
 
 .class-name {
 	font-weight: 600;
@@ -111,6 +120,11 @@
 .class-room {
 	font-size: 10px;
 	opacity: 0.9;
+}
+.class-time {
+	font-size: 11px;
+	opacity: 0.9;
+
 }
 
 .legend {

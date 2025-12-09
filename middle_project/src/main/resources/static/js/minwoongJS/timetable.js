@@ -5,6 +5,8 @@ $(document).ready(function() {
 	let majorCore = $("#addCourseModal .form-select:first")
 	//강의코드 검색 input Tag
 	let searchCourseInput = $("input[placeholder='강의명으로 검색']")
+	//class-block 컬러 순서
+	let classBlockColorCnt = 0;
 
 	//강의 학과 선택 option disable 설정
 	majorSelect.prop("disabled", true);
@@ -47,7 +49,6 @@ $(document).ready(function() {
 	});
 
 	//input 태그 enter키 입력 시 
-
 	searchCourseInput.keyup(function(e) {
 		if (e.keyCode == 13) {
 			$(this).trigger("enterKey");
@@ -103,36 +104,139 @@ $(document).ready(function() {
 
 	//강의 추가 모달 내부 '추가' 버튼 눌렀을 때 
 	$("#addCourseModal").on('click', ".addClass", function(e) {
-		// classTime = 수 09:00~10:30/금 12:00~13:30
-		let classTime = $(this).parent().siblings().eq(0).children().eq(2).text().split("·")[0].trim();
-		//classTimeDate = (Index 0) 수 09:00~10:30  / (Index 1) 금 12:00~13:30
-		let classTimeDate = classTime.split("/");
+		try {
+			// classTime = 수 09:00~10:30/금 12:00~13:30
+			let classTime = $(this).parent().siblings().eq(0).children().eq(2).text().split("·")[0].trim();
+			let className = $(this).parent().siblings().eq(0).children().eq(0).text();
+			let classRoom = $(this).parent().siblings().eq(0).children().eq(2).text().split("·")[1].trim();
+			//classTimeDate = (Index 0) 수 09:00~10:30  / (Index 1) 금 12:00~13:30
+			let classTimeDate = classTime.split("/");
 
-		classTimeDate.forEach(function(classTimeDate) {
-			classDayOfWeek = classTimeDate.split(" ")[0]; 					//수
-			let classStartTime = classTimeDate.split(" ")[1].split("~")[0];	//09:00
-			let classEndTime = classTimeDate.split(" ")[1].split("~")[1]; 	//10:30 
-			let classDuration = Number(convertTime(classEndTime) - convertTime(classStartTime));
-			console.log(classDayOfWeek + " : " + classDuration + "분" + " : " + classStartTime);
-			let classCardCSSTop = Number(convertTime(classStartTime)-540);
-			let classBlock = `
-				<div class="class-block primary" style="top: `+classCardCSSTop+`px; height: `+classDuration+`px;">
-					<div class="class-name">데이터베이스</div>
-					<div class="class-room">공학관 301</div>
-				</div>
-			`
-			$("."+classDayOfWeek+"").append(classBlock);
-			
-			
-		})
+			//시간표 충돌 확인
+			classTimeDate.forEach(function(classTimeDate) {
+				//수업 요일
+				let classDayOfWeek = classTimeDate.split(" ")[0];
+				//수업 시작 시간
+				let classStartTime = classTimeDate.split(" ")[1].split("~")[0];	//09:00
+				//수업 종료 시간
+				let classEndTime = classTimeDate.split(" ")[1].split("~")[1]; 	//10:30 
+
+				//수업 시작 시간 숫자로 convert(12:00, "수") = 
+				let timeConflictStart = convertTime(classStartTime, classDayOfWeek);
+				let timeConflictEnd = convertTime(classEndTime, classDayOfWeek);
+
+				const divCount = document.querySelectorAll('.time_conflict_check div').length;
+				for (let i = 0; i < divCount; i++) {
+					let registeredClassStartTime = $('.time_conflict_check div').eq(i).children().eq(0).text()
+					let registeredClassEndTime = $('.time_conflict_check div').eq(i).children().eq(1).text()
+					if (
+						(timeConflictStart >= registeredClassStartTime && timeConflictStart < registeredClassEndTime)
+						|| (timeConflictEnd > registeredClassStartTime && timeConflictEnd <= registeredClassEndTime)
+					) {
+						throw "time_conflict"
+					}
+				}
+
+			})
+			let classBlockColor = ColorGenerator();
+			//classTimeDate Index 마다 시간표에 classBox 추가 
+			classTimeDate.forEach(function(classTimeDate) {
+
+				//수업 요일
+				let classDayOfWeek = classTimeDate.split(" ")[0];
+				//수업 시작 시간
+				let classStartTime = classTimeDate.split(" ")[1].split("~")[0];	//09:00
+				//수업 종료 시간
+				let classEndTime = classTimeDate.split(" ")[1].split("~")[1]; 	//10:30 
+				//총 수업 시간 (분) (-1은 만약 연속으로 수강을 할 시 border을 보이기 위함)
+				let classDuration = Number(convertTime(classEndTime) - convertTime(classStartTime) - 1);
+				//console.log(classDayOfWeek + " : " + classDuration + "분" + " : " + classStartTime);
+
+				// 첫 수업 시작 시간 09:00 이면 CSS 시작 top: 0px
+				let classCardCSSTop = Number(convertTime(classStartTime) - 540);
+				let classBlock = `<div class="class-block ` + classBlockColor + `" style="top: ` + classCardCSSTop + `px; height: ` + classDuration + `px;">
+										<div class="class-name">`+ className + `</div>
+										<div class="class-time">`+ classTimeDate.split(" ")[1] + `</div>
+										<div class="class-room">`+ classRoom + `</div>
+									</div>`
+				$("." + classDayOfWeek + "").append(classBlock);
+
+				//시간 충돌 확인 용 시간 span 추가
+				let timeConflictStart = convertTime(classStartTime, classDayOfWeek);
+				let timeConflictEnd = convertTime(classEndTime, classDayOfWeek);
+				let timeConflictContainer = `
+											<div>
+												<span>`+ timeConflictStart + `</span>
+												<span>`+ timeConflictEnd + `</span>
+											</div>`
+				$(".time_conflict_check").append(timeConflictContainer);
+			})
+			//시간표 추가 성공 모달 active
+			document.getElementById('timeAddModal').classList.add('active')
+			//추가 버튼에 focus되어 있는 것 삭제
+			document.activeElement.blur();
+		} catch {
+			//시간표 추가 실패 모달 active
+			document.getElementById('timeConflictModal').classList.add('active')
+			//추가 버튼에 focus되어 있는 것 삭제
+			document.activeElement.blur()
+		}
 	});
 
 	//강의 시간 09:00 -> 540분으로 바꾸기 
-	function convertTime(time) {
+	function convertTime(time, classDayOfWeek) {
+		let classDayNumber = 0;
+		switch (classDayOfWeek) {
+			case "월": classDayNumber = 540 * 0; break;
+			case "화": classDayNumber = 540 * 1; break;
+			case "수": classDayNumber = 540 * 2; break;
+			case "목": classDayNumber = 540 * 3; break;
+			case "금": classDayNumber = 540 * 4; break;
+		};
+
 		var a = time.split(':'); // split it at the colons
 		var minutes = (+a[0]) * 60 + (+a[1]);
-		return minutes;
+		//console.log(minutes+classDayNumber);
+		return classDayNumber + minutes;
 	}
 
+	//clasBlock 색상 부여 함수
+	function ColorGenerator() {
+
+		classBlockColorCnt++
+		let classBlockColor = "";
+
+		//순서에 따른 컬러 부여
+		switch (classBlockColorCnt) {
+			case 1: classBlockColor = "primary"; break;
+			case 2: classBlockColor = "secondary"; break;
+			case 3: classBlockColor = "tertiary"; break;
+			case 4: classBlockColor = "success"; break;
+			case 5: classBlockColor = "warning"; break;
+			case 6: classBlockColor = "danger"; break;
+		}
+
+		//순서 초기화
+		if (classBlockColorCnt == 6) {
+			classBlockColorCnt = 0;
+		}
+
+		return classBlockColor;
+	}
+
+
+	//시간표 추가 성공 모달에서 엔터키 입력시 모달 닫기
+	$(document).on("keydown", function(e) {
+		if ($("#timeAddModal").hasClass("active")) {
+			if (e.key === "Enter") {
+				$("#timeAddModal .btn-primary").click();
+			}
+		}
+		if ($("#timeConflictModal").hasClass("active")) {
+			if (e.key === "Enter") {
+				$("#timeConflictModal .btn-primary").click();
+			}
+		}
+	});
 
 })

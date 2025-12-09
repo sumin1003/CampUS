@@ -23,7 +23,7 @@ public class MinwoongGraduationController {
 	
 	@RequestMapping("/graduation")
 	public void graduation(Model m, HttpSession session) {
-		session.setAttribute("MEMBER_NUMBER", 20210021);
+		session.setAttribute("MEMBER_NUMBER", 20220021);
 		Integer studentID = (Integer) session.getAttribute("MEMBER_NUMBER");
 	
 		//학생 Table에서 총 이수 학점 가져오기

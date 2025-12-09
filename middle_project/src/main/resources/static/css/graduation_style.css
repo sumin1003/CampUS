@@ -91,7 +91,7 @@
 	color: var(--warning);
 }
 
-.D\+, .D0, F {
+.D\+, .D0, .F , .N {
 	background: #fee2e2;
 	color: var(--danger);
 }

@@ -54,8 +54,6 @@
 					<button class="btn btn-primary"
 						onclick="document.getElementById('addCourseModal').classList.add('active')">강의
 						추가</button>
-					<button class="btn btn-outline"
-						onclick="document.getElementById('timeConflictModal').classList.add('active')">시간표충돌</button>
 				</div>
 			</div>
 
@@ -150,6 +148,7 @@
 						</tr>
 					</tbody>
 				</table>
+				<div class="time_conflict_check" style="display: none"></div>
 			</div>
 		</div>
 	</main>
@@ -235,6 +234,22 @@
 			<div class="modal-footer">
 				<button type="button" class="btn btn-primary"
 					onclick="document.getElementById('timeConflictModal').classList.remove('active')">확인</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- 시간 추가 알림 모달 -->
+	<div id="timeAddModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">
+					<span style="color: green;">&#10003;</span> 시간표 추가
+				</h3>
+			</div>
+			<p style="margin: 20px 0;">시간표에 추가되었습니다</p>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary"
+					onclick="document.getElementById('timeAddModal').classList.remove('active')">확인</button>
 			</div>
 		</div>
 	</div>

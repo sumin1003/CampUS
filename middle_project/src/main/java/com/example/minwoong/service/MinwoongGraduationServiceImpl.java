@@ -42,12 +42,18 @@ public class MinwoongGraduationServiceImpl implements MinwoongGraduationService 
 		double studentTotalGPA = 0;
 		// 학생의 각 수강(List)별 학점 누적 + 성적 기반 GPA계산
 		for (HashMap hm : eList) {
+			//각 수강 별 hashmap에서 성적, 이수학점 가져오기
 			double gpaPerEnroll = switchGradeToGPA((String) hm.get("ENROLL_GRADE"));
 			int creditPerEnroll = Integer.valueOf(hm.get("COURSE_CREDIT").toString());
+			//누적
 			studentTotalGPA += creditPerEnroll * gpaPerEnroll;
 			studentTotalCredit += creditPerEnroll;
 		}
-		return studentTotalGPA / studentTotalCredit;
+		//누적된 GPA 소수 2번째 자리까지 
+		DecimalFormat df = new DecimalFormat("#.##");
+		String dfGPA = df.format(studentTotalGPA / studentTotalCredit);
+		studentTotalGPA = Double.parseDouble(dfGPA);
+		return studentTotalGPA;
 	}
 
 	@Override
@@ -82,7 +88,7 @@ public class MinwoongGraduationServiceImpl implements MinwoongGraduationService 
 		for (String semester : semesterMap.keySet()) {
 			double studentTotalGPA = 0;
 			int studentTotalCredit = 0;
-			//log.info(semester);
+			// log.info(semester);
 
 			// 해당되는 학기의 수강 List 가져오기
 			List<HashMap> list = semesterMap.get(semester);
@@ -92,23 +98,29 @@ public class MinwoongGraduationServiceImpl implements MinwoongGraduationService 
 				String enrollGrade = (String) hm.get("ENROLL_GRADE");
 				int creditPerEnroll = Integer.valueOf(hm.get("COURSE_CREDIT").toString());
 				double gpaPerEnroll = switchGradeToGPA(enrollGrade);
-				studentTotalGPA += gpaPerEnroll * creditPerEnroll;
-				studentTotalCredit += creditPerEnroll;
+				if (!enrollGrade.equals("N")) {
+					studentTotalGPA += gpaPerEnroll * creditPerEnroll;
+					studentTotalCredit += creditPerEnroll;
+				}
+				
 				// log.info(""+studentTotalGPA);
 				// log.info(""+studentTotalCredit);
 			}
+
+			// 학점 소수점 2번째 자리까지 반올림
 			
-			//학점 소수점 2번째 자리까지 반올림
 			double studentSemesterAvgGPA = studentTotalGPA / studentTotalCredit;
 			DecimalFormat df = new DecimalFormat("#.##");
 			String dfGPA = df.format(studentSemesterAvgGPA);
-			//log.info("" + studentSemesterAvgGPA);
-			
-			//Map에 담기
+			// log.info("" + studentSemesterAvgGPA);
+			if (dfGPA.equals("NaN")) {
+				dfGPA = "0";
+			}
+			// Map에 담기
 			semesterGpaMap.put(semester, dfGPA);
 
 		}
-		//log.info(semesterGpaMap.toString());
+		// log.info(semesterGpaMap.toString());
 		return semesterGpaMap;
 	}
 

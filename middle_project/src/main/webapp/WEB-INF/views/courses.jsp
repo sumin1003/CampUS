@@ -103,7 +103,15 @@
 			</div>
 			<!-- end of courseList -->
 			<div class="pagination">
-				<c:forEach var="i" begin="1" end="${pageNum }"><a href="#" class="page-btn">${i}</a></c:forEach>
+				<!-- 
+				<a href="#" class="page-btn">&lt</a>
+				 -->
+				<c:forEach var="i" begin="1" end="${pageNum }">
+					<a href="#" class="page-btn">${i}</a>
+				</c:forEach>
+				<!-- 
+				<a href="#" class="page-btn">&gt</a>
+				 -->
 			</div>
 		</div>
 	</main>
