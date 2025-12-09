@@ -5,7 +5,7 @@ import java.sql.Date;
 import lombok.Data;
 
 @Data
-public class CommentVO {
+public class CommentsVO {
 	
 	private Integer comments_id;		//시퀀스 댓글
 	private Integer post_id;		//시퀀스 게시글

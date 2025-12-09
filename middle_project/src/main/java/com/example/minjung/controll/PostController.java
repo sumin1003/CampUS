@@ -1,6 +1,7 @@
 package com.example.minjung.controll;
 
 import java.io.File;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,14 +27,11 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 public class PostController {
 
-    private final PostServiceImpl postService_1;
-
     @Autowired
     private PostService postService;
-
-    PostController(PostServiceImpl postService_1) {
-        this.postService_1 = postService_1;
-    }
+    
+    @Autowired
+    private CommentsService commentsService;
 
 	/*
 	 * @PostMapping("/community/write") 
@@ -50,7 +48,9 @@ public class PostController {
     @GetMapping("/community")
     public String getPostList(PostVO vo, Model m) {
         // 초기 페이지 렌더링 (서버 사이드 렌더링)
-        m.addAttribute("postList", postService.getPostList(vo));
+    	List<PostVO> postList = postService.getPostList(vo);
+    	log.info("==> /community 호출: 게시글 개수 = {}", postList.size());
+        m.addAttribute("postList", postList);
         return "community";  // community.jsp
     }
 
@@ -61,7 +61,9 @@ public class PostController {
             @RequestParam(value = "category", required = false) String category,
             @RequestParam(value = "keyword", required = false) String keyword
     ) {
-
+    	
+    	log.info("===> /community/search 호출: category={}, keyword={}", category, keyword);
+    			
         // "all" or empty -> 전체를 의미 (mapper 조건에서 생략)
         if (category != null && category.trim().equalsIgnoreCase("all")) {
             category = "";
@@ -74,14 +76,17 @@ public class PostController {
         Map<String, Object> params = new HashMap<>();
         params.put("category", category == null ? "" : category.trim());
         params.put("keyword", keyword == null ? "" : keyword.trim());
-
-        return postService.getPostListByParams(params);
+    	
+        List<PostVO> result = postService.getPostListByParams(params);
+        log.info("===> 검색 결과: {} 개", result.size());
+        
+        return result;
     }
     
     //글 저장
     @RequestMapping("/community_write")
     public String insertPost(
-    		@RequestParam("post_file") MultipartFile post_files,
+    		@RequestParam("post_file") MultipartFile[] post_file,//배열로 변경
     		PostVO vo, 
     		HttpSession session) { // HttpSession 추가
     	try {
@@ -113,17 +118,42 @@ public class PostController {
             		loginMember.getMember_number();
             		================================================ */
     		
-    		//파일의 원본이름
-			String originPost_Filename = post_files.getOriginalFilename();
-			log.info("원본파일명:" + originPost_Filename);
-			
-			//첨부된 파일이 있는 경우
-			if(originPost_Filename != null && !originPost_Filename.equals("")) {
-				String postfilename = new MD5Generator(originPost_Filename).toString();
-				//log.info("변경파일명:" + filename);
-				//**************************
-				// 추후작업 : 변경파일명 뒤에 원본파일의 확장자 붙이기
-				
+    		log.info("===> 게시글 작성 시작");
+    		log.info ("첨부파일 개수: {}", post_file !=null ? post_file.length : 0);
+    		
+    		//1) 게시글 먼저 저장
+    		postService.savePost(vo);
+    		
+    		//2) 방근 저장한 게시글 ID 가져오기
+    		Integer postId = postService.selectId();
+    		log.info("생성된 POST_ID: {}", postId);
+    		
+    		//3) 첨부된 파일들 처리
+    		if (post_file != null && post_file.length > 0) {
+    			
+    			int post_fileCount = 0;
+    			for (MultipartFile post_file1 : post_file) {
+    				
+    			// 빈 파일은 스킵
+    			if (post_file1.isEmpty()) {
+    				continue;
+    			}
+    			
+    			// 최대 5개까지만
+    			if (post_fileCount >= 5) {
+    				log.warn("파일 첨부 개수 초과");
+    				break;
+    			}
+    			
+    			//파일의 원본이름
+    			String originPost_Filename = post_file1.getOriginalFilename();
+    			log.info("원본파일명:" + originPost_Filename);
+    			
+    			// 타임스탬프 추가 (UNIQUE 제약 회피)
+    			String timestamp = String.valueOf(System.currentTimeMillis());
+    			Thread.sleep(1); // 타임스탬프 중복 방지
+    			String postfilename = new MD5Generator(originPost_Filename + timestamp).toString();
+    			// 추후작업 : 변경파일명 뒤에 원본파일의 확장자 붙이기
 				String ext = originPost_Filename.substring(originPost_Filename.lastIndexOf("."));
 				//파일 확장자만 추출하는 방법 lastIndexOf가장 마지막 위치(index)
 				String postfilename1 = postfilename + ext;// 변경파일명 뒤에 원본파일명 붙이기
@@ -135,27 +165,38 @@ public class PostController {
 				String savepath = System.getProperty("user.dir")
 						+"\\src\\main\\resources\\static\\minjung_files\\community";
 				log.info("저장경로:" + savepath);
+				
+				File saveDir = new File(savepath);
 				//폴더없어서 만들 경우에 쓴다
-				if( !new File(savepath).exists()) {
-					new File(savepath).mkdirs();
+				if (!saveDir.exists()) {
+					saveDir.mkdirs();
 				}
+    		
 				// 실제 저장 위치
 				String filepath = savepath + "\\"+ postfilename1;
-				post_files.transferTo(new File(filepath));
+				post_file1.transferTo(new File(filepath));
 				log.info(filepath + "저장되었음");
 				
 				// 여기서 Post_FileVO 생성
 				Post_FileVO post_fileVO = new Post_FileVO();
+				post_fileVO.setPost_id(postId); //게시글 ID 반드시 넣기, 필수 FK 연결해야 됨
+				
+
 				post_fileVO.setPost_file_origin(originPost_Filename);
 				post_fileVO.setPost_file_md5(postfilename1);
 				post_fileVO.setPost_file_savepath(filepath);
 				
-				postService.savePost(vo, post_fileVO);
+				// 게시글 저장이 아닌 파일만 저장.
+				postService.savePostFile(post_fileVO); 
+				log.info("파일 정보 DB 저장 완료");
+				
+				post_fileCount++;
 				}
-				// 첨부파일 없는 경우	
-			else {
-				postService.savePost(vo , null);
+    		
+    			log.info("총 {}개 파일 업로드 완료", post_fileCount);
 			}
+    	
+    		log.info("===> 게시글 작성 완료");
 			 
     	} catch (Exception e) {
     		log.error("글 작성 중 오류 발생", e);
@@ -164,10 +205,12 @@ public class PostController {
 				
     	return "redirect:/community";
     }
+
+
     
     @GetMapping("/post_detail")
     public String postDetail(
-            @RequestParam("post_id") int post_id, Model m) {
+            @RequestParam("post_id") int post_id, Model m, HttpSession session) {
         
         // 게시글 조회
         PostVO post = postService.getPostDetail(post_id);
@@ -178,10 +221,23 @@ public class PostController {
             return "redirect:/community";
         }
         
+        // 댓글 목록 조회
+        List<CommentsVO> comments = commentsService.getCommentsByPostId(post_id);
+        int commentsCount = commentsService.getCommentsCount(post_id);
+        
+        // 작성자 확인
+        Integer currentMemberNumber = 1; //테스트용
+        boolean isAuthor = (currentMemberNumber != null &&
+        					currentMemberNumber.equals(post.getMember_number()));
+        
         // 2) 조회수 증가 (선택 - 나중에 구현)
         //postService.updateViewCount(post_id);
         
         m.addAttribute("post", post);
+        m.addAttribute("comments", comments);
+        m.addAttribute("commentsCount", commentsCount);
+        m.addAttribute("isAuthor", isAuthor);
+        m.addAttribute("currentMemberNumber", currentMemberNumber);
         
         return "post_detail";	// -> post_detail.jsp
     }

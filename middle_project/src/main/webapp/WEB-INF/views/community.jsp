@@ -260,6 +260,13 @@
       </form>
     </div>
   </div>
+  <script>
+console.log("===> community.jsp 로딩 완료");
+console.log("===> 검색 입력창:", document.querySelector(".search-input"));
+console.log("===> 탭 버튼들:", document.querySelectorAll(".tab-button"));
+console.log("===> 게시글 영역:", document.querySelector("#post-list-area"));
+</script>
+  
   <script src="/js/minjungJS/minjung_community.js"></script>
 </body>
 </html>

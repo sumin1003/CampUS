@@ -120,6 +120,7 @@
 						<form action="/report" method="post" style="display:inline;">
 						<button type="button" class="btn btn-outline">신고하기</button>
 						</form>
+					
 					</div>
 				</div>
 
@@ -132,6 +133,7 @@
 						<textarea class="form-textarea" name="comment_content" placeholder="댓글을 입력하세요"
 							style="margin-bottom: 12px;"></textarea>
 						<button type="submit" class="btn btn-primary">댓글 작성</button>
+					
 					</div>
 
 					<!-- 댓글 목록은 나중에 구현 -->

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 
 import com.example.minjung.domain.Post_FileVO;
 
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Repository
 public class Post_FileDAOImpl implements Post_FileDAO{
 
@@ -16,10 +18,17 @@ public class Post_FileDAOImpl implements Post_FileDAO{
 	
     @Override
     public void insertPost_File(Post_FileVO vo) {
+    	log.info("===> Post_FileDAOImpl.insertPost_File 호출");
+        log.info("파일 정보: {}", vo);
+        
         if (vo.getPost_id() == null) {
-            sess.insert("com.example.minjung.repository.Post_FileDAO.insertPost_File", vo);
-        } 
+        	log.error("===> POST_ID가 NULL입니다!");
+        	throw new RuntimeException("POST_ID가 설정되지 않았습니다.");
     }
+        
+        int result = sess.insert("com.example.minjung.repository.Post_FileDAO.insertPost_File", vo);
+        log.info("===> insertPost_File 결과: {}", result);
+    }   
 	
 	@Override
 	public Post_FileVO selectPost_File(Post_FileVO vo) {
@@ -35,5 +44,11 @@ public class Post_FileDAOImpl implements Post_FileDAO{
 				"com.example.minjung.repository.Post_FileDAO.getFilesByPostId",
 				post_id
 		);
+	}
+	
+	@Override
+	public void deletePost_File(int file_id) {
+		sess.delete("com.example.minjung.repository.Post_FileDAO.deletePost_File", file_id);
+		log.info("===> Mybatis deletePost_File() 호출");
 	}
 }

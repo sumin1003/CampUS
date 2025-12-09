@@ -12,4 +12,6 @@ public interface Post_FileDAO {
 	
 	List<Post_FileVO> getFilesByPostId(int post_id);
 	
+	void deletePost_File(int file_id);
+	
 }

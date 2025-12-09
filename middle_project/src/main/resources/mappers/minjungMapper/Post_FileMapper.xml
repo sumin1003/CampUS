@@ -14,7 +14,7 @@
 		, post_id
 	)
 	VALUES(
-		post_file_seq.nextval
+		SEQ_POST_FILE.nextval
 		,#{post_file_origin}
 		,#{post_file_md5}
 		,#{post_file_savepath}
@@ -22,7 +22,7 @@
 	)
 </insert>
 
-<select id="selectPost_File" parameterType='Post_FileVO' resultType='com.example.minjung.domain.Post_FileVO'>
+<select id="selectPost_File" parameterType='com.example.minjung.domain.Post_FileVO' resultType='com.example.minjung.domain.Post_FileVO'>
 	SELECT *
 	FROM post_file
 	WHERE post_file_md5=#{post_file_md5}
@@ -36,5 +36,10 @@
     WHERE post_id = #{post_id}
     ORDER BY post_file_id
 </select>
+
+<delete id="deletePost_File" parameterType="int">
+	DELETE FROM post_file
+	WHERE post_file_id = #{post_file_id}
+</delete>
 
 </mapper>

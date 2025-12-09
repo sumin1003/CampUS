@@ -14,9 +14,18 @@ public interface PostService {
     
     void savePost(PostVO vo);
     
-    public Integer savePost(PostVO vo, Post_FileVO postFilevo);
+    Integer savePost(PostVO vo, Post_FileVO postFilevo);
+    
+    void savePostFile(Post_FileVO fileVO);
+    
+    Integer selectId();
     
     PostVO getPostDetail(int post_id);
     
     List<Post_FileVO> getFilesByPostId(int post_id);
+    
+    void updatePost(PostVO vo);
+    void deletePost(int post_id);
+    void deletePostFile(int file_id);
+    
 }

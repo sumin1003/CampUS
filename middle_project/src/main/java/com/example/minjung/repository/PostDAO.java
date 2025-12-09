@@ -18,6 +18,10 @@ public interface PostDAO {
     
     PostVO getPostDetail(int post_id);
     
+    void updatePost(PostVO vo);
+    
+    void deletePost(int post_id);
+    
     
     
 }

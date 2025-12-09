@@ -48,4 +48,16 @@ public class PostDAOImpl implements PostDAO {
     	return sess.selectOne("com.example.minjung.repository.PostDAO.getPostDetail", post_id);
     }
     
+    @Override
+    public void updatePost(PostVO vo) {
+    	sess.update("com.example.minjung.repository.PostDAO.updatePost", vo);
+    	log.info("===Mybatis updatePost() 호출");
+    }
+    
+    @Override
+    public void deletePost(int post_id) {
+    	sess.delete("com.example.minjung.repository.PostDAO.delete", post_id);
+    	log.info("===Mybatis deletePost() 호출");
+    }
+    
 }
