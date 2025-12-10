@@ -51,14 +51,20 @@ public class FriendsService {
 	
 	// 친구 관계인지 확인
 	public int checkFriend(int mNum, int fNum) {
-		log.info("FriendsService : checkFriend() 호출");
+		//log.info("FriendsService : checkFriend() 호출");
 		return friendsRepo.checkFriend(mNum, fNum);
 	}
 	
 	// 친구 추가
 	public int addFriend(int mNum, int fNum) {
-		log.info("FriendsService : addFriend() 호출");
+		//log.info("FriendsService : addFriend() 호출");
 		return friendsRepo.addFriend(mNum, fNum);
+	}
+	
+	// 친구 삭제
+	public int deleteFriend(int mNum, int fNum) {
+		log.info("FriendsService : deleteFriend() 호출");
+		return friendsRepo.deleteFriend(mNum, fNum);
 	}
 	
 }

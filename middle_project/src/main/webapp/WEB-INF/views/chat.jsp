@@ -40,8 +40,8 @@
 			</nav>
 			<div class="user-menu">
 				<div class="user-info">
-					<div class="user-name">(임시)홍길동</div>
-					<div class="user-role">${member_number} · (임시)컴퓨터공학과</div>
+					<div class="user-name">${userInfo.MEMBER_NAME}</div>
+					<div class="user-role">${userInfo.MEMBER_NUMBER} · ${userInfo.MAJOR_NAME}</div>
 				</div>
 				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
 					href="login.jsp" class="btn btn-outline">로그아웃</a>
@@ -92,59 +92,7 @@
 					</div>
 
 					<div class="chat-messages">
-						<!-- <div class="message">
-							<div class="message-avatar">김</div>
-							<div class="message-content">
-								<div class="message-author">김철수</div>
-								<div class="message-bubble">안녕! 오늘 과제 했어?</div>
-								<div class="message-time">14:30</div>
-							</div>
-						</div>
-
-						<div class="message mine">
-							<div class="message-avatar">홍</div>
-							<div class="message-content">
-								<div class="message-author">나</div>
-								<div class="message-bubble">아직 안 했어 ㅠㅠ</div>
-								<div class="message-time">14:32</div>
-							</div>
-						</div>
-
-						<div class="message">
-							<div class="message-avatar">김</div>
-							<div class="message-content">
-								<div class="message-author">김철수</div>
-								<div class="message-bubble">나도 아직인데 같이 할래?</div>
-								<div class="message-time">14:35</div>
-							</div>
-						</div>
-
-						<div class="message mine">
-							<div class="message-avatar">홍</div>
-							<div class="message-content">
-								<div class="message-author">나</div>
-								<div class="message-bubble">좋아! 언제 만날까?</div>
-								<div class="message-time">14:40</div>
-							</div>
-						</div>
-
-						<div class="message">
-							<div class="message-avatar">김</div>
-							<div class="message-content">
-								<div class="message-author">김철수</div>
-								<div class="message-bubble">오늘 저녁 6시에 도서관 어때?</div>
-								<div class="message-time">14:42</div>
-							</div>
-						</div>
-
-						<div class="message mine">
-							<div class="message-avatar">홍</div>
-							<div class="message-content">
-								<div class="message-author">나</div>
-								<div class="message-bubble">오케이! 그때 보자</div>
-								<div class="message-time">14:45</div>
-							</div>
-						</div> -->
+						<!-- 동적으로 생성 -->
 					</div>
 
 					<div class="chat-input-area">
@@ -223,7 +171,7 @@
 				<h3 class="modal-title">친구 목록</h3>
 			</div>
 
-			<div style="max-height: 400px; overflow-y: auto;">
+			<div style="max-height: 400px; overflow-y: auto;" class="friendList">
 				<!-- 에이젝스로 친구리스트 출력 -->
 			</div>
 

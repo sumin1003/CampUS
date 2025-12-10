@@ -26,4 +26,7 @@ public class ChatMessageService {
 		return chatMessageRepo.findByRoomIdOrderByCreatedAtAsc(roomId);
 	}
 	
+	public void deleteMessagesByRoomId(@RequestParam String roomId) {
+		chatMessageRepo.deleteByRoomId(roomId);
+	}
 }

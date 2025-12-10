@@ -20,8 +20,6 @@ function getSessionMemberNumber(callback) {
 			}
 			// 세션 학번값 리턴
 			callback(result);
-			//senderId = result;
-			/*console.log("senderId 세션 학번값으로 초기화 성공!: "+senderId);*/
 			
 		}
 		, error(err) {
@@ -32,36 +30,51 @@ function getSessionMemberNumber(callback) {
 }
 
 // 채팅방 생성(접속) 함수
-function connect(roomId, senderId) {  // 친구목록을 동적으로 가져오기 때문에 인자값으로 가져와야됨
-	
-	if(roomId == null || roomId == "") {
-		alert("채팅방 생성 실패");
-		return false;
-	}
-	
-	if(stompClient && stompClient.connected) {
-		console.log("이미 웹소켓 열결됨 -> 재연결 하지 않음");
-		stompClient.unsubscribe("/topic/chat"+roomId);
-	}
+function connect(callback) {  // 친구목록을 동적으로 가져오기 때문에 인자값으로 가져와야됨
+	if (stompClient && stompClient.connected) {
+	        console.log("이미 연결된 WebSocket.");
+			
+			if (callback) callback(); // 이미 연결되어 있으면 바로 콜백 실행
+			
+	        return;
+	    }
 
-	// 세션에서 학번 가져오기 (senderId 초기화)
-	sessionMemberNumber = senderId;
-	console.log("senderId 세션 학번값으로 초기화 성공!: "+sessionMemberNumber);
-	
-	
-	let socket = new SockJS("/ws");
-	stompClient = Stomp.over(socket);
-	
-	stompClient.connect({}, function() {
-		stompClient.subscribe("/topic/chat/"+roomId, function(msg) {
-			const message = JSON.parse(msg.body);
-			showMessage(message);
+	    let socket = new SockJS("/ws");
+	    stompClient = Stomp.over(socket);
+
+	    stompClient.connect({}, function () {
+	        console.log("WebSocket 연결 완료");
+			if(callback) callback();  // 연결 완료 후 콜백 실행
+	    }, function(error) {
+			console.error("WebSocket 연결 실패: ",error);
 		});
-		
-		console.log("웹소켓 연결 및 접속 완료");
-	});
 	
 }
+
+/////////////////////////////////////////////
+// 채팅방 변경할 때 subscribe 변경
+let currentSubscription = null;
+
+function enterRoom(newRoomId) {
+	
+	// 기존 방 구독 해제
+	if(currentSubscription) {
+		currentSubscription.unsubscribe();
+	}
+	
+	roomId = newRoomId;
+	
+	// 새 방 구독
+	currentSubscription = stompClient.subscribe("/topic/chat/"+roomId, function(msg) {
+		showMessage(JSON.parse(msg.body));
+	});
+	
+	console.log("새 채팅방 구독: "+roomId);
+	
+}
+
+
+/////////////////////////////////////////////
 
 // 메시지 저장(보내기)
 function sendMessage(receiver) {
@@ -95,21 +108,22 @@ function showMessage(msg) {
 		const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 		
 		// 학번으로 이름 가져오기
-		let fullName = null;
+		//let fullName = null;
 		getNameByMemberNumber(msg.senderId, function(result) {
-			fullName = result.MEMBER_NAME;
+			let fullName = result.MEMBER_NAME;
+			
+			let firstName = fullName.charAt(0);
+
+			let div = `<div class="message mine">
+							<div class="message-avatar">${firstName}</div>
+							<div class="message-content">
+								<div class="message-author">나</div>
+								<div class="message-bubble">${msg.content}</div>
+								<div class="message-time">${timeString}</div>
+							</div>
+						</div>`;
+			box.append(div);
 		})
-		let firstName = fullName.charAt(0);
-		
-		let div = `<div class="message mine">
-						<div class="message-avatar">${firstName}</div>
-						<div class="message-content">
-							<div class="message-author">나</div>
-							<div class="message-bubble">${msg.content}</div>
-							<div class="message-time">${timeString}</div>
-						</div>
-					</div>`;
-		box.append(div);
 	}
 	else { // 상대방이 보낸 메시지일 때
 		// 메세지 oo:oo 로 수정
@@ -117,21 +131,22 @@ function showMessage(msg) {
 		const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 
 		// 학번으로 이름 가져오기
-		let fullName = null;
+		//let fullName = null;
 		getNameByMemberNumber(msg.senderId, function(result) {
-			fullName = result.MEMBER_NAME;
+			let fullName = result.MEMBER_NAME;
+
+			let firstName = fullName.charAt(0);
+
+			let div = `<div class="message">
+							<div class="message-avatar">${firstName}</div>
+							<div class="message-content">
+								<div class="message-author">${fullName}</div>
+								<div class="message-bubble">${msg.content}</div>
+								<div class="message-time">${timeString}</div>
+							</div>
+						</div>`;
+			box.append(div);
 		})
-		let firstName = fullName.charAt(0);
-		
-		let div = `<div class="message">
-						<div class="message-avatar">${firstName}</div>
-						<div class="message-content">
-							<div class="message-author">${fullName}</div>
-							<div class="message-bubble">${msg.content}</div>
-							<div class="message-time">${timeString}</div>
-						</div>
-					</div>`;
-		box.append(div);
 	}
 	
 	box.scrollTop = box.scrollHeight;
@@ -160,21 +175,26 @@ function loadChatMessages(roomNum) {
 					const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 
 					// 학번으로 이름 가져오기
-					let fullName = null;
+					//let fullName = null;
 					getNameByMemberNumber(msg.senderId, function(result) {
-						fullName = result.MEMBER_NAME;
+						//console.log("getNameByMemberNumber() 함수 result: "+result.MEMBER_NAME);
+						let fullName = result.MEMBER_NAME;
+
+						//console.log("학번으로 가져온 이름: "+fullName);
+
+						let firstName = fullName.charAt(0);
+
+						let div = `<div class="message mine">
+										<div class="message-avatar">${firstName}</div>
+										<div class="message-content">
+											<div class="message-author">나</div>
+											<div class="message-bubble">${msg.content}</div>
+											<div class="message-time">${timeString}</div>
+										</div>
+									</div>`;
+						box.append(div);
 					})
-					let firstName = fullName.charAt(0);
 					
-					let div = `<div class="message mine">
-									<div class="message-avatar">${firstName}</div>
-									<div class="message-content">
-										<div class="message-author">나</div>
-										<div class="message-bubble">${msg.content}</div>
-										<div class="message-time">${timeString}</div>
-									</div>
-								</div>`;
-					box.append(div);
 				}
 				// 상대가 보낸 메세지일 때
 				else {
@@ -183,21 +203,23 @@ function loadChatMessages(roomNum) {
 					const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 
 					// 학번으로 이름 가져오기
-					let fullName = null;
+					//let fullName = null;
 					getNameByMemberNumber(msg.senderId, function(result) {
-						fullName = result.MEMBER_NAME;
+						let fullName = result.MEMBER_NAME;
+
+						//console.log(fullName);
+						let firstName = fullName.charAt(0);
+
+						let div = `<div class="message">
+										<div class="message-avatar">${firstName}</div>
+										<div class="message-content">
+											<div class="message-author">${fullName}</div>
+											<div class="message-bubble">${msg.content}</div>
+											<div class="message-time">${timeString}</div>
+										</div>
+									</div>`;
+						box.append(div);
 					})
-					let firstName = fullName.charAt(0);
-					
-					let div = `<div class="message">
-									<div class="message-avatar">${firstName}</div>
-									<div class="message-content">
-										<div class="message-author">${fullName}</div>
-										<div class="message-bubble">${msg.content}</div>
-										<div class="message-time">${timeString}</div>
-									</div>
-								</div>`;
-					box.append(div);
 				}
 			}
 			
@@ -275,6 +297,7 @@ function getNameByMemberNumber(member_number, callback) {
 		, data: params
 		, url: "getNameByMemberNumber"
 		, success: function(result) {
+			//console.log(result);
 			callback(result);
 		}
 		, error: function(err) {
@@ -300,36 +323,31 @@ $(function() {
 	//////////////////////////////////////////////////////////////////////////
 	// 채팅방 상세보기 (채팅방 목록 중 방 선택시)
 	$(document).on("click", ".main-content .chat-container .friend-item", function() {
-		
-		// 모든 채팅방 active 클래스 제거
-		$(".main-content .chat-container .friend-item").removeClass('active');
-		
-		// 클릭한 채팅방 클래스 active 변경
-		$(this).addClass('active');
-		
-		// 클릭한 채팅방 상대(친구) 이름, 학번 가져오기
-		let friendName = $(this).find(".friend-name").text();
-		let friendNumber = $(this).data("friend-number");
-		
-		// 화면에 친구 이름 표시
-		$(".chat-header h3").text(friendName);
-		
-		// roomId 생성
-		let selectedRoomId = null;
-		if(sessionMemberNumber > friendNumber) {
-			selectedRoomId = ""+friendNumber+sessionMemberNumber;
-		}
-		else {
-			selectedRoomId = ""+sessionMemberNumber+friendNumber;
-		}
-		
-		roomId = selectedRoomId; // 전역 roomId 에서 저장
-		
-		// WebSocket 연결
-		connect(roomId, sessionMemberNumber);
-		
-		// MongoDB 기존 채팅 불러오기
-		loadChatMessages(roomId);
+			
+			const friendNumber = $(this).data("friend-number");
+			let selectedRoomId = (sessionMemberNumber > friendNumber) 
+								? ""+friendNumber+sessionMemberNumber
+								: ""+sessionMemberNumber+friendNumber;
+								
+			// 최초 WebSocket 연결
+			// Websocket 연결 후 방 구독 및 메시지 로딩
+			connect(function() {
+				enterRoom(selectedRoomId);  // 방 변경 및 구독
+				loadChatMessages(selectedRoomId);  // 기존 메시지 로딩
+			});
+			
+			
+			// 모든 채팅방 active 클래스 제거
+			$(".main-content .chat-container .friend-item").removeClass('active');
+			
+			// 클릭한 채팅방 클래스 active 변경
+			$(this).addClass('active');
+			
+			// 클릭한 채팅방 상대(친구) 이름, 학번 가져오기
+			let friendName = $(this).find(".friend-name").text();
+			
+			// 화면에 친구 이름 표시
+			$(".chat-header h3").text(friendName);
 		
 	})
 		
@@ -341,7 +359,6 @@ $(function() {
 		let receiverFull = $(this).closest(".makeNewChatFriend").find(".newChatNumberMajor").text().trim();
 		let receiverId = receiverFull.split(" · ")[0]; // 새 채팅상대 학번 가져오기
 		
-		//let senderId = sessionMemberNumber;
 		
 		// 처음만든사람 + 상대 학번으로 방 이름 설정 (작은 학번부터 앞에 적음)
 		let newRoomId = null;
@@ -461,7 +478,7 @@ $(function() {
 			, friendNumber : fNum
 		};
 		
-		console.log(params.myNumber+" "+params.friendNumber);
+		console.log("친구 추가 완료: "+params.myNumber+" "+params.friendNumber);
 		
 		
 		$.ajax({
@@ -490,7 +507,7 @@ $(function() {
 	
 	
 	/////////////////////////////////////////////////////////////////////
-	// 채팅 화면에서 친구목록 조회하기
+	// 채팅 화면 - 친구목록 조회하기
 	$("div.chat-header-actions button:eq(2)").click(function() {
 		
 		$.ajax({
@@ -532,6 +549,87 @@ $(function() {
 		})
 		
 	})
+	
+	
+	// 친구 삭제 기능
+	$(document).on("click", "#friendListModal .friendList button[class='btn btn-outline']", function() {
+		//alert("DK")
+		
+		let friendFull = $(this).closest("div").find("div:eq(4)").text();
+		
+		let params = {
+			myNumber : sessionMemberNumber
+			, friendNumber : friendFull.split(" · ")[0]
+		}
+		
+		// 친구 삭제
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "deleteFriend"
+			, success: function(result) {
+				if(result === 1) {
+					alert("친구 삭제를 완료했습니다.");
+					
+					// 띄워진 채팅내역 화면 초기화
+					let box = $(".chat-main .chat-messages");
+					box.empty();
+					
+					// 띄워진 채팅내역 화면 이름 초기화
+					$(".chat-header h3").text("채팅방을 선택해주세요.");
+					
+					// 채팅방 목록 업데이트
+					getChattingRoomList();
+					
+					// 친구목록 바로 업데이트
+					$.ajax({
+						type : "GET"
+						, url : "getFriendsList"
+						, success : function(result) {
+							//alert(result);
+							console.log("-----------------")
+							
+							$("#friendListModal div:eq(2)").empty();
+							
+							for(a of result){
+								let firstName = a.MEMBER_NAME.charAt(0);
+								//console.log(firstName);
+								
+								let div = '<div style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">';
+									div +=		'<div style="display: flex; justify-content: space-between; align-items: center;">';
+											
+									div +=			'<div style="display: flex; align-items: center; gap: 12px;">';
+									div +=				'<div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">';
+									div +=					firstName;
+									div +=				'</div>';
+									div +=				'<div>';
+									div +=					'<div style="font-weight: 600;">'+a.MEMBER_NAME+'</div>';
+									div +=					'<div style="color: var(--text-secondary); font-size: 14px;">'+a.MEMBER_NUMBER+' · '+a.MAJOR_NAME+'</div>'
+									div +=				'</div>';
+									div +=			'</div>';
+									div +=			'<button type="button" class="btn btn-outline">삭제</button>';
+									div +=		'</div>'
+									div += '</div>'
+								
+								$("#friendListModal div:eq(2)").append(div);
+							}
+							
+						}
+						, error : function(err) {
+							alert("친구목록 조회 실패 : "+err);
+						}
+					});
+				};
+				
+			}
+			, error(err) {
+				console.log("친구삭제 실패: "+err);
+			}
+		});
+	})
+	
+	
+	/////////////////////////////////////////////////////////////////////
 	
 	
 	// 친구 학번으로 검색 및 추가

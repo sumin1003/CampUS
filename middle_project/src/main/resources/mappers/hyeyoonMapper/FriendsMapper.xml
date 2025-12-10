@@ -93,6 +93,13 @@
 		INSERT INTO FRIENDS (FRIENDS_ID, USER1, USER2, IS_EXIST)
 		VALUES(SEQ_FRIENDS.NEXTVAL, #{mNum}, #{fNum}, 'N')
 	</insert>
+	
+	
+	<!-- 친구 삭제 기능 -->
+	<delete id="deleteFriend" parameterType="hashmap">
+		DELETE FRIENDS 
+		WHERE (USER1=#{mNum} AND USER2=#{fNum}) OR (USER1=#{fNum} AND USER2=#{mNum}) 
+	</delete>
 
 	
 </mapper>

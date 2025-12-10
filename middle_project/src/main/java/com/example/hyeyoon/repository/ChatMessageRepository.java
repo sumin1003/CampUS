@@ -10,4 +10,6 @@ public interface ChatMessageRepository extends MongoRepository<ChatMessageVO, St
 
 	List<ChatMessageVO> findByRoomIdOrderByCreatedAtAsc(String roomId);
 	
+	void deleteByRoomId(String roomId);
+	
 }

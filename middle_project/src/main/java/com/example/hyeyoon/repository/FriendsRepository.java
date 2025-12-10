@@ -89,4 +89,15 @@ public class FriendsRepository {
 		return result;
 	}
 	
+	// 친구 삭제
+	public int deleteFriend(int mNum, int fNum) {
+		HashMap users = new HashMap();
+		users.put("mNum", mNum);
+		users.put("fNum", fNum);
+		
+		int result = sess.delete("mappers.hyeyoonMapper.FriendsMapper.deleteFriend", users);
+		
+		return result;
+	}
+	
 }

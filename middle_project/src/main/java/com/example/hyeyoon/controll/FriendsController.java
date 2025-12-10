@@ -61,12 +61,13 @@ public class FriendsController {
 //        // ✅ /dashboard로 리디렉트 (권한 자동 판별)
 //        return "redirect:/chat";
 		
-		String member_number = (String)session.getAttribute("member_number");
+		int member_number = Integer.parseInt((String)session.getAttribute("member_number"));
 		String member_role = (String)session.getAttribute("member_role");
 		
+		HashMap userInfo = friendsService.searchFriends(member_number);
+		
 		// 화면에 세션값 전달
-		m.addAttribute("member_number", member_number);
-		m.addAttribute("member_role", member_role);
+		m.addAttribute("userInfo", userInfo);
 		
 	}
 	
@@ -201,7 +202,6 @@ public class FriendsController {
 		if(myNumber == null || friendNumber == null) {
 			return 0;
 		}
-		
 			
 		int mNum = Integer.parseInt(myNumber);
 		int fNum = Integer.parseInt(friendNumber);
@@ -217,5 +217,42 @@ public class FriendsController {
 		else {  // 이미 친구 관계일 경우
 			return 2;
 		}
+	}
+	
+	
+	// 친구 삭제
+	@GetMapping("deleteFriend")
+	@ResponseBody
+	public int deleteFriend(String myNumber, String friendNumber) {
+		
+		// params 가져오는 데 오류 발생했을 경우 (둘 중 null 값이 있을 경우)
+		if(myNumber == null || friendNumber == null) {
+			return 0;
+		}
+		
+		try {
+			int mNum = Integer.parseInt(myNumber);
+			int fNum = Integer.parseInt(friendNumber);
+			
+			// roomId 계산
+			String roomId = (mNum < fNum)
+							? "" + mNum + fNum
+							: "" + fNum + mNum;
+			
+			// MongoDB 삭제
+			chatMessageService.deleteMessagesByRoomId(roomId);
+			
+			// 오라클 FRIENDS 테이블에서 친구내역 삭제
+			int result = friendsService.deleteFriend(mNum, fNum);
+			
+			return result;
+		} 
+		catch(Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+
+		
+		
 	}
 }
