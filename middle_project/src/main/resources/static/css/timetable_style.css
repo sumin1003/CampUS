@@ -33,6 +33,7 @@
 
 .timetable-tab:hover {
 	border-color: var(--primary);
+	cursor: pointer;
 }
 
 .timetable-container {

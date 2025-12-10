@@ -36,7 +36,7 @@
 			<div class="timetable-tabs">
 				<div class="timetable-tab">2025-2학기</div>
 			</div>
-
+			
 			<div class="timetable-container">
 				<div class="timetable-wrapper">
 					<table class="timetable">
@@ -130,9 +130,9 @@
 					<div class="category-list">
 					</div>
 				</div>
-				<!-- --------------------------------------------------------------------------------------------------------------- -->
 				<div class="time_conflict_check" style="display: none"></div>
 			</div>
+			
 		</div>
 	</main>
 
@@ -143,14 +143,6 @@
 				<h3 class="modal-title">새 시간표 만들기</h3>
 			</div>
 			<form>
-				<div class="form-group">
-					<label class="form-label" for="semester">학기 선택</label> <select
-						id="semester" class="form-select">
-						<option value="">학기를 선택하세요</option>
-						<option value="2024-1">2024-1학기</option>
-						<option value="2024-2">2024-2학기</option>
-					</select>
-				</div>
 				<div class="form-group">
 					<label class="form-label" for="timetableName">시간표 이름</label> <input
 						type="text" id="timetableName" class="form-input"
