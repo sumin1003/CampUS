@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+.attendance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.course-attendance {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.course-name {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.attendance-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.attendance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.attendance-stat-box {
+  background: var(--background);
+  padding: 16px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.attendance-stat-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.attendance-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.attendance-detail-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 2px solid var(--border);
+}
+
+.attendance-date-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: var(--background);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.attendance-date-info {
+  flex: 1;
+}
+
+.attendance-date {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.attendance-status {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.attendance-status.late {
+  color: var(--warning);
+}
+
+.attendance-status.absent {
+  color: var(--danger);
+}
