@@ -62,105 +62,96 @@
 			</div>
 
 			<div class="timetable-container">
-				<table class="timetable">
-					<thead>
-						<tr>
-							<th style="width: 80px;">시간</th>
-							<th>월</th>
-							<th>화</th>
-							<th>수</th>
-							<th>목</th>
-							<th>금</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td class="time-cell">09:00</td>
-							<td class="월"></td>
-							<td class="화"></td>
-							<td class="수"></td>
-							<td class="목"></td>
-							<td class="금"></td>
-						</tr>
-						<tr>
-							<td class="time-cell">10:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">11:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">12:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">13:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">14:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">15:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">16:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						<tr>
-							<td class="time-cell">17:00</td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-					</tbody>
-				</table>
+				<div class="timetable-wrapper">
+					<table class="timetable">
+						<thead>
+							<tr>
+								<th style="width: 80px;">시간</th>
+								<th>월</th>
+								<th>화</th>
+								<th>수</th>
+								<th>목</th>
+								<th>금</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="time-cell">09:00</td>
+								<td class="월"></td>
+								<td class="화"></td>
+								<td class="수"></td>
+								<td class="목"></td>
+								<td class="금"></td>
+							</tr>
+							<tr>
+								<td class="time-cell">10:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">11:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">12:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">13:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">14:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">15:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">16:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">17:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 				<div class="course_list card mb-4 card-body">
 					<div class="category-list">
-						<div class="category-item">
-							<div class="category-info">
-								<span class="category-name">스터디</span> <span
-									class="category-count">게시글 45개</span>
-							</div>
-							<div class="category-actions">
-								<button class="btn btn-sm btn-outline">수정</button>
-								<button class="btn btn-sm btn-danger">삭제</button>
-							</div>
-						</div>
-						
 					</div>
 				</div>
 				<!-- --------------------------------------------------------------------------------------------------------------- -->

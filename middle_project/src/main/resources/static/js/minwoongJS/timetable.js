@@ -80,20 +80,19 @@ $(document).ready(function() {
 				container.empty();
 				result.forEach(function(cList) {
 					let content = `
-									<div style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-										<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-											<div style="flex: 1;">
-												<div style="font-weight: 600; margin-bottom: 4px;">${cList.COURSE_NAME}</div>
-												<div style="color: var(--text-secondary); font-size: 14px;">${cList.COURSE_ID} · ${cList.MEMBER_NAME} · ${cList.COURSE_CREDIT}학점</div>
-												<div style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">${cList.OPEN_TIME} · ${cList.OPEN_CLASSROOM}</div>
-											</div>
-											<div style="display: flex; gap: 8px;">
-												<button class="btn btn-outline" onclick="window.open('course-detail.html', '_blank')">상세보기</button>
-												<button class="btn btn-primary addClass" >추가</button>
-											</div>
-										</div>
-									</div>
-									`;
+						<div style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
+							<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+								<div style="flex: 1;">
+									<div style="font-weight: 600; margin-bottom: 4px;">${cList.COURSE_NAME}</div>
+									<div style="color: var(--text-secondary); font-size: 14px;">${cList.COURSE_ID} · ${cList.MEMBER_NAME} · ${cList.COURSE_CREDIT}학점</div>
+									<div style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">${cList.OPEN_TIME} · ${cList.OPEN_CLASSROOM}</div>
+								</div>
+								<div style="display: flex; gap: 8px;">
+									<button class="btn btn-outline" onclick="window.open('course-detail.html', '_blank')">상세보기</button>
+									<button class="btn btn-primary addClass" >추가</button>
+								</div>
+							</div>
+						</div>`;
 					container.append(content);
 
 				});
@@ -138,8 +137,9 @@ $(document).ready(function() {
 				}
 
 			})
-			let classBlockColor = ColorGenerator();
+
 			//classTimeDate Index 마다 시간표에 classBox 추가 
+			let classBlockColor = ColorGenerator();
 			classTimeDate.forEach(function(classTimeDate) {
 
 				//수업 요일
@@ -154,23 +154,37 @@ $(document).ready(function() {
 
 				// 첫 수업 시작 시간 09:00 이면 CSS 시작 top: 0px
 				let classCardCSSTop = Number(convertTime(classStartTime) - 540);
-				let classBlock = `<div class="class-block ` + classBlockColor + `" style="top: ` + classCardCSSTop + `px; height: ` + classDuration + `px;">
-										<div class="class-name">`+ className + `</div>
-										<div class="class-time">`+ classTimeDate.split(" ")[1] + `</div>
-										<div class="class-room">`+ classRoom + `</div>
-									</div>`
+				let classBlock = `
+					<div class="class-block ` + classBlockColor + `" style="top: ` + classCardCSSTop + `px; height: ` + classDuration + `px;">
+						<div class="class-name">`+ className + `</div>
+						<div class="class-time">`+ classTimeDate.split(" ")[1] + `</div>
+						<div class="class-room">`+ classRoom + `</div>
+					</div>`
 				$("." + classDayOfWeek + "").append(classBlock);
 
 				//시간 충돌 확인 용 시간 span 추가
 				let timeConflictStart = convertTime(classStartTime, classDayOfWeek);
 				let timeConflictEnd = convertTime(classEndTime, classDayOfWeek);
 				let timeConflictContainer = `
-											<div>
-												<span>`+ timeConflictStart + `</span>
-												<span>`+ timeConflictEnd + `</span>
-											</div>`
+					<div>
+						<span>`+ timeConflictStart + `</span>
+						<span>`+ timeConflictEnd + `</span>
+					</div>`
 				$(".time_conflict_check").append(timeConflictContainer);
 			})
+			//시간표 table 오른쪽 강의 내역 List 추가
+			let classListContainer = `
+				<div class="category-item">
+					<div class="category-info">
+						<span class="category-name">`+ className + `</span> 
+						<span class="category-count">`+ classTime + ` · ` + classRoom + `</span>
+					</div>
+					<div class="category-actions">
+						<button class="btn btn-sm btn-danger">삭제</button>
+					</div>
+				</div>`
+			$(".category-list").append(classListContainer);
+
 			//시간표 추가 성공 모달 active
 			document.getElementById('timeAddModal').classList.add('active')
 			//추가 버튼에 focus되어 있는 것 삭제
@@ -182,6 +196,13 @@ $(document).ready(function() {
 			document.activeElement.blur()
 		}
 	});
+	
+	
+	
+	
+	
+	
+	
 
 	//강의 시간 09:00 -> 540분으로 바꾸기 
 	function convertTime(time, classDayOfWeek) {
