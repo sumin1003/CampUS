@@ -148,6 +148,9 @@
 						</tr>
 					</tbody>
 				</table>
+				<div class="course_list">
+									
+				</div>
 				<div class="time_conflict_check" style="display: none"></div>
 			</div>
 		</div>

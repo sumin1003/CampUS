@@ -47,7 +47,12 @@
 	border-collapse: collapse;
 	border-radius: 10px;  
 	overflow: hidden;    
-
+	position: realtive;
+}
+.course_list {
+	position: relative;
+	left: 820px;
+	top: -580px;
 }
 
 .timetable th {
