@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.example.hyeyoon.domain.ChatMessageVO;
 import com.example.hyeyoon.service.ChatMessageService;
 import com.example.hyeyoon.service.FriendsService;
+import com.example.joohyun.domain.MemberVO;
+import com.example.joohyun.service.LoginService;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -28,8 +30,15 @@ public class FriendsController {
 	
 	@Autowired
 	private ChatMessageService chatMessageService;
-//	@Autowired
-//	private LoginService loginService;
+	
+	@Autowired
+    private LoginService loginService;
+
+    private MemberVO getSessionMember(HttpSession session) {
+        Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+        if (memberNumber == null) return null;
+        return loginService.getMemberByMemberNumber(memberNumber);
+    }
 	
 	
 	@GetMapping("getSessionMemberNumber") 
@@ -37,7 +46,7 @@ public class FriendsController {
 	public int getSessionMemberNumber(HttpSession session) {
 		
 		// 학생 학번 세션에서 가져오기 (js 사용 용도)
-		int result = Integer.parseInt((String)session.getAttribute("member_number"));
+		int result = (int)session.getAttribute("MEMBER_NUMBER");
 		
 		return result;
 		
@@ -46,59 +55,18 @@ public class FriendsController {
 	
 	
 	@RequestMapping("/chat")
-	public void saveSession(HttpSession session, Model m) {
-		//session.invalidate();
-		session.setAttribute("member_number", "20230001");
-		session.setAttribute("member_role", "STUDENT");
-		System.out.println(session.getAttribute("member_number"));
+	public String saveSession(HttpSession session, Model m) {
+	
+		MemberVO member = getSessionMember(session);
+		if (member == null) return "redirect:/login";
+		
+		m.addAttribute("MEMBER_NUMBER", member.getMember_number());
+		m.addAttribute("MEMBER_ROLE", member.getMember_role());
+		m.addAttribute("member_name", member.getMember_name());
 
-//        SessionMemberVO sessionMember = (SessionMemberVO) session.getAttribute("SESSION_MEMBER");
-//        
-//        if (sessionMember == null) {
-//            return "redirect:/login";
-//        }
-//        
-//        // ✅ /dashboard로 리디렉트 (권한 자동 판별)
-//        return "redirect:/chat";
-		
-		int member_number = Integer.parseInt((String)session.getAttribute("member_number"));
-		String member_role = (String)session.getAttribute("member_role");
-		
-		HashMap userInfo = friendsService.searchFriends(member_number);
-		
-		// 화면에 세션값 전달
-		m.addAttribute("userInfo", userInfo);
+		return "chat";
 		
 	}
-	
-//	@GetMapping("/chat")
-//	public String chatView(Model m, HttpSession session) {
-//		SessionMemberVO sessionMember = (SessionMemberVO) session.getAttribute("SESSION_MEMBER");
-//        
-//        if (sessionMember == null) {
-//            return "redirect:/login"; 
-//        }
-//        
-//        // 공통 정보 모델에 추가
-////        m.addAttribute("SESSION_MEMBER", sessionMember);
-////        m.addAttribute("SNS_TYPE", session.getAttribute("SNS_TYPE"));
-//        
-//        // DB에서 추가 정보 조회
-//        TestMemberVO member = loginService.getMemberByMemberNumber(sessionMember.getMember_number());
-//        m.addAttribute("member_name", member.getMember_name());
-// 
-//        
-//        // ✅ 권한별로 다른 JSP 반환
-//        String role = sessionMember.getMember_role();
-//        
-//        System.out.println("=== Dashboard 접근 ===");
-//        System.out.println("요청 URL: /dashboard");
-//        System.out.println("사용자 권한: " + role);
-//        
-//        return "chat";
-        
-    
-//	}
 	
 	
 	// 학번으로 회원 조회
@@ -117,11 +85,9 @@ public class FriendsController {
 	@GetMapping("getChattingRoomList")
 	@ResponseBody
 	public List<HashMap> getChattingRoomList(HttpSession session) {
-		String member_number = (String)session.getAttribute("member_number");
-
-		int mNum = Integer.parseInt(member_number);
+		int member_number = (int)session.getAttribute("MEMBER_NUMBER");
 		
-		List<HashMap> result = friendsService.getChattingRoomList(mNum);
+		List<HashMap> result = friendsService.getChattingRoomList(member_number);
 		
 		return result;
 		
@@ -164,14 +130,10 @@ public class FriendsController {
 	@ResponseBody
 	public List<HashMap> getFriendsList(HttpSession session) {
 		
-		String member_id = (String) session.getAttribute("member_number");
-		int member_number = Integer.parseInt(member_id);
+		int member_number = (int)session.getAttribute("MEMBER_NUMBER");
 		
 		List<HashMap> result = friendsService.getFriendsList(member_number);
-		//log.info("result: " + result.size());
-		//m.addAttribute("friendsList", result);
-		
-		//return "chat";
+
 		return result;
 	}
 	
@@ -183,11 +145,6 @@ public class FriendsController {
 		int searchMemberNum = Integer.parseInt(searchMemberId);
 		
 		HashMap result = friendsService.searchFriends(searchMemberNum);
-		//log.info(result.toString());
-		
-//		if(result == null) {
-//			result = new HashMap();
-//		}
 		
 		return result;
 		

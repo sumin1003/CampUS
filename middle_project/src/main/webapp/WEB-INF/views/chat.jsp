@@ -23,8 +23,8 @@
 
 </head>
 <body>
-	<%-- <jsp:include page="/WEB-INF/views/common/header.jsp" />  --%>
-	<header class="header">
+	<jsp:include page="/WEB-INF/views/common/header.jsp" /> 
+	<%-- <header class="header">
 		<div class="header-content">
 			<a href="dashboard.jsp" class="logo">CampUS</a>
 			<nav>
@@ -47,7 +47,7 @@
 					href="login.jsp" class="btn btn-outline">로그아웃</a>
 			</div>
 		</div>
-	</header>
+	</header> --%>
 
 	<main class="main-content">
 		<div class="container">
