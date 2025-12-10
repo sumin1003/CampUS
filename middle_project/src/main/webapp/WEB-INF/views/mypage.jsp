@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -8,13 +9,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>마이페이지 - CampUS</title>
-<link rel="stylesheet" href="/css/common.css">
-<link rel="stylesheet" href="/css/mypage_styles.css">
-
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/common.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mypage_style.css">
 </head>
 <body>
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
-
 
 	<main class="main-content">
 		<div class="container">
@@ -23,13 +22,11 @@
 				<p class="page-description">회원정보 관리</p>
 			</div>
 
-
 			<div class="tabs">
 				<ul class="tab-list">
 					<li><button class="tab-button active"
 							onclick="showTab('profile')">회원정보</button></li>
-					<li><button class="tab-button" onclick="showTab('password')">비밀번호
-							변경</button></li>
+					<li><button class="tab-button" onclick="showTab('password')">비밀번호 변경</button></li>
 					<li><button class="tab-button" onclick="showTab('settings')">설정</button></li>
 				</ul>
 			</div>
@@ -40,68 +37,69 @@
 					<div class="card-header">
 						<h3 class="card-title">회원 정보</h3>
 					</div>
-					<form action="/mypage/update" method="post">
-						<!-- 이메일과 전화번호만 수정 가능 -->
+					<form id="LoginInfoForm" action="/mypage/updateLoginInfo" method="post">
 						<div class="form-group">
-							<label class="form-label">이메일</label> <input type="email"
-								class="form-input" name="email" value="${member_email}">
+							<label class="form-label">이메일</label> 
+							<input type="email" class="form-input" name="email" value="${member_email}">
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">전화번호</label> <input type="text"
-								class="form-input" name="phone" value="${member_phone}">
-						</div>
-
-						<!-- 수정 불가 항목은 readonly로 설정 -->
-						<div class="form-group">
-							<label class="form-label">학번</label> <input type="text"
-								class="form-input" value="${member_number}" readonly>
+							<label class="form-label">전화번호</label> 
+							<input type="text" class="form-input" name="phone" value="${member_phone}">
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">이름</label> <input type="text"
-								class="form-input" value="${member_name}" readonly>
+							<label class="form-label">학번</label> 
+							<input type="text" class="form-input" value="${MEMBER_NUMBER}" readonly>
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">학과</label> <input type="text"
-								class="form-input" value="${major_id}" readonly>
+							<label class="form-label">이름</label> 
+							<input type="text" class="form-input" value="${member_name}" readonly>
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">입학년도</label> <input type="text"
-								class="form-input" value="${member_ay}" readonly>
+							<label class="form-label">학과</label> 
+							<input type="text" class="form-input" value="${major_id}" readonly>
 						</div>
 
+						<div class="form-group">
+							<label class="form-label">입학년도</label> 
+							<input type="text" class="form-input" value="${member_ay}" readonly>
+						</div>
+
+						<div id="updateMessage"></div>
+						
 						<button type="submit" class="btn btn-primary">수정하기</button>
+						
 					</form>
 				</div>
 			</div>
 
-
 			<!-- 비밀번호 탭 -->
 			<div id="password-tab" class="tab-content">
-
 				<div class="card">
 					<div class="card-header">
 						<h3 class="card-title">비밀번호 변경</h3>
 						<p class="card-description">계정 보안을 위해 주기적으로 변경해주세요</p>
 					</div>
-					<form>
+					<form id="passwordForm" action="/mypage/updatePassword" method="post">
 						<div class="form-group">
-							<label class="form-label">현재 비밀번호</label> <input type="password"
-								class="form-input" placeholder="현재 비밀번호">
+							<label class="form-label">현재 비밀번호</label> 
+							<input type="password" class="form-input" name="currentPassword" placeholder="현재 비밀번호">
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">새 비밀번호</label> <input type="password"
-								class="form-input" placeholder="새 비밀번호 (8자 이상)">
+							<label class="form-label">새 비밀번호</label> 
+							<input type="password" class="form-input" name="newPassword" placeholder="새 비밀번호">
 						</div>
 
 						<div class="form-group">
-							<label class="form-label">새 비밀번호 확인</label> <input
-								type="password" class="form-input" placeholder="새 비밀번호 확인">
+							<label class="form-label">새 비밀번호 확인</label> 
+							<input type="password" class="form-input" name="confirmPassword" placeholder="새 비밀번호 확인">
 						</div>
+
+						<div id="passwordMessage"></div>
 
 						<button type="submit" class="btn btn-primary">비밀번호 변경</button>
 					</form>
@@ -114,51 +112,25 @@
 					<div class="card-header">
 						<h3 class="card-title">알림 설정</h3>
 					</div>
-					<div style="display: flex; flex-direction: column; gap: 16px;">
-						<label
-							style="display: flex; align-items: center; justify-content: space-between;">
-							<span>학사 공지 알림</span> <input type="checkbox" checked>
-						</label> <label
-							style="display: flex; align-items: center; justify-content: space-between;">
-							<span>커뮤니티 댓글 알림</span> <input type="checkbox" checked>
-						</label> <label
-							style="display: flex; align-items: center; justify-content: space-between;">
-							<span>채팅 메시지 알림</span> <input type="checkbox" checked>
-						</label> <label
-							style="display: flex; align-items: center; justify-content: space-between;">
-							<span>출석 알림</span> <input type="checkbox" checked>
-						</label>
+					<div class="settings-list">
+						<label><span>학사 공지 알림</span> <input type="checkbox" checked></label>
+						<label><span>커뮤니티 댓글 알림</span> <input type="checkbox" checked></label>
+						<label><span>채팅 메시지 알림</span> <input type="checkbox" checked></label>
+						<label><span>출석 알림</span> <input type="checkbox" checked></label>
 					</div>
 				</div>
 
 				<div class="danger-zone">
 					<h3>⚠️ 위험 구역</h3>
-					<p style="color: var(--text-secondary); margin-bottom: 16px;">
-						계정을 삭제하면 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.</p>
-					<button class="btn"
-						style="background: var(--danger); color: white;"
-						onclick="confirm('정말로 탈퇴하시겠습니까?')">회원 탈퇴</button>
+					<p>계정을 삭제하면 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.</p>
+					<button class="btn" onclick="confirm('정말로 탈퇴하시겠습니까?')">회원 탈퇴</button>
 				</div>
 			</div>
 
 		</div>
 	</main>
 
-
-	<script>
-    function showTab(tabName) {
-      // 모든 탭 숨기기
-      document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.remove('active');
-      });
-      document.querySelectorAll('.tab-button').forEach(btn => {
-        btn.classList.remove('active');
-      });
-
-      // 선택된 탭 보이기
-      document.getElementById(tabName + '-tab').classList.add('active');
-      event.target.classList.add('active');
-    }
-  </script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="/js/joohyunJS/mypage.js"></script>
 </body>
 </html>

@@ -66,4 +66,9 @@ public interface MemberRepository {
      * 회원 탈퇴
      */
     void delete(Integer memberNumber);
+    
+    /*
+     * 비밀번호 변경
+     */
+    void updatePassword(MemberVO member);
 }

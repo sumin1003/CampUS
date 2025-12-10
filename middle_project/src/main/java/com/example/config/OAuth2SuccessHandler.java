@@ -100,7 +100,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     /**
      * 기존 회원 로그인 처리 및 Spring Security Context 업데이트
-     * 📹 세션에는 SessionMemberVO만 저장
+     * 📹 세션에는 MemberVO MEMBER_NUMBER,MEMBER_ROLE만 저장
      */
     private void handleExistingMember(HttpSession session, String snsType, String snsUserId) {
         

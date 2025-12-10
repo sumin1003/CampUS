@@ -74,6 +74,7 @@ public class SecurityConfig {
                 .requestMatchers("/courses").authenticated()
                 .requestMatchers("/timetable").authenticated()
                 .requestMatchers("/graduation").authenticated()
+                .requestMatchers("/community").authenticated()
                 
                 // ✅ 레거시 경로 처리 (권한별 리다이렉트용)
                 .requestMatchers("/dashboard").authenticated()

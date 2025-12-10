@@ -7,82 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SNS 계정 연결</title>
     <link rel="stylesheet" href="<c:url value='/css/styles.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/sns_link.css'/>">
     <!-- Font Awesome 아이콘 라이브러리 추가 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        .sns-link-container {
-            max-width: 500px;
-            margin: 80px auto;
-            padding: 30px;
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-        .link-header h1 {
-            color: #28a745; /* 연동 강조를 위해 색상 변경 */
-            margin-bottom: 10px;
-        }
-        .link-header p {
-            color: #6c757d;
-            margin-bottom: 30px;
-        }
-        .link-form-group {
-            text-align: left;
-            margin-bottom: 20px;
-        }
-        .link-form-group label {
-            font-weight: 600;
-            display: block;
-            margin-bottom: 8px;
-        }
-        .link-input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 16px;
-        }
-        .btn-link-submit {
-            width: 100%;
-            padding: 15px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        .btn-link-submit:hover {
-            background-color: #0056b3;
-        }
-        .sns-icon {
-            font-size: 3em;
-            /* SNS 타입에 따라 동적 색상 적용을 위한 플레이스홀더 */
-            color: #ffc107; 
-            margin-bottom: 15px;
-        }
-        .error-message {
-            color: #dc3545;
-            margin-top: 15px;
-            font-weight: 500;
-        }
-        .info-box {
-            background: #e7f3ff;
-            border-left: 4px solid #007bff;
-            padding: 15px;
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        .info-box p {
-            margin: 5px 0;
-            color: #333;
-            font-size: 14px;
-        }
-    </style>
 </head>
 <body class="auth-page">
     <div class="sns-link-container">

@@ -10,6 +10,8 @@ import com.example.joohyun.domain.SnsVO;
 
 @Repository
 public class SnsRepositoryImpl implements SnsRepository {
+	
+	private static final String NAMESPACE = "mappers.joohyunMapper.SnsMapper.";
 
     @Autowired
     private SqlSessionTemplate sess;
@@ -19,22 +21,22 @@ public class SnsRepositoryImpl implements SnsRepository {
         HashMap<String, Object> param = new HashMap<>();
         param.put("snsType", snsType);
         param.put("snsUserId", snsUserId);
-        return sess.selectOne("mappers.joohyunMapper.SnsMapper.findBySnsTypeAndSnsUserId", param);
+        return sess.selectOne(NAMESPACE + "findBySnsTypeAndSnsUserId", param);
     }
 
     @Override
     public SnsVO findById(Integer snsId) {
-        return sess.selectOne("mappers.joohyunMapper.SnsMapper.findById", snsId);
+        return sess.selectOne(NAMESPACE + "findById", snsId);
     }
 
     @Override
     public void save(SnsVO sns) {
-        sess.insert("mappers.joohyunMapper.SnsMapper.save", sns);
+        sess.insert(NAMESPACE + "save", sns);
     }
 
     @Override
     public void updateToken(SnsVO sns) {
-        sess.update("mappers.joohyunMapper.SnsMapper.updateToken", sns);
+        sess.update(NAMESPACE + "updateToken", sns);
     }
 
     @Override
@@ -42,7 +44,7 @@ public class SnsRepositoryImpl implements SnsRepository {
         HashMap<String, Object> param = new HashMap<>();
         param.put("snsType", snsType);
         param.put("snsUserId", snsUserId);
-        sess.delete("mappers.joohyunMapper.SnsMapper.deleteToken", param);
+        sess.delete(NAMESPACE + "deleteToken", param);
     }
 
     @Override
@@ -50,6 +52,6 @@ public class SnsRepositoryImpl implements SnsRepository {
         HashMap<String, Object> param = new HashMap<>();
         param.put("snsType", snsType);
         param.put("snsUserId", snsUserId);
-        sess.delete("mappers.joohyunMapper.SnsMapper.delete", param);
+        sess.delete(NAMESPACE + "delete", param);
     }
 }

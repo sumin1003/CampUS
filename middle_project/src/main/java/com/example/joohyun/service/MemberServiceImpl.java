@@ -89,7 +89,7 @@ public class MemberServiceImpl implements MemberService {
     
     @Override
     @Transactional
-    public void updateMemberInfo(MemberVO member) {
+    public void updateLoginInfo(MemberVO member) {
         // 1. DB에서 기존 회원 조회 (PK로 찾기)
         MemberVO existingMember = memberRepository.findByMemberNumber(member.getMember_number());
         System.out.println("회원정보 수정 할 회원 : "+ existingMember.toString());
@@ -98,8 +98,22 @@ public class MemberServiceImpl implements MemberService {
             existingMember.setMember_email(member.getMember_email());
             existingMember.setMember_phone(member.getMember_phone());
             // 3. save 호출하면 JPA 기준으로 업데이트됨
-            memberRepository.updateNewMemberInfo(existingMember);
+            memberRepository.updateLoginInfo(existingMember);
         }
         System.out.println("회원정보 수정 완료");
+    }
+    
+    @Override
+    public void updatePassword(MemberVO member, String newPassword) {
+    	 // 1. DB에서 기존 회원 조회 (PK로 찾기)
+        MemberVO existingMember = memberRepository.findByMemberNumber(member.getMember_number());
+        System.out.println("회원정보 수정 할 회원 : "+ existingMember.toString());
+        if (existingMember != null) {
+            // 2. 수정 가능한 필드만 업데이트
+            existingMember.setMember_password(passwordEncoder.encode(newPassword));
+            // 3. save 호출하면 JPA 기준으로 업데이트됨
+            memberRepository.updatePassword(existingMember);
+        }
+        System.out.println("비밀번호 변경 완료");
     }
 }

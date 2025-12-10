@@ -51,6 +51,11 @@ public class MemberRepositoryImpl implements MemberRepository {
     public void updateLoginInfo(MemberVO member) {
         sqlSession.update(NAMESPACE + "updateLoginInfo", member);
     }
+    
+    @Override
+    public void updatePassword(MemberVO member) {
+    	sqlSession.update(NAMESPACE + "updatePassword", member);
+    }
 
     @Override
     public void updateSnsInfo(MemberVO member) {

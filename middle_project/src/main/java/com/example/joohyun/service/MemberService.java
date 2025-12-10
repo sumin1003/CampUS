@@ -18,6 +18,9 @@ public interface MemberService {
     MemberVO login(String memberId, String rawPassword);
     
     // 4. 회원정보 수정
-    void updateMemberInfo(MemberVO member);
+    void updateLoginInfo(MemberVO member);
+    
+    // 5. 비밀번호 변경
+    void updatePassword(MemberVO member, String newPassword);
     
 }

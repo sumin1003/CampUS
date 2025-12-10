@@ -8,8 +8,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>로그인 - CampUS</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login_style.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/login_style.css">
 </head>
 <body>
   <div class="login-container">
@@ -33,10 +33,7 @@
       </c:if>
 
       <!-- SecurityConfig에 http.formLogin 설정된 폼 -->
-      <form action="${pageContext.request.contextPath}/perform_login" method="POST">
-        
-        <!-- ✅ CSRF 토큰 추가 - 이게 핵심! -->
-        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+      <form action="/perform_login" method="POST">
         
         <div class="form-group">
           <label class="form-label" for="memberId">아이디</label>
@@ -67,7 +64,7 @@
       </form>
 
       <div class="auth-links">
-        <a href="${pageContext.request.contextPath}/signup_step1">회원가입</a>
+        <a href="/signup_step1">회원가입</a>
         <span class="divider">|</span>
         <a href="#">비밀번호 찾기</a>
       </div>
@@ -87,16 +84,5 @@
     </div>
   </div>
 
-  <script>
-    // ✅ 페이지 로드 시 CSRF 토큰 확인 (디버깅용)
-    document.addEventListener('DOMContentLoaded', function() {
-      const csrfToken = document.querySelector('input[name="_csrf"]');
-      if (csrfToken) {
-        console.log('✅ CSRF 토큰 존재:', csrfToken.value.substring(0, 20) + '...');
-      } else {
-        console.error('❌ CSRF 토큰이 없습니다!');
-      }
-    });
-  </script>
 </body>
 </html>

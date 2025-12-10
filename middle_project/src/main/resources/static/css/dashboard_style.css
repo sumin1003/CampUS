@@ -155,3 +155,15 @@
 .quick-nav-label {
 	font-weight: 600;
 }
+
+/* 마이페이지 버튼 고정 파랑색 */
+.user-menu .btn-mypage {
+    background-color: #5b7cfa;
+    color: white;
+    border: 1px solid #5b7cfa;
+    transition: background-color 0.2s ease;
+}
+
+.user-menu .btn-mypage:hover {
+    background-color: #3f5ed1; /* 호버 시 진한 파랑 */
+}
