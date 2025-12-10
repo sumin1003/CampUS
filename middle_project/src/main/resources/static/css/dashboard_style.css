@@ -1,0 +1,169 @@
+@charset "UTF-8";
+
+.schedule-item {
+	background: var(--background);
+	padding: 16px;
+	border-radius: 8px;
+	margin-bottom: 12px;
+}
+
+.schedule-time {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--primary);
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.schedule-name {
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.schedule-room {
+	color: var(--text-secondary);
+	font-size: 14px;
+}
+
+.attendance-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.attendance-stat {
+	background: var(--background);
+	padding: 12px;
+	border-radius: 8px;
+	text-align: center;
+}
+
+.attendance-stat-label {
+	color: var(--text-secondary);
+	font-size: 12px;
+	margin-bottom: 4px;
+}
+
+.attendance-stat-value {
+	font-weight: 700;
+	font-size: 18px;
+}
+
+.requirement-item {
+	margin-bottom: 20px;
+}
+
+.requirement-header {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+.requirement-label {
+	font-weight: 600;
+}
+
+.requirement-value {
+	color: var(--text-secondary);
+}
+
+.notice-item {
+	padding: 16px;
+	background: var(--background);
+	border-radius: 8px;
+	margin-bottom: 12px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.notice-item:hover {
+	background: #e5e7eb;
+}
+
+.notice-title {
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.notice-date {
+	color: var(--text-secondary);
+	font-size: 12px;
+}
+
+.notice-important {
+	color: var(--tertiary);
+	margin-right: 8px;
+}
+
+.post-item {
+	padding: 16px;
+	background: var(--background);
+	border-radius: 8px;
+	margin-bottom: 12px;
+}
+
+.post-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.post-title {
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.post-meta {
+	display: flex;
+	gap: 16px;
+	color: var(--text-secondary);
+	font-size: 12px;
+}
+
+.quick-nav {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 16px;
+	margin-bottom: 32px;
+}
+
+.quick-nav-item {
+	background: var(--card);
+	padding: 24px;
+	border-radius: 12px;
+	text-align: center;
+	text-decoration: none;
+	color: var(--text-primary);
+	box-shadow: var(--shadow);
+	transition: all 0.2s;
+}
+
+.quick-nav-item:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--shadow-lg);
+}
+
+.quick-nav-icon {
+	font-size: 32px;
+	margin-bottom: 8px;
+}
+
+.quick-nav-label {
+	font-weight: 600;
+}
+
+/* 마이페이지 버튼 고정 파랑색 */
+.user-menu .btn-mypage {
+    background-color: #5b7cfa;
+    color: white;
+    border: 1px solid #5b7cfa;
+    transition: background-color 0.2s ease;
+}
+
+.user-menu .btn-mypage:hover {
+    background-color: #3f5ed1; /* 호버 시 진한 파랑 */
+}

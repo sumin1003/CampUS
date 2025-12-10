@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.joohyunMapper.MemberMapper">
+
+	<!-- 멤버 기본 컬럼 -->
+	<sql id="memberColumns">
+		MEMBER_NUMBER, MEMBER_ID, MEMBER_PASSWORD, MEMBER_NAME,
+		MEMBER_EMAIL, MEMBER_PHONE, MEMBER_ROLE, SNS_ID,
+		MAJOR_ID,
+		MEMBER_CONDITION, MEMBER_AY, MEMBER_CREDIT, MEMBER_MENTOR
+	</sql>
+
+	<!-- 1. 로그인 아이디(member_id)로 조회 -->
+	<select id="findByMemberId"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_ID = #{memberId}
+	</select>
+
+	<!-- 2. 회원번호(member_number)로 조회 -->
+	<select id="findByMemberNumber"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_NUMBER = #{memberNumber}
+	</select>
+
+	<!-- 3. 이메일(member_email)로 조회 -->
+	<select id="findByMemberEmail"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_EMAIL = #{memberEmail}
+	</select>
+
+	<!-- 4. SNS ID로 조회 -->
+	<select id="findBySnsId"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE SNS_ID = #{snsId}
+	</select>
+
+	<!-- 5. 새로운 회원 등록 (초기 학적 데이터) -->
+	<insert id="save">
+		INSERT INTO MEMBER (
+		MEMBER_NUMBER, MEMBER_NAME,
+		MEMBER_ROLE,
+		MAJOR_ID, MEMBER_CONDITION, MEMBER_AY, MEMBER_CREDIT
+		)
+		VALUES (
+		#{member_number}, #{member_name}, #{member_role},
+		#{major_id},
+		#{member_condition}, #{member_ay}, #{member_credit}
+		)
+	</insert>
+
+	<!-- 6. ⭐ 회원가입 정보 업데이트 -->
+	<update id="updateNewMemberInfo">
+		UPDATE MEMBER
+		SET
+		MEMBER_ID = #{member_id},
+		MEMBER_PASSWORD = #{member_password},
+		MEMBER_EMAIL = #{member_email},
+		MEMBER_PHONE = #{member_phone}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 7. 일반 로그인 정보 업데이트 -->
+	<update id="updateLoginInfo">
+		UPDATE MEMBER
+		SET
+		<if test="member_email != null and member_email != ''">
+			MEMBER_EMAIL = #{member_email}
+		</if>
+		<if test="member_phone != null and member_phone != ''">
+			, MEMBER_PHONE = #{member_phone}
+		</if>
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 7. 일반 로그인 비밀번호 업데이트 -->
+	<update id="updatePassword">
+		UPDATE MEMBER
+		SET MEMBER_PASSWORD = #{member_password}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+
+	<!-- 8. SNS 연동 정보 업데이트 -->
+	<update id="updateSnsInfo">
+		UPDATE MEMBER
+		SET
+		SNS_ID = #{sns_id}
+		<if test="member_email != null and member_email != ''">
+			, MEMBER_EMAIL = #{member_email}
+		</if>
+		<if test="member_phone != null and member_phone != ''">
+			, MEMBER_PHONE = #{member_phone}
+		</if>
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 9. SNS ID 연동 및 해제 -->
+	<update id="updateSnsId">
+		UPDATE MEMBER
+		SET SNS_ID = #{snsId}
+		WHERE MEMBER_NUMBER
+		= #{memberNumber}
+	</update>
+
+	<!-- 10. 회원 전체 정보 업데이트 -->
+	<update id="update">
+		UPDATE MEMBER
+		SET
+		MEMBER_ID = #{member_id},
+		MEMBER_PASSWORD = #{member_password},
+		MEMBER_NAME = #{member_name},
+		MEMBER_EMAIL = #{member_email},
+		MEMBER_PHONE = #{member_phone},
+		MEMBER_ROLE = #{member_role},
+		SNS_ID = #{sns_id},
+		MAJOR_ID =
+		#{major_id},
+		MEMBER_CONDITION = #{member_condition},
+		MEMBER_AY =
+		#{member_ay},
+		MEMBER_CREDIT = #{member_credit},
+		MEMBER_MENTOR =
+		#{member_mentor}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 11. 회원 탈퇴 -->
+	<delete id="delete">
+		DELETE FROM MEMBER
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</delete>
+
+</mapper>
