@@ -89,7 +89,7 @@ public class LocalAuthSuccessHandler implements AuthenticationSuccessHandler {
                     break;
                     
                 default:
-                    redirectUrl += "/dashboard";
+                    redirectUrl += "/login";
                     System.out.println("⚠️ 알 수 없는 권한, 기본 대시보드로");
                     break;
             }

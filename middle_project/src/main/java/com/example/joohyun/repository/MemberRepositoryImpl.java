@@ -79,4 +79,16 @@ public class MemberRepositoryImpl implements MemberRepository {
     public void delete(Integer memberNumber) {
         sqlSession.delete(NAMESPACE + "delete", memberNumber);
     }
+    
+    // ⭐ 회원 탈퇴 (소프트 삭제)
+    @Override
+    public void withdrawMember(Integer memberNumber) {
+        sqlSession.update(NAMESPACE + "withdrawMember", memberNumber);
+    }
+    
+    // ⭐ 멘토-멘티 관계 해제
+    @Override
+    public void clearMentorRelations(Integer memberNumber) {
+        sqlSession.update(NAMESPACE + "clearMentorRelations", memberNumber);
+    }
 }

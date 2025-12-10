@@ -120,7 +120,7 @@ public class SignupController {
 
         // 8. 자동 로그인 처리
         MemberVO registeredMember = signupService.getMemberByMemberNumber(member_number);
-        session.setAttribute("MEMBER", registeredMember);
+        session.setAttribute("MEMBER_NUMBER", registeredMember.getMember_number());
 
         // 9. 권한별 페이지 리다이렉트
         return getRedirectPageByRole(registeredMember.getMember_role());
@@ -217,9 +217,9 @@ public class SignupController {
             case "PROFESSOR":
                 return "redirect:/professor_dashboard";
             case "STUDENT":
-                return "redirect:/dashboard";
+                return "redirect:/student_dashboard";
             default:
-                return "redirect:/dashboard";
+                return "redirect:/login";
         }
     }
 }
