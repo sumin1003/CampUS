@@ -39,19 +39,19 @@ public class DashboardController {
         return "student_dashboard";
     }
 
-    @GetMapping("/professor_dashboard")
-    public String professorDashboard(Model m, HttpSession session) {
-
-        MemberVO member = getSessionMember(session);
-        if (member == null) return "redirect:/login";
-
-        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
-        m.addAttribute("MEMBER_ROLE", member.getMember_role());
-        m.addAttribute("member_name", member.getMember_name());
-        m.addAttribute("major_id", member.getMajor_id());
-
-        return "professor_dashboard";
-    }
+//    @GetMapping("/professor_dashboard")
+//    public String professorDashboard(Model m, HttpSession session) {
+//
+//        MemberVO member = getSessionMember(session);
+//        if (member == null) return "redirect:/login";
+//
+//        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
+//        m.addAttribute("MEMBER_ROLE", member.getMember_role());
+//        m.addAttribute("member_name", member.getMember_name());
+//        m.addAttribute("major_id", member.getMajor_id());
+//
+//        return "professor_dashboard";
+//    }
 //
 //    @GetMapping("/admin_dashboard")
 //    public String adminDashboard(Model m, HttpSession session) {
