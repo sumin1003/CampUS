@@ -148,9 +148,22 @@
 						</tr>
 					</tbody>
 				</table>
-				<div class="course_list">
-									
+				<div class="course_list card mb-4 card-body">
+					<div class="category-list">
+						<div class="category-item">
+							<div class="category-info">
+								<span class="category-name">스터디</span> <span
+									class="category-count">게시글 45개</span>
+							</div>
+							<div class="category-actions">
+								<button class="btn btn-sm btn-outline">수정</button>
+								<button class="btn btn-sm btn-danger">삭제</button>
+							</div>
+						</div>
+						
+					</div>
 				</div>
+				<!-- --------------------------------------------------------------------------------------------------------------- -->
 				<div class="time_conflict_check" style="display: none"></div>
 			</div>
 		</div>
