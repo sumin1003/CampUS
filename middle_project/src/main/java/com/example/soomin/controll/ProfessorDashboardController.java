@@ -7,14 +7,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.example.soomin.domain.MemberVO;
+import com.example.joohyun.service.LoginService;
+import com.example.joohyun.domain.MemberVO;
 import com.example.soomin.domain.ProfAttendCheckListWrapper;
 import com.example.soomin.domain.ProfessorDashboardVO;
-import com.example.soomin.service.LoginService;
 import com.example.soomin.service.ProfessorDashboardService;
 
 import jakarta.servlet.http.HttpSession;
