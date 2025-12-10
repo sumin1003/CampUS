@@ -14,7 +14,7 @@
 		    ATTEND_FILE_ORIGIN
 		) VALUES (
 		    SEQ_ATTEND_FILE.NEXTVAL,
-		    #{attendId,jdbcType=INTEGER},
+		    #{attendId},
 		    #{attendFileSavepath,jdbcType=VARCHAR},
 		    #{attendFileMD5,jdbcType=VARCHAR},
 		    #{attendFileReason,jdbcType=VARCHAR},

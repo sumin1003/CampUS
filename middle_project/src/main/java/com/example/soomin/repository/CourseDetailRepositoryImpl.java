@@ -1,5 +1,5 @@
 package com.example.soomin.repository;
 
-public class CourseDetailDAOImpl {
+public class CourseDetailRepositoryImpl {
 
 }

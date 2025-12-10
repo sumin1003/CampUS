@@ -17,37 +17,26 @@
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
-	<header class="header">
-		<div class="header-content">
-			<a href="dashboard.jsp" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li><a href="dashboard.jsp">대시보드</a></li>
-					<li><a href="timetable.jsp">시간표</a></li>
-					<li><a href="courses.jsp">강의조회</a></li>
-					<li><a href="community.jsp">커뮤니티</a></li>
-					<li><a href="attendance.jsp" class="active">출석관리</a></li>
-					<li><a href="graduation.jsp">졸업관리</a></li>
-					<li><a href="chat.jsp">채팅</a></li>
-				</ul>
-			</nav>
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">홍길동</div>
-					<div class="user-role">20210001 · 컴퓨터공학과</div>
-				</div>
-				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a>
-				<!-- 빈칸발견 -->
-				<a href="login.jsp" class="btn btn-outline">로그아웃</a>
-				<!-- 빈칸발견 -->
-			</div>
-		</div>
-	</header>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />	
 
 	<main class="main-content">
 		<div class="container">
+		
+			<!-- 전체 지각,결석 계산에 대한 내용 ->> 시작 -->
+			<c:set var="totalLate" value="0" />
+			<c:set var="totalAbsence" value="0" />
+			<c:set var="totalDays" value="0" />
+			
+			<c:forEach var="item" items="${AttendanceSummaryList}">
+			    <c:set var="totalLate" value="${totalLate + item.lateCount}" />
+			    <c:set var="totalAbsence" value="${totalAbsence + item.absenceCount}" />
+			    <c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
+			</c:forEach>
+			<!-- 전체 지각,결석 계산에 대한 내용 ->> 끝 -->
+			
 			<div class="attendance-header">
 				<div class="page-header">
+				
 					<h1 class="page-title">출석관리</h1>
 					<p class="page-description">출석 현황 및 증빙서류 제출</p>
 				</div>
@@ -60,10 +49,10 @@
 						<div>
 							<div class="stat-value">
 								<c:choose>
-									<c:when test="${TotalDays > 0}">
+									<c:when test="${totalDays > 0}">
 										<fmt:formatNumber
-											value="${((TotalDays-AttendanceSummaryList[0].absenceCount-(AttendanceSummaryList[0].lateCount/2)) * 100 /TotalDays)}"
-											pattern="#" />%
+											value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}"
+											pattern="#.#" />%
               		</c:when>
 									<c:otherwise>
               			0%
@@ -79,7 +68,7 @@
 					<div class="stat-card">
 						<div class="stat-icon warning">⏰</div>
 						<div>
-							<div class="stat-value">${AttendanceSummaryList[0].lateCount}회</div>
+							<div class="stat-value">${totalLate}회</div>
 							<div class="stat-label">지각</div>
 						</div>
 					</div>
@@ -90,31 +79,36 @@
 						<div class="stat-icon danger">✗</div>
 						<!-- 빈칸발견 -->
 						<div>
-							<div class="stat-value">${AttendanceSummaryList[0].absenceCount}회</div>
+							<div class="stat-value">${totalAbsence}회</div>
 							<div class="stat-label">결석</div>
 						</div>
 					</div>
 				</div>
 			</div>
-
-			<div class="card">
+		</div>	
 				<div class="card-header">
-					<h3 class="card-title">과목별 출석 현황</h3>
+					<h3 class="card-title"> ▶ 과목별 출석 현황</h3>
 				</div>
+			
+			<c:forEach var="SummaryList" items="${AttendanceSummaryList}">
+			<div class="card">
+				<!-- <div class="card-header">
+					<h3 class="card-title">과목별 출석 현황</h3>
+				</div> -->
 
-				<c:forEach var="SummaryList" items="${AttendanceSummaryList}">
+				
 					<c:set var="detaillist" value="false" />
 					<div class="course-attendance">
 						<div class="attendance-summary">
 							<div class="course-name">${SummaryList.courseName}</div>
 							<span class="badge badge-success"> <fmt:formatNumber
-									value="${((SummaryList.openTotalDays-SummaryList.absenceCount-(SummaryList.absenceCount/2))*100/SummaryList.openTotalDays)}"
+									value="${((SummaryList.openTotalDays-SummaryList.absenceCount-(SummaryList.lateCount/2))*100/SummaryList.openTotalDays)}"
 									pattern="#" />%
 							</span>
 							<!-- 빈칸발견 -->
 						</div>
 						<div class="progress">
-							<div class="progress-bar" style="width: ${((SummaryList.openTotalDays-SummaryList.absenceCount-(SummaryList.absenceCount/2))*100/SummaryList.openTotalDays)}%;"></div>
+							<div class="progress-bar" style="width: ${((SummaryList.openTotalDays-SummaryList.absenceCount-(SummaryList.lateCount/2))*100/SummaryList.openTotalDays)}%;"></div>
 						</div>
 						<div class="attendance-grid">
 							<div class="attendance-stat-box">
@@ -147,16 +141,18 @@
 									value="${AttendDetailList.attendDate}-${AttendDetailList.attendCondition}" />
 								<c:if test="${SummaryList.openId == AttendDetailList.openId 
                  							&& not fn:contains(printedIds, currentKey)}">
-
 									<c:set var="detaillist" value="true" />
-
 									<div class="attendance-date-item">
 										<div class="attendance-date-info">
+										
+										
+										
+										
 											<div class="attendance-date">${AttendDetailList.attendDate}</div>
 											<div class="attendance-status late">${AttendDetailList.attendCondition}</div>
 										</div>
 										<button class="btn btn-tertiary"
-											onclick="openAttendanceModal('${SummaryList.courseName}', '${AttendDetailList.attendDate}')">
+											onclick="openAttendanceModal('${SummaryList.courseName}','${AttendDetailList.attendDate}','${AttendDetailList.attendId}')">
 											증빙서류 제출</button>
 									</div>
 
@@ -165,35 +161,40 @@
 							</c:forEach>
 						</div>
 					</div>
-				</c:forEach>
-
 			</div>
+			</c:forEach>
 	</main>
 
 	<div id="attendanceModal" class="modal">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h3 class="modal-title">증빙서류 제출</h3>
-				<p
-					style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">결석
-					또는 지각에 대한 증빙서류를 제출하세요.</p>
+				<p style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">
+				결석 또는 지각에 대한 증빙서류를 제출하세요.</p>
 			</div>
+			<!-- 증빙서류 미첨부시 나타나는 오류 메세지 -->
+			<%-- <c:if test="${not empty errorMessage}">
+				<div style="color: red; border: 1px solid red; padding: 10px; margin-bottom: 15px;">
+		       		<strong>오류 발생:</strong> ${errorMessage}
+		    	</div>
+			</c:if>	 --%>
 			<!-- form태그 action="saveAttendReason" method='post' enctype='multipart/form-data' 추가 -->
 			<form action="saveAttendReason" method='post' enctype='multipart/form-data'>
+				<input type="hidden" id="hiddenAttendId" name="attendId">
 				<div class="form-group">
 					<label class="form-label" for="course">과목</label> 
-					<input type="text" id="course" name="courseName" class="form-input" readonly>  <!-- name="courseName" 추가-->
+					<input type="text" id="course" name="courseName" class="form-input" value="${courseName != null ? courseName : ''}" readonly >  <!-- name="courseName" 추가-->
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="date">날짜</label> 
-					<input type="text" id="date" name="attendDate" class="form-input" readonly> <!-- name="attendDate" 추가 -->
+					<input type="text" id="date" name="attendDate" class="form-input" value="${attendDate != null ? attendDate : ''}" readonly > <!-- name="attendDate" 추가 -->
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="reason">사유</label>
 					<textarea id="reason" name="attendFileReason" class="form-textarea"
-						placeholder="결석/지각 사유를 입력하세요"></textarea> <!-- name="attendFileReason" 추가 -->
+						placeholder="결석/지각 사유를 입력하세요">${attendFileReason != null ? attendFileReason : ''}</textarea> <!-- name="attendFileReason" 추가 -->
 				</div>
 
 				<div class="form-group">
@@ -204,24 +205,51 @@
 						style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">PDF,
 						JPG, PNG 파일만 업로드 가능합니다.</p>
 				</div>
-
+				
 				<div class="modal-footer">
 					<!-- 빈칸발견 -->
 					<button type="button" class="btn btn-outline"
 						onclick="document.getElementById('attendanceModal').classList.remove('active')">취소</button>
-					<button type="submit" class="btn btn-primary">제출하기</button>
+					<button type="submit" class="btn btn-primary" id="attendanceSubmit">제출하기</button>
 					<!-- 빈칸발견 -->
 				</div>
+				
 			</form>
 		</div>
 	</div>
+	
 
 	<script>
-		function openAttendanceModal(course, date) {
+		function openAttendanceModal(course, date, attendId) {
+
 			document.getElementById('course').value = course;
 			document.getElementById('date').value = date;
+			document.getElementById('reason').value = '';
+		
 			document.getElementById('attendanceModal').classList.add('active');
+			//hidden태그에 attendId 값 설정
+			document.getElementById('hiddenAttendId').value = attendId;
 		}
+				
+		//////////////////////
+		//증빙서류제출 관련 오류 내용
+		$(function() {
+			$("#attendanceSubmit").click(function() {
+				
+				// 만약 input 값(파일) 이 비어 있으면
+				if($("#file").val()=='') {
+					alert("증빙서류를 첨부하지 않았습니다.");
+					return false;
+				}
+				// 사유가 비어 있으면
+				const reasonValue = $("#reason").val().trim();
+				if(reasonValue=='') {
+					alert("결석/지각 사유를 입력하세요.");
+					return false;
+				}
+			})
+		})
+		
 	</script>
 </body>
 </html>

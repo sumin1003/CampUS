@@ -4,8 +4,8 @@
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.example.soomin.repository.AttendanceRepository">
-
-     <select id='AttendanceList' parameterType="java.lang.Long" resultType='com.example.soomin.domain.AttendanceVO'> 
+		<!-- ATTEND_ACCEPT 'Y'가 아닌 것만 조회, 'Y'가 되면 출석조회에서 제외 됨 -->
+     <select id='AttendanceList' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceVO'> 
      	SELECT 
 			c.COURSE_NAME AS courseName,
 	        oc.OPEN_TOTAL_DAYS AS openTotalDays ,
@@ -22,26 +22,29 @@
 	    LEFT JOIN ATTENDANCE a 
 	        ON e.ENROLL_ID = a.ENROLL_ID
 	        AND a.ATTEND_ACCEPT != 'Y'
-	    WHERE m.MEMBER_NUMBER = #{memberNumber,jdbcType=NUMERIC}
+	    WHERE m.MEMBER_NUMBER = #{memberNumber}
 	    GROUP BY c.COURSE_NAME, oc.OPEN_TOTAL_DAYS, oc.OPEN_ID, m.MEMBER_NUMBER
 	    ORDER BY c.COURSE_NAME
 	</select>
 	
-	<select id='AttendanceDetailList' parameterType="java.lang.Long" resultType='com.example.soomin.domain.AttendanceVO'>
+	<select id='AttendanceDetailList' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceVO'>
 		SELECT 
 		    oc.OPEN_ID AS openId,
+		    a.ATTEND_ID AS attendId,
 		    a.ATTEND_DATE AS attendDate,
 		    a.ATTEND_CONDITION AS attendCondition,
 		    m.MEMBER_NUMBER AS memberNumber
 		FROM MEMBER m
 		JOIN ENROLLMENT e ON m.MEMBER_NUMBER = e.MEMBER_NUMBER
 		JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
-		LEFT JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
-		WHERE m.MEMBER_NUMBER = #{memberNumber,jdbcType=NUMERIC}
+		INNER JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
+		WHERE m.MEMBER_NUMBER = #{memberNumber} 
+				AND a.ATTEND_CONDITION IN ('지각', '결석')
+				AND a.ATTEND_ACCEPT = 'N'
 		ORDER BY oc.OPEN_ID, a.ATTEND_DATE
 	</select>
 	
-	<select id="AttendanceTotalDays" parameterType="Long" resultType='java.lang.Integer'>
+	<select id="AttendanceTotalDays" parameterType="Integer" resultType='java.lang.Integer'>
 		SELECT SUM(sub.OPEN_TOTAL_DAYS) AS totalDays
 		FROM (
 		    SELECT oc.OPEN_ID, oc.OPEN_TOTAL_DAYS
@@ -53,7 +56,7 @@
 		
 	</select>
 	
-	<select id="AttendanceTotal" parameterType="Long" resultType='java.lang.Integer'>
+	<select id="AttendanceTotal" parameterType="Integer" resultType='java.lang.Integer'>
 		SELECT
 		    NVL(SUM(CASE WHEN a.ATTEND_CONDITION = '지각' THEN 1 ELSE 0 END), 0) AS lateCount,
 		    NVL(SUM(CASE WHEN a.ATTEND_CONDITION = '결석' THEN 1 ELSE 0 END), 0) AS absenceCount
@@ -64,9 +67,9 @@
 		
 	</select>
 	
-	<insert id='updateAttendanceAccept' parameterType='com.example.soomin.domain.AttendanceVO'>
+	<insert id='updateAttendanceAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
 		UPDATE attendance
-		SET attend_accept='W'
-		WHERE attend_id=#{attendId,jdbcType=INTEGER}
+		SET attend_accept='WP'
+		WHERE attend_id=#{attendId}
 	</insert>	
 </mapper>
