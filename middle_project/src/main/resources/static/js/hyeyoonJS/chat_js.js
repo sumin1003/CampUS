@@ -372,7 +372,14 @@ $(function() {
 		roomId = newRoomId;
 		
 		// 채팅방 생성
-		connect(roomId, sessionMemberNumber);
+		connect(function() {
+			// 방 구독 + 메시지 로딩
+			enterRoom(newRoomId);
+			loadChatMessages(newRoomId);
+			
+			// 새 채팅방 목록 갱신
+			getChattingRoomList();
+		});
 		
 		
 		// 오라클 FRIENDS 테이블 채팅방 유무 'Y' 로 수정
@@ -386,8 +393,12 @@ $(function() {
 			, url: "updateFriendsIsExist"
 			, success: function(result) {
 				if(result === 1) {
-					getChattingRoomList();
-					alert("채팅방 생성을 완료했습니다.");
+					connect(function() {
+						enterRoom(newRoomId);
+						loadChatMessages(newRoomId);
+						getChattingRoomList();
+						alert("채팅방 생성을 완료했습니다.");
+					})
 				}
 				else if(result === 0) {
 					alert("채팅방이 이미 있습니다.");
