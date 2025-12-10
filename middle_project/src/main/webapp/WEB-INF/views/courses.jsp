@@ -8,37 +8,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>강의조회 - CampUS</title>
-<link rel="stylesheet" href="/css/common.css">
 <link rel="stylesheet" href="/css/courses.css">
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="/js/minwoongJS/courses.js"></script>
 </head>
 <body>
-	<header class="header">
-		<div class="header-content">
-			<a href="/dashboard" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li><a href="/dashboard">대시보드</a></li>
-					<li><a href="/timetable">시간표</a></li>
-					<li><a href="/courses" class="active">강의조회</a></li>
-					<li><a href="/community">커뮤니티</a></li>
-					<li><a href="/attendance">출석관리</a></li>
-					<li><a href="/graduation">졸업관리</a></li>
-					<li><a href="/chat">채팅</a></li>
-				</ul>
-			</nav>
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">홍길동</div>
-					<div class="user-role">20210001 · 컴퓨터공학과</div>
-				</div>
-				<a href="/mypage" class="btn btn-outline">마이페이지</a> <a href="/login"
-					class="btn btn-outline">로그아웃</a>
-			</div>
-		</div>
-	</header>
+	<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<main class="main-content">
 		<div class="container">
@@ -49,7 +25,7 @@
 
 			<div class="search-box">
 				<div class="search-input-wrapper">
-					<span class="search-icon">🔍</span> <select name="searchType"
+					<span class="search-icon"></span> <select name="searchType"
 						class="form-select" style="width: 100px">
 						<option value="">--선택--</option>
 						<option value="courseName">강의명</option>
