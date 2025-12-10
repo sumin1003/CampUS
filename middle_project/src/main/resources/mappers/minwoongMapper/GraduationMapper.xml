@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.minwoongMapper.GraduationMapper">
+	<select id="getStudentCredit" parameterType="int" resultType="hashmap">
+		select e.ENROLL_GRADE, c.COURSE_CREDIT 
+		from ENROLLMENT e 
+		join OPEN_COURSE o on e.OPEN_ID = o.OPEN_ID 
+		join COURSE c on c.COURSE_ID = o.COURSE_ID  
+		where e.member_number = #{memberNumber} and e.enroll_grade != 'N'
+	</select>
+	<select id="getStudentGPA" parameterType="int" resultType="hashmap">
+		select e.ENROLL_GRADE, c.COURSE_CREDIT 
+		from ENROLLMENT e 
+		join OPEN_COURSE o on e.OPEN_ID = o.OPEN_ID 
+		join COURSE c on c.COURSE_ID = o.COURSE_ID  
+		where e.member_number = #{memberNumber} and e.enroll_grade != 'N'
+	</select>
+    <select id="getStudentEnrollment" parameterType="int" resultType="hashmap">
+    	select o.OPEN_SEMESTER, c.COURSE_NAME, c.COURSE_CREDIT, c.MAJOR_CORE, e.ENROLL_GRADE
+		from member m
+		join ENROLLMENT e on m.MEMBER_NUMBER = e.MEMBER_NUMBER
+		join OPEN_COURSE o on o.OPEN_ID = e.open_id
+		join COURSE c on c.COURSE_ID = o.COURSE_ID
+		where m.MEMBER_NUMBER = #{memberNumber}
+    </select>
+
+</mapper>
