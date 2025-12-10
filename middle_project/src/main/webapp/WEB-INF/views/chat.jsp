@@ -17,6 +17,9 @@
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 	<script type="text/javascript" src="/js/hyeyoonJS/chat_js.js"></script>
+	
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
 
 </head>
 <body>
@@ -37,8 +40,8 @@
 			</nav>
 			<div class="user-menu">
 				<div class="user-info">
-					<div class="user-name">홍길동</div>
-					<div class="user-role">20210001 · 컴퓨터공학과</div>
+					<div class="user-name">(임시)홍길동</div>
+					<div class="user-role">${member_number} · (임시)컴퓨터공학과</div>
 				</div>
 				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
 					href="login.jsp" class="btn btn-outline">로그아웃</a>
@@ -71,50 +74,25 @@
 						<h3 style="font-weight: 600;">💬 채팅</h3>
 					</div>
 
-					<div class="friend-item active">
+					<!-- <div class="friend-item active">
 						<div class="friend-avatar">김</div>
 						<div class="friend-info">
 							<div class="friend-name">김철수</div>
 							<div class="friend-status">온라인</div>
 						</div>
 						<span class="friend-unread">3</span>
-					</div>
-
-					<div class="friend-item">
-						<div class="friend-avatar">이</div>
-						<div class="friend-info">
-							<div class="friend-name">이영희</div>
-							<div class="friend-status">5분 전</div>
-						</div>
-					</div>
-
-					<div class="friend-item">
-						<div class="friend-avatar">박</div>
-						<div class="friend-info">
-							<div class="friend-name">박민수</div>
-							<div class="friend-status">1시간 전</div>
-						</div>
-						<span class="friend-unread">1</span>
-					</div>
-
-					<div class="friend-item">
-						<div class="friend-avatar">정</div>
-						<div class="friend-info">
-							<div class="friend-name">정수진</div>
-							<div class="friend-status">어제</div>
-						</div>
-					</div>
+					</div> -->
 				</div>
 
 				<div class="chat-main">
 					<div class="chat-header">
-						<h3 style="font-weight: 600;">김철수</h3>
+						<h3 style="font-weight: 600;">채팅방을 선택해주세요.</h3>
 						<p
-							style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">온라인</p>
+							style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;"></p>
 					</div>
 
 					<div class="chat-messages">
-						<div class="message">
+						<!-- <div class="message">
 							<div class="message-avatar">김</div>
 							<div class="message-content">
 								<div class="message-author">김철수</div>
@@ -166,7 +144,7 @@
 								<div class="message-bubble">오케이! 그때 보자</div>
 								<div class="message-time">14:45</div>
 							</div>
-						</div>
+						</div> -->
 					</div>
 
 					<div class="chat-input-area">
@@ -192,19 +170,8 @@
 						placeholder="채팅할 친구의 학번 또는 이름 입력">
 				</div>
 
-				<div style="margin: 20px 0;">
-					<div
-						style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-						<div
-							style="display: flex; justify-content: space-between; align-items: center;">
-							<div>
-								<div style="font-weight: 600;">최민호</div>
-								<div style="color: var(--text-secondary); font-size: 14px;">20210045
-									· 컴퓨터공학과</div>
-							</div>
-							<button type="button" class="btn btn-primary">채팅 시작</button>
-						</div>
-					</div>
+				<div style="margin: 20px 0;" class="makeNewChatPossibleList">
+					<!-- 동적으로 생성 -->
 				</div>
 
 				<div class="modal-footer">

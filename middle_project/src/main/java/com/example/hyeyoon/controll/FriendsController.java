@@ -5,10 +5,13 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.domain.ChatMessageVO;
+import com.example.hyeyoon.service.ChatMessageService;
 import com.example.hyeyoon.service.FriendsService;
 
 import jakarta.servlet.http.HttpSession;
@@ -22,16 +25,32 @@ public class FriendsController {
 	
 	@Autowired
 	private FriendsService friendsService;
+	
+	@Autowired
+	private ChatMessageService chatMessageService;
 //	@Autowired
 //	private LoginService loginService;
 	
 	
+	@GetMapping("getSessionMemberNumber") 
+	@ResponseBody
+	public int getSessionMemberNumber(HttpSession session) {
+		
+		// 학생 학번 세션에서 가져오기 (js 사용 용도)
+		int result = Integer.parseInt((String)session.getAttribute("member_number"));
+		
+		return result;
+		
+	}
+	
+	
+	
 	@RequestMapping("/chat")
-	public void saveSession(HttpSession session) {
+	public void saveSession(HttpSession session, Model m) {
 		//session.invalidate();
-		session.setAttribute("id", "20210028");
-		session.setAttribute("role", "STUDENT");
-		System.out.println(session.getAttribute("id"));
+		session.setAttribute("member_number", "20230001");
+		session.setAttribute("member_role", "STUDENT");
+		System.out.println(session.getAttribute("member_number"));
 
 //        SessionMemberVO sessionMember = (SessionMemberVO) session.getAttribute("SESSION_MEMBER");
 //        
@@ -41,6 +60,13 @@ public class FriendsController {
 //        
 //        // ✅ /dashboard로 리디렉트 (권한 자동 판별)
 //        return "redirect:/chat";
+		
+		String member_number = (String)session.getAttribute("member_number");
+		String member_role = (String)session.getAttribute("member_role");
+		
+		// 화면에 세션값 전달
+		m.addAttribute("member_number", member_number);
+		m.addAttribute("member_role", member_role);
 		
 	}
 	
@@ -74,12 +100,70 @@ public class FriendsController {
 //	}
 	
 	
+	// 학번으로 회원 조회
+	@GetMapping("getNameByMemberNumber")
+	@ResponseBody
+	public HashMap getNameByMemberNumber(String mNum) {
+		int member_number = Integer.parseInt(mNum);
+		
+		HashMap result = friendsService.searchFriends(member_number);
+		
+		return result;
+	}
+	
+	
+	// 채팅방 목록 전체 조회
+	@GetMapping("getChattingRoomList")
+	@ResponseBody
+	public List<HashMap> getChattingRoomList(HttpSession session) {
+		String member_number = (String)session.getAttribute("member_number");
 
+		int mNum = Integer.parseInt(member_number);
+		
+		List<HashMap> result = friendsService.getChattingRoomList(mNum);
+		
+		return result;
+		
+	}
+	
+	
+	@GetMapping("getChatMessages") 
+	@ResponseBody
+	public List<ChatMessageVO> getChatMessages(String roomId) {
+		if(roomId == null || roomId.isEmpty()) {
+			return List.of();  // roomId 없으면 빈 리스트 반환
+		}
+		
+		return chatMessageService.getChatMessagesByRoomId(roomId);
+	}
+	
+	
+	
+	@GetMapping("updateFriendsIsExist")
+	@ResponseBody
+	public int updateFriendsIsExist(String myNumber, String friendNumber) {
+		
+		int mNum = Integer.parseInt(myNumber);
+		int fNum = Integer.parseInt(friendNumber);
+
+		String checkFriendsIsExist = friendsService.checkFriendsIsExist(mNum, fNum);
+		// 채팅방이 없을 경우 - 새로 생성
+		if(checkFriendsIsExist.equals("N")) {
+			int result = friendsService.updateFriendsIsExist(mNum, fNum);
+			return result;
+		}
+		else { // 채팅방이 이미 있을 경우
+			return 0;
+		}
+	}
+	
+	
+	// 친구 목록 조회
 	@GetMapping("getFriendsList")
 	@ResponseBody
 	public List<HashMap> getFriendsList(HttpSession session) {
 		
-		String member_id = (String) session.getAttribute("id");
+		String member_id = (String) session.getAttribute("member_number");
 		int member_number = Integer.parseInt(member_id);
 		
 		List<HashMap> result = friendsService.getFriendsList(member_number);
@@ -90,6 +174,7 @@ public class FriendsController {
 		return result;
 	}
 	
+	// 친구 추가 메뉴 - 회원 조회
 	@GetMapping("searchFriends")
 	@ResponseBody
 	public HashMap searchFriends(String searchMemberId, HttpSession session) {
@@ -105,5 +190,32 @@ public class FriendsController {
 		
 		return result;
 		
+	}
+	
+	
+	@GetMapping("addFriend")
+	@ResponseBody
+	public int addFriend(String myNumber, String friendNumber) {
+		
+		// params 가져오는 데 오류 발생했을 경우 (둘 중 null 값이 있을 경우)
+		if(myNumber == null || friendNumber == null) {
+			return 0;
+		}
+		
+			
+		int mNum = Integer.parseInt(myNumber);
+		int fNum = Integer.parseInt(friendNumber);
+		
+		// 서로 친구 관계인지 확인
+		int checkFriend = friendsService.checkFriend(mNum, fNum);
+		
+		// 친구관계가 아닐 경우 친구 추가 가능(insert 후 1 리턴)
+		if(checkFriend == 0) {
+			int result = friendsService.addFriend(mNum, fNum);
+			return result;
+		}
+		else {  // 이미 친구 관계일 경우
+			return 2;
+		}
 	}
 }
