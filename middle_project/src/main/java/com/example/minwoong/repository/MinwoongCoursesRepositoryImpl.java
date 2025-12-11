@@ -18,6 +18,8 @@ public class MinwoongCoursesRepositoryImpl implements MinwoongCoursesRepository 
 	@Override
 	public List<HashMap> selectCourses(HashMap hm) {
 		List<HashMap> cList = sess.selectList("mappers.minwoongMapper.CoursesMapper.selectCourses", hm);
+		//log.info(cList.toString());
+		//log.info(""+cList.size());
 		return cList;
 	}
 

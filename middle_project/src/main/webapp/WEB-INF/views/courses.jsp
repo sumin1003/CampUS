@@ -37,42 +37,7 @@
 
 			<div class="grid grid-2" data-searchType="default"
 				data-searchKey="default" data-pageNum="1">
-				<div class="course-card">
-					<div class="course-header">
-						<div class="course-icon">📚</div>
-						<div class="course-info">
-							<div class="course-title">강의명</div>
-							<div class="course-code">강의코드</div>
-						</div>
-						<!-- <span class="badge badge-warning"> ${cList.MAJOR_CORE} </span> -->
-						<span class="major-core">전공/필수</span>
-					</div>
-					<div class="course-details">
-						<div class="course-detail-row">
-							<span class="course-detail-label">교수</span> <span
-								class="course-detail-value">교수 이름</span>
-						</div>
-						<div class="course-detail-row">
-							<span class="course-detail-label">학점</span> <span
-								class="course-detail-value">3학점</span>
-						</div>
-						<div class="course-detail-row">
-							<span class="course-detail-label">학기</span> <span
-								class="course-detail-value">2025-1학기</span>
-						</div>
-						<div class="course-detail-row">
-							<span class="course-detail-label">시간</span> <span
-								class="course-detail-value">목 09:00~12:00</span>
-						</div>
-						<div class="course-detail-row">
-							<span class="course-detail-label">강의실</span> <span
-								class="course-detail-value">공학관 12호</span>
-						</div>
-					</div>
-					<button class="btn btn-primary" style="width: 100%;"
-						onclick="window.open('course_detail.jsp', '_blank')">강의
-						상세보기</button>
-				</div>
+				
 			</div>
 			<!-- end of courseList -->
 			<div class="pagination">
