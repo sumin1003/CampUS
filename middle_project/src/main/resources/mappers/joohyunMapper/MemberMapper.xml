@@ -111,7 +111,8 @@
 	<update id="updateSnsId">
 		UPDATE MEMBER
 		SET SNS_ID = #{snsId}
-		WHERE MEMBER_NUMBER = #{memberNumber}
+		WHERE MEMBER_NUMBER
+		= #{memberNumber}
 	</update>
 
 	<!-- 11. 회원 전체 정보 업데이트 -->
@@ -125,24 +126,32 @@
 		MEMBER_PHONE = #{member_phone},
 		MEMBER_ROLE = #{member_role},
 		SNS_ID = #{sns_id},
-		MAJOR_ID = #{major_id},
+		MAJOR_ID =
+		#{major_id},
 		MEMBER_CONDITION = #{member_condition},
-		MEMBER_AY = #{member_ay},
+		MEMBER_AY =
+		#{member_ay},
 		MEMBER_CREDIT = #{member_credit},
-		MEMBER_MENTOR = #{member_mentor}
+		MEMBER_MENTOR =
+		#{member_mentor}
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
 	<!-- 12. ⭐ 회원 탈퇴 (소프트 삭제) -->
 	<update id="withdrawMember">
 		UPDATE MEMBER
-		SET 
-			MEMBER_CONDITION = 'DELETED',
-			MEMBER_ID = MEMBER_ID || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
-			MEMBER_EMAIL = MEMBER_EMAIL || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
-			MEMBER_PHONE = MEMBER_PHONE || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
-			MEMBER_PASSWORD = NULL,
-			SNS_ID = NULL
+		SET
+		MEMBER_CONDITION = 'DELETED',
+		MEMBER_ID = MEMBER_ID || '_DEL_' || TO_CHAR(SYSDATE,
+		'YYYYMMDDHH24MISS'),
+		MEMBER_EMAIL = MEMBER_EMAIL || '_DEL_' ||
+		TO_CHAR(SYSDATE,
+		'YYYYMMDDHH24MISS'),
+		MEMBER_PHONE = MEMBER_PHONE ||
+		'_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
+		MEMBER_PASSWORD =
+		NULL,
+		SNS_ID = NULL
 		WHERE MEMBER_NUMBER = #{memberNumber}
 	</update>
 
@@ -150,13 +159,28 @@
 	<update id="clearMentorRelations">
 		UPDATE MEMBER
 		SET MEMBER_MENTOR = NULL
-		WHERE MEMBER_MENTOR = #{memberNumber}
+		WHERE
+		MEMBER_MENTOR = #{memberNumber}
 	</update>
 
 	<!-- 14. 완전 삭제 (실제 DELETE - 관리자용) -->
 	<delete id="delete">
 		DELETE FROM MEMBER
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</delete>
+
+	<!-- 15. ⭐ 회원번호로 작성한 게시글 전체 삭제 -->
+	<delete id="deletePostsByMemberNumber">
+		DELETE FROM POST
 		WHERE MEMBER_NUMBER = #{memberNumber}
 	</delete>
+	
+	<!-- 16. 회원번호로 작성한 댓글 전체 삭제 -->
+	<delete id="deleteCommentsByMemberNumber" parameterType="Integer">
+		DELETE FROM COMMENTS
+		WHERE MEMBER_NUMBER = #{member_number}
+	</delete>
+
 
 </mapper>

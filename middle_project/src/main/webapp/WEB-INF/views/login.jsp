@@ -19,18 +19,19 @@
         <div class="login-subtitle">대학생활 통합 플랫폼</div>
       </div>
 
-      <!-- 에러 메시지 표시 -->
+     <!-- 에러 메시지 표시 -->
       <c:if test="${param.error != null}">
-        <div class="error-message" style="background-color: #fee; border: 1px solid #fcc; padding: 12px; margin-bottom: 15px; border-radius: 4px; color: #c00; text-align: center;">
-          ❌ 아이디 또는 비밀번호가 올바르지 않습니다.
+        <div class="error-message" >
+          ❌ 아이디 또는 비밀번호가 올바르지 않습니다. 또는 이미 접속중인 아이디 입니다.
         </div>
       </c:if>
 
       <c:if test="${param.logout != null}">
-        <div class="success-message" style="background-color: #efe; border: 1px solid #cfc; padding: 12px; margin-bottom: 15px; border-radius: 4px; color: #090; text-align: center;">
+        <div class="success-message">
           ✅ 로그아웃되었습니다.
         </div>
       </c:if>
+
 
       <!-- SecurityConfig에 http.formLogin 설정된 폼 -->
       <form action="/perform_login" method="POST">

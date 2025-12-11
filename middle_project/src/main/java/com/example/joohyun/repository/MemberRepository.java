@@ -71,4 +71,7 @@ public interface MemberRepository {
     void withdrawMember(Integer memberNumber);
     void clearMentorRelations(Integer memberNumber);
     void delete(Integer memberNumber);
+    void deletePostsByMemberNumber(Integer memberNumber);
+    void deleteCommentsByMemberNumber(Integer memberNumber);
+    
 }
