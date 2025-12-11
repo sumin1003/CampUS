@@ -18,23 +18,8 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 	private MinwoongCoursesRepository repo;
 
 	@Override
-	public List<HashMap> getCoursesList() {
-		List<HashMap> cList = repo.getCoursesList();
-		//log.info("[[[[[[[[[[[[[[[[[강의 목록 조회 List : "+cList.toString());
-		return cList;
-	}
-	
-	public List<HashMap> getCoursesList(HashMap hm) {
-		return repo.getCoursesList(hm);
+	public List<HashMap> selectCourses(HashMap hm) {
+		return repo.selectCourses(hm);
 	}
 
-	@Override
-	public List<HashMap> getCoursesList(Integer startRowNum, Integer endRowNum) {
-		return repo.getCoursesList(startRowNum, endRowNum);
-	}
-
-	@Override
-	public List<HashMap> getCoursesList(Integer startRowNum, Integer endRowNum, HashMap hm) {
-		return repo.getCoursesList(startRowNum, endRowNum, hm);
-	}
 }
