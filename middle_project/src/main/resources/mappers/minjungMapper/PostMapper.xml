@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.minjung.repository.PostDAO">
+
+	<!-- 기존 getPostList 유지(VO 기반) -->
+	<select id="getPostList"
+		resultType="com.example.minjung.domain.PostVO"
+		parameterType="com.example.minjung.domain.PostVO">
+		SELECT
+		p.*,
+		(SELECT COUNT(*) FROM COMMENTS c WHERE c.POST_ID =
+		p.POST_ID) as
+		comment_count
+		FROM POST p
+		WHERE 1=1
+
+		<!-- VO 기반 필드 이름을 사용한다면 VO 필드명에 맞춰 수정 필요 -->
+		<if test="post_category != null and post_category != ''">
+			AND p.POST_CATEGORY = #{post_category}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (
+			p.POST_TITLE LIKE '%' || #{keyword} || '%'
+			OR
+			p.POST_CONTENT LIKE '%' || #{keyword} || '%'
+			)
+		</if>
+
+		ORDER BY p.POST_DATE DESC
+	</select>
+
+	<!-- AJAX용: Map으로 category/keyword 전달 -->
+	<select id="getPostListByParams"
+		resultType="com.example.minjung.domain.PostVO" parameterType="map">
+		SELECT
+		p.*,
+		(SELECT COUNT(*) FROM COMMENTS c WHERE c.POST_ID =
+		p.POST_ID) as
+		comment_count
+		FROM POST p
+		WHERE 1=1
+
+		<!-- category가 비어있지 않고 'all'이 아니면 필터 -->
+		<if test="category != null and category != ''">
+			AND p.POST_CATEGORY = #{category}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (
+			p.POST_TITLE LIKE '%' || #{keyword} || '%'
+			OR
+			p.POST_CONTENT LIKE '%' || #{keyword} || '%'
+			)
+		</if>
+
+		ORDER BY p.POST_ID DESC
+	</select>
+
+	<insert id="savePost"
+		parameterType="com.example.minjung.domain.PostVO">
+		INSERT INTO post(
+		post_id
+		, post_nickname
+		, post_category
+		, post_title
+		, post_content
+		, post_like
+		, post_view
+		, post_report
+		, post_date
+		, member_number
+		)
+		VALUES(
+		SEQ_POST.nextval
+		, #{post_nickname}
+		, #{post_category}
+		, #{post_title}
+		, #{post_content}
+		, #{post_like,jdbcType=INTEGER}
+		, #{post_view, jdbcType=INTEGER}
+		, #{post_report}
+		, SYSDATE
+		, #{member_number, jdbcType=INTEGER}
+		)
+	</insert>
+
+	<select id="selectId" resultType="int">
+		SELECT SEQ_POST.currval FROM dual
+	</select>
+
+	<select id="getPostDetail" parameterType="int"
+		resultType="com.example.minjung.domain.PostVO">
+		SELECT *
+		FROM post
+		WHERE post_id = #{post_id}
+
+	</select>
+	<!-- 좋아요 증가 -->
+	<update id="increaseLike" parameterType="int">
+		UPDATE post
+		SET post_like = post_like + 1
+		WHERE post_id = #{post_id}
+	</update>
+
+	<!-- 좋아요 감소 -->
+	<update id="decreaseLike" parameterType="int">
+		UPDATE post
+		SET post_like = post_like - 1
+		WHERE post_id = #{post_id}
+		AND post_like > 0
+	</update>
+
+	<update id="updateViewCount" parameterType="int">
+		UPDATE post
+		SET
+		post_view = post_view + 1
+		WHERE post_id = #{post_id}
+	</update>
+
+	<update id="updatePost"
+		parameterType="com.example.minjung.domain.PostVO">
+		UPDATE post
+		SET post_title = #{post_title}
+		,post_content = #{post_content}
+		,post_category = #{post_category}
+		WHERE post_id = #{post_id}
+	</update>
+
+	<delete id="deletePost" parameterType="int">
+		DELETE FROM post
+		WHERE post_id = #{post_id}
+	</delete>
+</mapper>
