@@ -58,19 +58,36 @@ public class MinwoongCoursesController {
 	@GetMapping("/selectCourses")
 	@ResponseBody
 	public List<HashMap> selectCourses(String searchType, String searchKey, Integer pageNum) {
-		log.info("[[[[[[[[[[[[[[[[[[[[[ 여기까지 오나요?");
-		log.info(searchType);
-		log.info(searchKey);
-		log.info(""+pageNum);
 		
+		if (pageNum == null) {
+			pageNum = 1;
+		}
+		if ("default".equals(searchType)) {
+			searchType = null;
+		}
+		if ("default".equals(searchKey)) {
+			searchKey = null;
+		}
+		//log.info(searchKey);
+		//log.info(searchType);
+		//log.info(""+pageNum);
 		HashMap hm = new HashMap();
-		hm.put("searchType", searchType);
-		hm.put("searchKey", searchKey);
+		hm.put(searchType, searchKey);
 		hm.put("pageNum", pageNum);
 		
 		List<HashMap> cList = service.selectCourses(hm);
 		
 
 		return cList;
+	}
+	
+	@GetMapping("/paging")
+	@ResponseBody
+	public Integer paging (String searchType, String searchKey) {
+		HashMap hm = new HashMap();
+		hm.put(searchType, searchKey);
+		Integer pageNum = service.paging(hm);
+		return pageNum;
+		
 	}
 }

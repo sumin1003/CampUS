@@ -22,4 +22,12 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 		return repo.selectCourses(hm);
 	}
 
+	@Override
+	public Integer paging(HashMap hm) {
+		Integer listSize = repo.paging(hm);
+		Integer pageNum = (listSize / 12) +1;
+		log.info("페이지 수 : " +pageNum);
+		return pageNum;
+	}
+
 }

@@ -36,15 +36,11 @@
 			</div>
 
 			<div class="grid grid-2" data-searchType="default"
-				data-searchKey="default" data-pageNum="1">
-				
-			</div>
+				data-searchKey="default"></div>
 			<!-- end of courseList -->
 			<div class="pagination">
-
 				<a href="#" class="page-btn">&lt</a> <a href="#" class="page-btn">1</a>
 				<a href="#" class="page-btn">&gt</a>
-
 			</div>
 		</div>
 	</main>

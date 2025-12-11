@@ -23,4 +23,12 @@ public class MinwoongCoursesRepositoryImpl implements MinwoongCoursesRepository 
 		return cList;
 	}
 
+	@Override
+	public Integer paging(HashMap hm) {
+		List<HashMap> cList =  sess.selectList("mappers.minwoongMapper.CoursesMapper.selectCourses", hm);
+		Integer listSize = cList.size();
+		log.info("조회된 강의 목록 수 : "+listSize);
+		return listSize;
+	}
+
 }
