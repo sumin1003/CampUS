@@ -122,8 +122,14 @@
 
 				<div class="danger-zone">
 					<h3>⚠️ 위험 구역</h3>
-					<p>계정을 삭제하면 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.</p>
-					<button class="btn" onclick="confirm('정말로 탈퇴하시겠습니까?')">회원 탈퇴</button>
+					<p>계정을 삭제하면 다음 데이터가 영구적으로 삭제됩니다:</p>
+					<ul style="margin: 10px 0; padding-left: 20px;">
+						<li>모든 친구 관계 및 채팅 메시지</li>
+						<li>작성한 게시글 및 댓글</li>
+						<li>개인정보 (이메일, 전화번호 등)</li>
+					</ul>
+					<p style="color: #dc3545; font-weight: 600;">이 작업은 되돌릴 수 없습니다.</p>
+					<button id="deleteAccountBtn" type="button" class="btn">회원 탈퇴</button>
 				</div>
 			</div>
 

@@ -61,14 +61,14 @@ public interface MemberRepository {
      * 회원 정보 전체 UPDATE
      */
     void update(MemberVO member);
-
-    /**
-     * 회원 탈퇴
-     */
-    void delete(Integer memberNumber);
     
     /*
      * 비밀번호 변경
      */
     void updatePassword(MemberVO member);
+    
+    // ⭐ 회원 탈퇴 관련 메서드
+    void withdrawMember(Integer memberNumber);
+    void clearMentorRelations(Integer memberNumber);
+    void delete(Integer memberNumber);
 }

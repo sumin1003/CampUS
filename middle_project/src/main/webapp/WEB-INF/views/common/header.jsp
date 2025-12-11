@@ -87,5 +87,3 @@
   </div>
 </header>
 
-<!-- JS 포함 -->
-<script src="<c:url value='/js/header.js'/>"></script>

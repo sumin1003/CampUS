@@ -4,6 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -21,6 +22,12 @@ public class MainController {
 	public String viewPage(@PathVariable String step) {
 		
 		return step;
+	}
+	
+	@RequestMapping("/")
+	public String viewFirstPage() {
+		
+		return "login";
 	}
 	
 }

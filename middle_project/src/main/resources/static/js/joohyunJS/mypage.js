@@ -17,7 +17,7 @@ function showTab(tabName) {
 $(document).ready(function() {
   // 비밀번호 변경 폼 제출
   $("#passwordForm").on("submit", function(e){
-    e.preventDefault(); // 기존 submit 막기
+    e.preventDefault();
 
     $.ajax({
       type: "POST",
@@ -48,12 +48,12 @@ $(document).ready(function() {
   
   // 로그인 정보 수정 폼 제출
   $("#LoginInfoForm").on("submit", function (e) {
-    e.preventDefault(); // 기존 submit 막기
+    e.preventDefault();
 
     $.ajax({
       type: "POST",
       url: "/mypage/updateLoginInfo",
-      data: $(this).serialize(), // form 데이터를 그대로 전송
+      data: $(this).serialize(),
       success: function(result){
         if (result === "SUCCESS") {
           $("#updateMessage").css("color", "green").text("회원정보가 수정되었습니다.");
@@ -69,6 +69,44 @@ $(document).ready(function() {
       },
       error: function(){
         $("#updateMessage").css("color", "red").text("서버 오류가 발생했습니다.");
+      }
+    });
+  });
+  
+  // ⭐ 회원 탈퇴 버튼 클릭
+  $("#deleteAccountBtn").on("click", function() {
+    // 확인 대화상자
+    if (!confirm("정말로 탈퇴하시겠습니까?\n\n탈퇴 시 다음 데이터가 처리됩니다:\n- 친구 관계 및 채팅 메시지 삭제\n- 개인정보 영구 삭제\n\n이 작업은 되돌릴 수 없습니다.")) {
+      return;
+    }
+    
+    // 재확인
+    if (!confirm("마지막 확인입니다.\n정말로 회원 탈퇴를 진행하시겠습니까?")) {
+      return;
+    }
+    
+    $.ajax({
+      type: "POST",
+      url: "/mypage/delete",
+      success: function(result) {
+        if (result === "SUCCESS") {
+          alert("회원 탈퇴가 완료되었습니다.\n그동안 이용해 주셔서 감사합니다.");
+          window.location.href = "/login?withdrawal=success";
+        } else if (result === "NOT_LOGIN") {
+          alert("로그인이 필요합니다.");
+          window.location.href = "/login";
+        } else if (result === "NO_MEMBER") {
+          alert("회원 정보를 찾을 수 없습니다.");
+          window.location.href = "/login";
+        } else if (result === "ALREADY_DELETED") {
+          alert("이미 탈퇴한 회원입니다.");
+          window.location.href = "/login";
+        } else {
+          alert("회원 탈퇴 중 오류가 발생했습니다.\n잠시 후 다시 시도해주세요.");
+        }
+      },
+      error: function() {
+        alert("서버 오류가 발생했습니다.\n잠시 후 다시 시도해주세요.");
       }
     });
   });

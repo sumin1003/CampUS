@@ -1,25 +1,40 @@
 package com.example.joohyun.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.joohyun.domain.MemberVO;
+import com.example.joohyun.domain.SnsVO;
+import com.example.joohyun.repository.FriendsRepository;
 import com.example.joohyun.repository.MemberRepository;
+import com.example.joohyun.repository.SnsRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MemberServiceImpl implements MemberService {
 
 	@Autowired
 	private MemberRepository memberRepository;
+	
+	@Autowired
+	private FriendsRepository friendsRepository;
+	
+	@Autowired
+	private SnsRepository snsRepository;
+	
+	@Autowired
+	private ChatMessageService chatMessageService;
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
-
 
     @Override
     public boolean isMemberIdAvailable(String memberId) {
@@ -45,16 +60,13 @@ public class MemberServiceImpl implements MemberService {
     @Transactional
     public boolean registerMember(MemberVO member) {
         try {
-            // 1️⃣ 학번/회원 코드 중복 확인 및 이메일 중복 확인
             if (isMemberCodeAlreadyExists(member.getMember_number()) || isEmailDuplicate(member.getMember_email())) {
                 return false;
             }
 
-            // 2️⃣ 비밀번호 암호화
             String encryptedPassword = passwordEncoder.encode(member.getMember_password());
             member.setMember_password(encryptedPassword);
 
-            // 3️⃣ 회원 저장
             memberRepository.save(member);
             return true;
         } catch (Exception e) {
@@ -62,7 +74,6 @@ public class MemberServiceImpl implements MemberService {
             return false;
         }
     }
-
 
     @Override
     @Transactional
@@ -90,30 +101,103 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional
     public void updateLoginInfo(MemberVO member) {
-        // 1. DB에서 기존 회원 조회 (PK로 찾기)
         MemberVO existingMember = memberRepository.findByMemberNumber(member.getMember_number());
-        System.out.println("회원정보 수정 할 회원 : "+ existingMember.toString());
+        log.info("회원정보 수정 할 회원 : " + existingMember.toString());
+        
         if (existingMember != null) {
-            // 2. 수정 가능한 필드만 업데이트
             existingMember.setMember_email(member.getMember_email());
             existingMember.setMember_phone(member.getMember_phone());
-            // 3. save 호출하면 JPA 기준으로 업데이트됨
             memberRepository.updateLoginInfo(existingMember);
         }
-        System.out.println("회원정보 수정 완료");
+        log.info("회원정보 수정 완료");
     }
     
     @Override
+    @Transactional
     public void updatePassword(MemberVO member, String newPassword) {
-    	 // 1. DB에서 기존 회원 조회 (PK로 찾기)
         MemberVO existingMember = memberRepository.findByMemberNumber(member.getMember_number());
-        System.out.println("회원정보 수정 할 회원 : "+ existingMember.toString());
+        log.info("회원정보 수정 할 회원 : " + existingMember.toString());
+        
         if (existingMember != null) {
-            // 2. 수정 가능한 필드만 업데이트
             existingMember.setMember_password(passwordEncoder.encode(newPassword));
-            // 3. save 호출하면 JPA 기준으로 업데이트됨
             memberRepository.updatePassword(existingMember);
         }
-        System.out.println("비밀번호 변경 완료");
+        log.info("비밀번호 변경 완료");
+    }
+    
+    /**
+     * ⭐ 회원 탈퇴 처리
+     * 1. 멘토-멘티 관계 해제
+     * 2. 친구 관계 처리 (채팅방 비활성화 또는 삭제)
+     * 3. MongoDB 채팅 메시지 삭제
+     * 4. SNS 연동 해제
+     * 5. 회원 정보 소프트 삭제 (개인정보 마스킹)
+     */
+    @Override
+    @Transactional
+    public void withdrawMember(Integer memberNumber) {
+        log.info("=== 회원 탈퇴 시작: {} ===", memberNumber);
+        
+        try {
+            // 1. 회원 정보 조회
+            MemberVO member = memberRepository.findByMemberNumber(memberNumber);
+            if (member == null) {
+                throw new RuntimeException("회원 정보를 찾을 수 없습니다: " + memberNumber);
+            }
+            
+            // 2. 멘토-멘티 관계 해제 (이 회원이 멘토인 경우)
+            log.info("멘토-멘티 관계 해제 중...");
+            memberRepository.clearMentorRelations(memberNumber);
+            
+            // 3. 친구 관계 및 채팅 처리
+            log.info("친구 관계 및 채팅 메시지 삭제 중...");
+            
+            // 3-1. 해당 회원이 포함된 모든 roomId 조회
+            List<String> roomIds = friendsRepository.getAllRoomIdsByMember(memberNumber);
+            log.info("삭제할 채팅방 수: {}", roomIds.size());
+            
+            // 3-2. MongoDB에서 채팅 메시지 삭제
+            for (String roomId : roomIds) {
+                try {
+                    chatMessageService.deleteMessagesByRoomId(roomId);
+                    log.info("채팅방 {} 메시지 삭제 완료", roomId);
+                } catch (Exception e) {
+                    log.error("채팅방 {} 메시지 삭제 실패: {}", roomId, e.getMessage());
+                }
+            }
+            
+            // 3-3. 친구 관계 삭제 (또는 비활성화)
+            // 옵션 A: 완전 삭제
+            int deletedFriends = friendsRepository.deleteAllFriendships(memberNumber);
+            log.info("친구 관계 {}건 삭제 완료", deletedFriends);
+            
+            // 옵션 B: 비활성화만 (선택)
+            // int deactivatedFriends = friendsRepository.deactivateAllFriendships(memberNumber);
+            // log.info("친구 관계 {}건 비활성화 완료", deactivatedFriends);
+            
+            // 4. SNS 연동 해제
+            if (member.getSns_id() != null) {
+                log.info("SNS 연동 해제 중...");
+                try {
+                    SnsVO sns = snsRepository.findById(member.getSns_id());
+                    if (sns != null) {
+                        snsRepository.delete(sns.getSns_type(), sns.getSns_user_id());
+                        log.info("SNS 정보 삭제 완료");
+                    }
+                } catch (Exception e) {
+                    log.error("SNS 정보 삭제 실패: {}", e.getMessage());
+                }
+            }
+            
+            // 5. 회원 정보 소프트 삭제 (개인정보 마스킹)
+            log.info("회원 정보 소프트 삭제 중...");
+            memberRepository.withdrawMember(memberNumber);
+            
+            log.info("=== 회원 탈퇴 완료: {} ===", memberNumber);
+            
+        } catch (Exception e) {
+            log.error("회원 탈퇴 처리 중 오류 발생: {}", e.getMessage(), e);
+            throw new RuntimeException("회원 탈퇴 처리 중 오류가 발생했습니다.", e);
+        }
     }
 }

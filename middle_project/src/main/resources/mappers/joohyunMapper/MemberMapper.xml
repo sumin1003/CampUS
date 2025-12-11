@@ -61,14 +61,15 @@
 		)
 	</insert>
 
-	<!-- 6. ⭐ 회원가입 정보 업데이트 -->
+	<!-- 6. ⭐ 회원가입 정보 업데이트 (재가입 시 MEMBER_CONDITION도 초기화) -->
 	<update id="updateNewMemberInfo">
 		UPDATE MEMBER
 		SET
 		MEMBER_ID = #{member_id},
 		MEMBER_PASSWORD = #{member_password},
 		MEMBER_EMAIL = #{member_email},
-		MEMBER_PHONE = #{member_phone}
+		MEMBER_PHONE = #{member_phone},
+		MEMBER_CONDITION = #{member_condition}
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
@@ -85,15 +86,14 @@
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 7. 일반 로그인 비밀번호 업데이트 -->
+	<!-- 8. 일반 로그인 비밀번호 업데이트 -->
 	<update id="updatePassword">
 		UPDATE MEMBER
 		SET MEMBER_PASSWORD = #{member_password}
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-
-	<!-- 8. SNS 연동 정보 업데이트 -->
+	<!-- 9. SNS 연동 정보 업데이트 -->
 	<update id="updateSnsInfo">
 		UPDATE MEMBER
 		SET
@@ -107,15 +107,14 @@
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 9. SNS ID 연동 및 해제 -->
+	<!-- 10. SNS ID 연동 및 해제 -->
 	<update id="updateSnsId">
 		UPDATE MEMBER
 		SET SNS_ID = #{snsId}
-		WHERE MEMBER_NUMBER
-		= #{memberNumber}
+		WHERE MEMBER_NUMBER = #{memberNumber}
 	</update>
 
-	<!-- 10. 회원 전체 정보 업데이트 -->
+	<!-- 11. 회원 전체 정보 업데이트 -->
 	<update id="update">
 		UPDATE MEMBER
 		SET
@@ -126,22 +125,38 @@
 		MEMBER_PHONE = #{member_phone},
 		MEMBER_ROLE = #{member_role},
 		SNS_ID = #{sns_id},
-		MAJOR_ID =
-		#{major_id},
+		MAJOR_ID = #{major_id},
 		MEMBER_CONDITION = #{member_condition},
-		MEMBER_AY =
-		#{member_ay},
+		MEMBER_AY = #{member_ay},
 		MEMBER_CREDIT = #{member_credit},
-		MEMBER_MENTOR =
-		#{member_mentor}
+		MEMBER_MENTOR = #{member_mentor}
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 11. 회원 탈퇴 -->
+	<!-- 12. ⭐ 회원 탈퇴 (소프트 삭제) -->
+	<update id="withdrawMember">
+		UPDATE MEMBER
+		SET 
+			MEMBER_CONDITION = 'DELETED',
+			MEMBER_ID = MEMBER_ID || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
+			MEMBER_EMAIL = MEMBER_EMAIL || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
+			MEMBER_PHONE = MEMBER_PHONE || '_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
+			MEMBER_PASSWORD = NULL,
+			SNS_ID = NULL
+		WHERE MEMBER_NUMBER = #{memberNumber}
+	</update>
+
+	<!-- 13. ⭐ 멘토-멘티 관계 해제 -->
+	<update id="clearMentorRelations">
+		UPDATE MEMBER
+		SET MEMBER_MENTOR = NULL
+		WHERE MEMBER_MENTOR = #{memberNumber}
+	</update>
+
+	<!-- 14. 완전 삭제 (실제 DELETE - 관리자용) -->
 	<delete id="delete">
 		DELETE FROM MEMBER
-		WHERE MEMBER_NUMBER =
-		#{memberNumber}
+		WHERE MEMBER_NUMBER = #{memberNumber}
 	</delete>
 
 </mapper>

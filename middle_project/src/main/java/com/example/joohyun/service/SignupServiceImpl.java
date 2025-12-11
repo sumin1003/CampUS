@@ -11,6 +11,9 @@ import com.example.joohyun.domain.SnsVO;
 import com.example.joohyun.repository.MemberRepository;
 import com.example.joohyun.repository.SnsRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class SignupServiceImpl implements SignupService {
 
@@ -38,38 +41,40 @@ public class SignupServiceImpl implements SignupService {
      */
     @Override
     public boolean verifyStudentExists(Integer memberNumber, String memberName) {
-        System.out.println("=== 학생 정보 검증 시작 ===");
-        System.out.println("입력된 학번: " + memberNumber);
-        System.out.println("입력된 이름: " + memberName);
+        log.info("=== 학생 정보 검증 시작 ===");
+        log.info("입력된 학번: {}", memberNumber);
+        log.info("입력된 이름: {}", memberName);
         
         MemberVO member = memberRepository.findByMemberNumber(memberNumber);
         
         if (member == null) {
-            System.out.println("❌ 해당 학번이 학적 DB에 존재하지 않습니다");
+            log.warn("❌ 해당 학번이 학적 DB에 존재하지 않습니다");
             return false;
         }
         
         if (!"STUDENT".equals(member.getMember_role())) {
-            System.out.println("❌ 해당 계정은 학생이 아닙니다. 권한: " + member.getMember_role());
+            log.warn("❌ 해당 계정은 학생이 아닙니다. 권한: {}", member.getMember_role());
             return false;
         }
         
         if (!memberName.equals(member.getMember_name())) {
-            System.out.println("❌ 이름이 일치하지 않습니다. DB: " + member.getMember_name());
+            log.warn("❌ 이름이 일치하지 않습니다. DB: {}", member.getMember_name());
             return false;
         }
         
-        System.out.println("✅ 학생 정보 검증 성공");
+        log.info("✅ 학생 정보 검증 성공");
         return true;
     }
     
+    @Override
     public boolean isIdDuplicate(String memberId) {
-    	MemberVO member = memberRepository.findByMemberId(memberId);
-    	return (member != null);
+        MemberVO member = memberRepository.findByMemberId(memberId);
+        return (member != null);
     }
 
     /**
-     * 이미 회원가입 완료 여부 확인 (비밀번호 설정 여부)
+     * ⭐ 이미 회원가입 완료 여부 확인 (비밀번호 설정 여부)
+     * 수정: 탈퇴한 회원은 재가입 가능하도록 체크
      */
     @Override
     public boolean isAlreadyRegistered(Integer memberNumber) {
@@ -79,10 +84,16 @@ public class SignupServiceImpl implements SignupService {
             return false;
         }
         
+        // ⭐ 탈퇴한 회원은 미가입 상태로 간주
+        if ("DELETED".equals(member.getMember_condition())) {
+            log.info("탈퇴한 회원 - 재가입 가능: {}", memberNumber);
+            return false;
+        }
+        
         boolean hasPassword = (member.getMember_password() != null && 
                                !member.getMember_password().isEmpty());
         
-        System.out.println("회원번호 " + memberNumber + " 가입 완료 여부: " + hasPassword);
+        log.info("회원번호 {} 가입 완료 여부: {}", memberNumber, hasPassword);
         return hasPassword;
     }
 
@@ -92,8 +103,15 @@ public class SignupServiceImpl implements SignupService {
     @Override
     public boolean isEmailDuplicate(String email) {
         MemberVO member = memberRepository.findByMemberEmail(email);
+        
+        // ⭐ 탈퇴한 회원의 이메일은 중복으로 간주하지 않음
+        if (member != null && "DELETED".equals(member.getMember_condition())) {
+            log.info("탈퇴한 회원의 이메일 - 사용 가능: {}", email);
+            return false;
+        }
+        
         boolean isDuplicate = (member != null);
-        System.out.println("이메일 " + email + " 중복 여부: " + isDuplicate);
+        log.info("이메일 {} 중복 여부: {}", email, isDuplicate);
         return isDuplicate;
     }
     
@@ -102,18 +120,18 @@ public class SignupServiceImpl implements SignupService {
      */
     @Override
     public MemberVO getMemberByMemberNumber(Integer memberNumber) {
-        System.out.println("🔍 학번으로 Member 조회: " + memberNumber);
+        log.info("🔍 학번으로 Member 조회: {}", memberNumber);
         return memberRepository.findByMemberNumber(memberNumber);
     }
     
     /**
      * ⭐ 최종 회원가입 처리 (UPDATE 방식)
-     * 기존 학적 레코드에 로그인 정보(아이디, 비밀번호, 이메일, 전화번호)를 추가
+     * 수정: 탈퇴한 회원인 경우 재활성화 처리
      */
     @Override
     @Transactional
     public void registerNewMember(MemberVO newMember) {
-        System.out.println("=== 회원가입 정보 UPDATE 시작 ===");
+        log.info("=== 회원가입 정보 UPDATE 시작 ===");
         
         Integer memberNumber = newMember.getMember_number();
         
@@ -124,28 +142,39 @@ public class SignupServiceImpl implements SignupService {
             throw new RuntimeException("회원 정보를 찾을 수 없습니다: " + memberNumber);
         }
         
-        System.out.println("기존 회원 정보:");
-        System.out.println("  - member_number: " + existingMember.getMember_number());
-        System.out.println("  - member_name: " + existingMember.getMember_name());
-        System.out.println("  - member_role: " + existingMember.getMember_role());
-        System.out.println("  - member_password: " + (existingMember.getMember_password() == null ? "없음" : "있음"));
+        log.info("기존 회원 정보:");
+        log.info("  - member_number: {}", existingMember.getMember_number());
+        log.info("  - member_name: {}", existingMember.getMember_name());
+        log.info("  - member_role: {}", existingMember.getMember_role());
+        log.info("  - member_condition: {}", existingMember.getMember_condition());
+        log.info("  - member_password: {}", (existingMember.getMember_password() == null ? "없음" : "있음"));
         
-        // 2. 새로운 로그인 정보 설정
-        existingMember.setMember_id(newMember.getMember_id());               // 로그인 아이디
-        existingMember.setMember_password(passwordEncoder.encode(newMember.getMember_password())); // 비밀번호 암호화
-        existingMember.setMember_email(newMember.getMember_email());         // 이메일
-        existingMember.setMember_phone(newMember.getMember_phone());         // 전화번호
+        // ⭐ 2. 탈퇴한 회원인 경우 재활성화 처리
+        if ("DELETED".equals(existingMember.getMember_condition())) {
+            log.info("⚠️ 탈퇴한 회원 재가입 처리");
+            
+            // MEMBER_CONDITION을 NULL 또는 정상 상태로 변경
+            existingMember.setMember_condition(null);
+            
+            log.info("✅ 회원 상태 재활성화 완료");
+        }
         
-        System.out.println("업데이트할 정보:");
-        System.out.println("  - member_id: " + existingMember.getMember_id());
-        System.out.println("  - member_email: " + existingMember.getMember_email());
-        System.out.println("  - member_phone: " + existingMember.getMember_phone());
-        System.out.println("  - member_password: (암호화됨)");
+        // 3. 새로운 로그인 정보 설정
+        existingMember.setMember_id(newMember.getMember_id());
+        existingMember.setMember_password(passwordEncoder.encode(newMember.getMember_password()));
+        existingMember.setMember_email(newMember.getMember_email());
+        existingMember.setMember_phone(newMember.getMember_phone());
         
-        // 3. UPDATE 실행
+        log.info("업데이트할 정보:");
+        log.info("  - member_id: {}", existingMember.getMember_id());
+        log.info("  - member_email: {}", existingMember.getMember_email());
+        log.info("  - member_phone: {}", existingMember.getMember_phone());
+        log.info("  - member_password: (암호화됨)");
+        
+        // 4. UPDATE 실행
         memberRepository.updateNewMemberInfo(existingMember);
         
-        System.out.println("✅ 회원가입 정보 UPDATE 완료");
+        log.info("✅ 회원가입 정보 UPDATE 완료");
     }
 
     // --- SNS 관련 로직 (기존 유지) ---
@@ -153,7 +182,7 @@ public class SignupServiceImpl implements SignupService {
     @Override
     @Transactional
     public void registerWithSns(Integer memberNumber, Integer snsId, String email) {
-        System.out.println("=== SNS 회원가입 처리 시작 ===");
+        log.info("=== SNS 회원가입 처리 시작 ===");
         
         MemberVO member = memberRepository.findByMemberNumber(memberNumber);
         
@@ -169,13 +198,13 @@ public class SignupServiceImpl implements SignupService {
         
         memberRepository.updateSnsInfo(member);
         
-        System.out.println("✅ SNS 회원가입 완료");
+        log.info("✅ SNS 회원가입 완료");
     }
     
     @Override
     @Transactional
     public SnsVO saveSnsTemporary(String snsType, String snsUserId, String email, Map<String, Object> attributes) {
-        System.out.println("=== SNS 임시 레코드 INSERT 시작 ===");
+        log.info("=== SNS 임시 레코드 INSERT 시작 ===");
         
         SnsVO sns = new SnsVO();
         sns.setSns_type(snsType);
@@ -184,7 +213,7 @@ public class SignupServiceImpl implements SignupService {
         
         snsRepository.save(sns); 
         
-        System.out.println("✅ SNS 임시 레코드 INSERT 완료. SnsId: " + sns.getSns_id());
+        log.info("✅ SNS 임시 레코드 INSERT 완료. SnsId: {}", sns.getSns_id());
         return sns;
     }
 }
