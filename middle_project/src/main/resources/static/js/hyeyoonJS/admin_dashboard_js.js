@@ -156,6 +156,8 @@ function loadCourseList(selectedSemester, currentPage) {
 		, data: params
 		, success: function(result) {
 			
+			console.log(result);
+			
 			renderCourseTable(result.list);  // 테이블 그리기
 			renderPaging(result, selectedSemester);  // 페이징 그리기
 			
@@ -492,34 +494,48 @@ $(function() {
 	let searchCourseForm = $("#semester-tab .card-body .filter-section");
 	
 	// 강의 검색하기
-	$("#semester-tab .card-body .filter-group:eq(4) button:eq(0)").click(function() {
+	$("#semester-tab .card-body .filter-group:eq(3) button:eq(0)").click(function() {
 		
 		let selectedSemester = $("#semesterSelect").val();
 		
-		let ay = now.getFullYear() - parseInt(searchCourseForm.find("select:eq(2)").val(), 10) + 1;
+		//let selectedAy = searchCourseForm.find("select:eq(2)").val();
+		//let ay = ayRaw? now.getFullYear() - parseInt(ayRaw, 10) + 1 : null;
 		
 		let params = {
 			semester : selectedSemester
+			, page: 1
 			, major_id : searchCourseForm.find("select:eq(0)").val()
 			, major_core : searchCourseForm.find("select:eq(1)").val()
-			, member_ay : ay
-			, searchDetail : searchCourseForm.find("select:eq(3)").val()
+			//, member_ay : ay
+			, searchDetail : searchCourseForm.find("input:eq(0)").val()
 		}
 		
 		$.ajax({
 			type: "GET"
 			, data: params
-			, url: "searchCourse"
+			, url: "getCourseListBySemesterPaging"
 			, success: function(result) {
-				//let d = 
+				console.log(result);
+				if(!result.list || result.list.length === 0) {
+					alert("존재하지 않는 강의입니다.");
+					return false;
+				}
+				
+				renderCourseTable(result.list);
+				renderPaging(result, params.semester);
+			}
+			, error(err) {
+				console.log("강의 검색 실패: "+err);
 			}
 		})
 		
 	})
 	
 	// 강의 검색 초기화
-	$("#semester-tab .card-body .filter-group:eq(4) button:eq(1)").click(function() {
-		
+	$("#semester-tab .card-body .filter-group:eq(3) button:eq(1)").click(function() {
+		searchCourseForm.find("select:eq(0)").val("");
+		searchCourseForm.find("select:eq(1)").val("");
+		searchCourseForm.find("input:eq(0)").val("");
 	})
 	
 
@@ -655,6 +671,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			
 			
 			for(let a of result) {
+				if(a.major_name === '교양') {
+					continue;
+				}
 				let option = '<option value="'+a.major_id+'">'+a.major_name+'</option>';
 				
 				studentInfoContainer.append(option);

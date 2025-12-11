@@ -39,11 +39,7 @@
 		     , C.COURSE_NAME                            COURSE_NAME
 		     , M2.MEMBER_NAME                           PROFESSOR_NAME
 		     , TO_CHAR(ATT.ATTEND_DATE, 'YYYY.mm.DD')   APPLY_DATE
-		     , CASE ATT.ATTEND_CONDITION 
-		            WHEN 'ABSENT' THEN '결석'
-		            WHEN 'LATE'   THEN '지각'
-		            END
-		        AS                          ATTEND_CONDITION
+		     , ATT.ATTEND_CONDITION 		ATTEND_CONDITION
 		     , ATTF.ATTEND_FILE_REASON      FILE_REASON
 		     , ATTF.ATTEND_FILE_ORIGIN      FILE_ORIGIN
 		     , ATTF.ATTEND_FILE_SAVEPATH    FILE_SAVEPATH
@@ -183,7 +179,7 @@
 		                	</if>
 		                	
 		                	<!-- 전공/교양 필터 -->
-		                	<if test="searchDetail != null and major_core != ''">
+		                	<if test="searchDetail != null and searchDetail != ''">
 		                	 AND (C.COURSE_NAME LIKE '%' || #{searchDetail} || '%'
 		                	 	OR M.MEMBER_NAME LIKE '%' || #{searchDetail} || '%'
 		                	 	OR C.COURSE_ID LIKE '%' || #{searchDetail} || '%')
@@ -191,8 +187,34 @@
 		                </where>
 		                ORDER BY O.COURSE_ID
 		        ) A
+		        WHERE ROWNUM &lt;= #{end}
 		    )
-		    WHERE RN BETWEEN ${start} AND ${end}
+		    WHERE RN &gt;= #{start}
+	</select>
+	
+	
+	<!-- 전체 개설강의 개수 (검색 결과 포함) -->
+	<select id="getCourseListCount" parameterType="hashmap" resultType="int">
+		SELECT COUNT(*) 
+		FROM OPEN_COURSE O 
+		INNER JOIN COURSE C ON O.COURSE_ID = C.COURSE_ID 
+		INNER JOIN MEMBER M ON O.MEMBER_NUMBER = M.MEMBER_NUMBER 
+		INNER JOIN MAJOR MJ ON C.MAJOR_ID = MJ.MAJOR_ID
+		<where>
+			O.OPEN_SEMESTER=#{semester} 
+			
+			<if test="major_id != null and major_id != ''">
+			  AND C.MAJOR_ID = #{major_id}
+			</if>
+			<if test="major_core != null and major_core != ''">
+			  AND C.MAJOR_CORE = #{major_core}
+			</if>
+			<if test="searchDetail != null and searchDetail != ''">
+			  AND (C.COURSE_NAME LIKE '%' || #{searchDetail} || '%'
+          	 	OR M.MEMBER_NAME LIKE '%' || #{searchDetail} || '%'
+          	 	OR C.COURSE_ID LIKE '%' || #{searchDetail} || '%')
+			</if>
+		</where>
 	</select>
 	
 	

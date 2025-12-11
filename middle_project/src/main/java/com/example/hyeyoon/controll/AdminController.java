@@ -88,14 +88,14 @@ public class AdminController {
 		
 		
 		// 관리자 개설강의 관리 - 학기별 개설강의 전체 조회
-		HashMap notSearchCourse = new HashMap();
-		notSearchCourse.put("semester", currSemester);
-		notSearchCourse.put("start", 1);
-		notSearchCourse.put("end", countPerPage);
+		HashMap<String, Object> defualtCourseList = new HashMap<>();
+		defualtCourseList.put("semester", currSemester);
+		defualtCourseList.put("start", 1);
+		defualtCourseList.put("end", countPerPage);
 		
-		List<HashMap> courseListBySemester = adminService.getCourseListBySemesterPaging(notSearchCourse);
-		m.addAttribute("courseListBySemester", courseListBySemester);
-		
+		List<HashMap> courseListBySemester = adminService.getCourseListBySemesterPaging(defualtCourseList);
+		log.info("courseListBySemester: "+courseListBySemester.toString());
+		//m.addAttribute("courseListBySemester", courseListBySemester);
 		
 		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		int totalStudent = adminService.getTotalStudent();
@@ -198,18 +198,18 @@ public class AdminController {
 	@GetMapping("getCourseListBySemesterPaging")
 	@ResponseBody
 	public HashMap<String, Object> getCourseListBySemesterPaging(String semester, int page,
-																 String major_id, String major_core, int member_ay, String searchDetail) {
+																 String major_id, String major_core, String searchDetail) {
 		
 		int start = (page - 1) * countPerPage + 1;
 		int end = page * countPerPage;
 		
 		HashMap<String, Object> searchParams = new HashMap<>();
 		searchParams.put("semester", semester);
-		searchParams.put("start", semester);
+		searchParams.put("start", start);
 		searchParams.put("end", end);
 		searchParams.put("major_id", major_id);
 		searchParams.put("major_core", major_core);
-		searchParams.put("member_ay", member_ay);
+		//searchParams.put("member_ay", member_ay);
 		searchParams.put("searchDetail", searchDetail);
 		
 		
@@ -217,8 +217,8 @@ public class AdminController {
 		List<HashMap> cList = adminService.getCourseListBySemesterPaging(searchParams);
 		
 		
-		// 전체 개수 가져오기
-		totalRecCount = adminService.getTotalCourse(semester);
+		// 전체 개수 가져오기 (검색 조건 포함)
+		totalRecCount = adminService.getCourseListCount(searchParams);
 		
 		// 전체 페이지 수 계산
 		pageTotalCount = (int) Math.ceil((double) totalRecCount / countPerPage);
@@ -242,6 +242,8 @@ public class AdminController {
 		result.put("endPage", endBlock);
 		result.put("hasPrev", startBlock > 1);  // 이전 블록이 있는지
 		result.put("hasNext", endBlock < pageTotalCount);  // 다음 블록이 있는지
+		
+		System.out.println(cList.toString());
 		
 		return result;
 		

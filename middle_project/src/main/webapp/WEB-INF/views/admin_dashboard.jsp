@@ -308,11 +308,11 @@
 								<label>구분</label> 
 								<select class="form-select">
 									<option value="">전체</option>
-									<option value="major">전공</option>
-									<option value="general">교양</option>
+									<option value="전공">전공</option>
+									<option value="교양">교양</option>
 								</select>
 							</div>
-							<div class="filter-group">
+							<!-- <div class="filter-group">
 								<label>학년</label> 
 								<select class="form-select">
 									<option value="">전체</option>
@@ -321,7 +321,7 @@
 									<option value="3">3학년</option>
 									<option value="4">4학년</option>
 								</select>
-							</div>
+							</div> -->
 							<div class="filter-group">
 								<label>검색</label> 
 								<input type="text" class="form-input"

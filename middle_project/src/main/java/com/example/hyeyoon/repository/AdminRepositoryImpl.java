@@ -141,6 +141,13 @@ public class AdminRepositoryImpl implements AdminRepository{
 		return result;
 	}
 	
+	// 관리자 개설강의 관리 - 전체 개설강의 개수 (검색 결과 포함)
+	public int getCourseListCount(HashMap searchParams) {
+		int result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.getCourseListCount", searchParams);
+		
+		return result;
+	}
+	
 	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수

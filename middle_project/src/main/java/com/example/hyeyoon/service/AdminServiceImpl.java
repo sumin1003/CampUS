@@ -87,6 +87,11 @@ public class AdminServiceImpl implements AdminService{
 		return adminRepo.getCourseListBySemesterPaging(searchParams);
 	}
 	
+	// 관리자 개설강의 관리 대시보드 - 개설강의 전체 개수(검색 결과 포함)
+	public int getCourseListCount(HashMap searchParams) {
+		return adminRepo.getCourseListCount(searchParams);
+	}
+	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
