@@ -51,4 +51,5 @@ public class Post_FileDAOImpl implements Post_FileDAO{
 		sess.delete("com.example.minjung.repository.Post_FileDAO.deletePost_File", file_id);
 		log.info("===> Mybatis deletePost_File() 호출");
 	}
+
 }

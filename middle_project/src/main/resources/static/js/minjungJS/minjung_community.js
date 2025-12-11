@@ -155,3 +155,65 @@ searchInput.addEventListener("keydown", e => {
 document.addEventListener("DOMContentLoaded", () => {
 	// 초기 로드는 필요없음 - JSP에서 이미 렌더링됨
 });
+
+// ------------------------------
+// 목록 페이지에서 localStorage 좋아요 수 반영하기
+// ------------------------------
+// 왜 필요한가?
+// - 상세 페이지에서 좋아요를 눌렀을 때
+// - 목록 페이지로 돌아오면 변경된 좋아요 수를 보여줘야 함
+// - localStorage에 저장된 데이터를 읽어서 화면에 표시
+// ------------------------------
+
+document.addEventListener('DOMContentLoaded', function(){
+	console.log("좋아요 상태 체크 시작");
+	
+	//모든 게시글 카드 찾기
+	const postCards = document.querySelectorAll('.post-card');
+	
+	postCards.forEach(card => {
+		// 각 카드의 onclick 속성에서 게시글 ID 추출
+		// 에: onclick="location.href='/post_detail?post_id=123'"
+		const onclickAttr = card.getAttribute('onclick')
+		
+		if (onclickAttr){
+			//정규표현식으로 post_id= 숫자 부분 찾기
+			const match = onclickAttr.match(/post_id=(\d+)/);
+			
+			if (match) {
+				const postId = match[1]; //123
+				
+				// localStorage엣 이 게시글의 좋아요 수 가져오기
+				
+				const isLiked = localStorage.getItem(`post_${postId}_liked`) === 'true';
+					
+				// 좋아요 수 표시하는 span 찾기 (👍 24 형태)
+				const likeSpan = card.querySelector('.post-stats span:first-child');
+				
+				if (isLiked && likeSpan) {
+					// 좋아요를 눌렀던 게시글이면 시각적 표시
+					likeSpan.style.color = '#007bff'; // 파란색으로 강조
+					likeSpan.style.fontWeight = 'bold';
+					console.log(`게시글 ${postId}: 좋아요 누름 상태 표시`);
+				}
+			}
+		}
+	});
+	
+	console.log("좋아요 상태 체크 완료");
+});
+
+/*-----------------------------------
+사용 방법 요약
+-------------------------------------
+1. 상세 페이지에서 좋아요 클릭
+-> localStorage에 저장됨
+-> 우측 상단 숫자도 바로 변경됨
+
+2. 목록 페이지로 돌아오기
+-> 이 코드가 자동으로 실행됨
+-> localStorage에서 읽어서 좋아요 수 업데이트
+
+3. 브라우저 새로고침해도 유지됨!
+
+*/

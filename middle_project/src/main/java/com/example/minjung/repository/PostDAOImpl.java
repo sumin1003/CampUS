@@ -32,9 +32,9 @@ public class PostDAOImpl implements PostDAO {
         return result;
     }
     
-    public Integer savePost(PostVO vo) {
+    public void savePost(PostVO vo) {
     	Integer result = sess.insert("com.example.minjung.repository.PostDAO.savePost", vo);
-    	return result;
+    	log.info("===Mybatis savePost() 호출");
     }
     
     public Integer selectId() {
@@ -56,8 +56,25 @@ public class PostDAOImpl implements PostDAO {
     
     @Override
     public void deletePost(int post_id) {
-    	sess.delete("com.example.minjung.repository.PostDAO.delete", post_id);
+    	sess.delete("com.example.minjung.repository.PostDAO.deletePost", post_id);
     	log.info("===Mybatis deletePost() 호출");
     }
     
+    @Override
+    public void increaseLike(int post_id) {
+    	sess.update("com.example.minjung.repository.PostDAO.increaseLike", post_id);
+    	log.info("===Mybatis increaseLike() 호출");
+    }
+    
+    @Override
+    public void decreaseLike(int post_id) {
+    	sess.update("com.example.minjung.repository.PostDAO.decreaseLike", post_id);
+    	log.info("===Mybatis decreaseLike() 호출");
+    }
+    
+    @Override
+    public void updateViewCount(int post_id) {
+    	sess.update("com.example.minjung.repository.PostDAO.updateViewCount", post_id);
+    	log.info("===Mybatis updateViewCount() 호출");
+    }
 }
