@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!-- CSS 포함 -->
-<link rel="stylesheet" href="<c:url value='/css/common.css'/>">
+<%-- <link rel="stylesheet" href="<c:url value='/css/common.css'/>"> --%>
 <link rel="stylesheet" href="<c:url value='/css/dashboard_style.css'/>">
 
 <!-- 헤더 구조 -->

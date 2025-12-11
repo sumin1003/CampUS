@@ -18,11 +18,14 @@
 	
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 	<script type="text/javascript" src="/js/hyeyoonJS/admin_dashboard_js.js"></script>
+	<!-- 민정님 커뮤니티 js 파일 -->
+	<script type="text/javascript" src="/js/hyeyoonJS/admin_community_js.js"></script>
 </head>
 
 
 <body>
-	<header class="header">
+	<jsp:include page="/WEB-INF/views/common/header.jsp" />
+	<!-- <header class="header">
 		<div class="header-content">
 			<a href="admin-dashboard.jsp" class="logo">CampUS</a>
 			<nav>
@@ -38,7 +41,7 @@
 				<a href="login.jsp" class="btn btn-outline">로그아웃</a>
 			</div>
 		</div>
-	</header>
+	</header> -->
 
 	<main class="main-content">
 		<div class="container">
@@ -73,7 +76,7 @@
 						<div class="stat-icon warning">📚</div>
 						<div>
 							<div class="stat-value">${totalCourse}</div>
-							<div class="stat-label">개설 강의</div>
+							<div class="stat-label">현 학기 개설 강의</div>
 						</div>
 					</div>
 				</div>
@@ -186,10 +189,7 @@
 							<div class="form-group">
 								<label class="form-label">학과</label> 
 								<select class="form-select" name="major_id">
-									<!-- <option value="" selected>전체</option> -->
-									<!-- <option value="CS">컴퓨터공학과</option>
-									<option value="EE">전자공학과</option>
-									<option value="ME">기계공학과</option> -->
+									<!-- 동적 생성 -->
 								</select>
 							</div>
 							<div class="form-group">
@@ -233,21 +233,32 @@
 			<div id="semester-tab" class="tab-content">
 				<div class="semester-header">
 					<div class="semester-selector">
-						<label for="semesterSelect">학기 선택</label> <select
+						<label for="semesterSelect">학기 선택</label> 
+						<select
 							id="semesterSelect" class="form-select">
-							<option value="2024-1">2024학년도 1학기</option>
+							<c:forEach var="s" items="${semesterOption}">
+								<c:choose>
+									<c:when test="${s.OPEN_SEMESTER == currSemester}">
+										<option value="${s.OPEN_SEMESTER}" selected>${s.OPEN_SEMESTER_TEXT}</option>
+									</c:when>
+									<c:otherwise>
+										<option value="${s.OPEN_SEMESTER}">${s.OPEN_SEMESTER_TEXT}</option>
+									</c:otherwise>
+								</c:choose>
+							</c:forEach>
+							<!-- <option value="2024-1">2024학년도 1학기</option>
 							<option value="2024-2">2024학년도 2학기</option>
-							<option value="2025-1">2025학년도 1학기</option>
+							<option value="2025-1">2025학년도 1학기</option> -->
 						</select>
 					</div>
 					<div class="semester-stats">
 						<div class="stat-course-card">
 							<div class="stat-label">개설 강의</div>
-							<div class="stat-value">156개</div>
+							<div class="stat-value">${totalCourse}개</div>
 						</div>
 						<div class="stat-course-card">
 							<div class="stat-label">전공</div>
-							<div class="stat-value">45개</div>
+							<div class="stat-value">${totalMajor}개</div>
 						</div>
 						<!-- <div class="stat-course-card">
 							<div class="stat-label">전공선택</div>
@@ -255,7 +266,7 @@
 						</div> -->
 						<div class="stat-course-card">
 							<div class="stat-label">교양</div>
-							<div class="stat-value">43개</div>
+							<div class="stat-value">${totalGeneral}개</div>
 						</div>
 					</div>
 				</div>
@@ -340,7 +351,34 @@
 									</tr>
 								</thead>
 								<tbody>
-									<tr>
+									<c:forEach var="c" items="${courseListBySemester}">
+										<tr>
+											<td><input type="checkbox"></td>
+											<td>${c.COURSE_ID}</td>
+											<td>${c.COURSE_NAME}</td>
+											<td>${c.PROFESSOR_NAME}</td>
+											<td>${c.MAJOR_NAME}</td>
+											
+											<c:choose>
+												<c:when test="${c.MAJOR_CORE == '전공'}">
+													<td><span class="badge badge-primary">${c.MAJOR_CORE}</span></td>
+												</c:when>
+												<c:otherwise>
+													<td><span class="badge badge-tertiary">${c.MAJOR_CORE}</span></td>
+												</c:otherwise>
+											</c:choose>
+											
+											<td>${c.COURSE_CREDIT}</td>
+											<td>${c.TOTAL_STUDENT}/50</td>
+											<td>${c.OPEN_TIME}</td>
+											<td>${c.OPEN_CLASSROOM}</td>
+											<td>
+												<button class="btn btn-sm btn-outline">수정</button>
+												<button class="btn btn-sm btn-danger">삭제</button>
+											</td>
+										</tr>
+									</c:forEach>
+									<!-- <tr>
 										<td><input type="checkbox"></td>
 										<td>CS301</td>
 										<td>데이터베이스</td>
@@ -351,7 +389,7 @@
 										<td>45/50</td>
 										<td>월 09:00~10:30/수 09:00~10:30</td>
 										<td>공학관 301</td>
-										<!-- <td><span class="status-badge status-active">개설</span></td> -->
+										<td><span class="status-badge status-active">개설</span></td>
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -368,7 +406,7 @@
 										<td>38/45</td>
 										<td>화/목 11:00-12:30</td>
 										<td>공학관 205</td>
-										<!-- <td><span class="status-badge status-active">개설</span></td> -->
+										<td><span class="status-badge status-active">개설</span></td>
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -385,7 +423,7 @@
 										<td>42/50</td>
 										<td>월/금 14:00-15:30</td>
 										<td>정보관 401</td>
-										<!-- <td><span class="status-badge status-active">개설</span></td> -->
+										<td><span class="status-badge status-active">개설</span></td>
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -402,7 +440,7 @@
 										<td>0/40</td>
 										<td>화/목 14:00-15:30</td>
 										<td>공학관 501</td>
-										<!-- <td><span class="status-badge status-pending">대기</span></td> -->
+										<td><span class="status-badge status-pending">대기</span></td>
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
@@ -419,12 +457,12 @@
 										<td>50/50</td>
 										<td>수 13:00-14:50</td>
 										<td>인문관 201</td>
-										<!-- <td><span class="status-badge status-full">마감</span></td> -->
+										<td><span class="status-badge status-full">마감</span></td>
 										<td>
 											<button class="btn btn-sm btn-outline">수정</button>
 											<button class="btn btn-sm btn-danger">삭제</button>
 										</td>
-									</tr>
+									</tr> -->
 								</tbody>
 							</table>
 						</div>
@@ -449,8 +487,9 @@
 							<form class="course-form">
 								<div class="form-row">
 									<div class="form-group">
-										<label>강의코드 <span class="required">*</span></label> <input
-											type="text" class="form-input" placeholder="예: CS301"
+										<label>강의코드 <span class="required">*</span></label> 
+										<input
+											type="text" class="form-input" placeholder="예: CS301" autofocus
 											required>
 									</div>
 									<div class="form-group">
@@ -660,7 +699,7 @@
 							<div class="category-list">
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">스터디</span> <span
+										<span class="category-name" name="cate_study">스터디</span> <span
 											class="category-count">게시글 45개</span>
 									</div>
 									<div class="category-actions">
@@ -670,7 +709,7 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">질문</span> <span
+										<span class="category-name" name="cate_question">질문</span> <span
 											class="category-count">게시글 78개</span>
 									</div>
 									<div class="category-actions">
@@ -680,7 +719,7 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">동아리</span> <span
+										<span class="category-name" name="cate_club">동아리</span> <span
 											class="category-count">게시글 32개</span>
 									</div>
 									<div class="category-actions">
@@ -690,7 +729,7 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">맛집</span> <span
+										<span class="category-name" name="cate_food">맛집</span> <span
 											class="category-count">게시글 56개</span>
 									</div>
 									<div class="category-actions">
@@ -700,7 +739,7 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">장터</span> <span
+										<span class="category-name" name="cate_market">장터</span> <span
 											class="category-count">게시글 23개</span>
 									</div>
 									<div class="category-actions">
@@ -710,7 +749,7 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name">익명게시판</span> <span
+										<span class="category-name" name="cate_anonymous">익명게시판</span> <span
 											class="category-count">게시글 89개</span>
 									</div>
 									<div class="category-actions">

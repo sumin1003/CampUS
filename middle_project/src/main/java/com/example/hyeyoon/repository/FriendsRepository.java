@@ -100,4 +100,20 @@ public class FriendsRepository {
 		return result;
 	}
 	
+	
+	// 주현 코드 회원 탈퇴시 모든 친구 관계 비활성화
+	public int deactivateAllFriendships(int memberNumber) {
+		return sess.update("mappers.hyeyoonMapper.FriendsMapper.deactivateAllFriendships", memberNumber);
+	}
+	
+	// 주현 코드 회원 탈퇴시 모든 친구 관계 삭제 (선택사항)
+	public int deleteAllFriendships(int memberNumber) {
+		return sess.delete("mappers.hyeyoonMapper.FriendsMapper.deleteAllFriendships", memberNumber);
+	}
+	
+	// 주현 코드 특정 회원이 포함된 모든 roomId 조회
+	public List<String> getAllRoomIdsByMember(int memberNumber) {
+		return sess.selectList("mappers.hyeyoonMapper.FriendsMapper.getAllRoomIdsByMember", memberNumber);
+	}
+	
 }

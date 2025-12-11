@@ -34,6 +34,7 @@ public class FriendsController {
 	@Autowired
     private LoginService loginService;
 
+	
     private MemberVO getSessionMember(HttpSession session) {
         Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
         if (memberNumber == null) return null;
@@ -62,6 +63,7 @@ public class FriendsController {
 		
 		m.addAttribute("MEMBER_NUMBER", member.getMember_number());
 		m.addAttribute("MEMBER_ROLE", member.getMember_role());
+		m.addAttribute("SYS_TYPE", session.getAttribute("SNS_TYPE"));
 		m.addAttribute("member_name", member.getMember_name());
 
 		return "chat";
@@ -153,7 +155,7 @@ public class FriendsController {
 	
 	@GetMapping("addFriend")
 	@ResponseBody
-	public int addFriend(String myNumber, String friendNumber) {
+	public int addFriend(HttpSession session, String myNumber, String friendNumber) {
 		
 		// params 가져오는 데 오류 발생했을 경우 (둘 중 null 값이 있을 경우)
 		if(myNumber == null || friendNumber == null) {
@@ -162,6 +164,11 @@ public class FriendsController {
 			
 		int mNum = Integer.parseInt(myNumber);
 		int fNum = Integer.parseInt(friendNumber);
+		
+		// 본인을 추가한 거면 막기
+		if((int)session.getAttribute("MEMBER_NUMBER") == mNum) {
+			return 3;
+		}
 		
 		// 서로 친구 관계인지 확인
 		int checkFriend = friendsService.checkFriend(mNum, fNum);

@@ -77,6 +77,7 @@
 		FROM MEMBER M
 		INNER JOIN MAJOR MJ ON (M.MAJOR_ID = MJ.MAJOR_ID) 
 		WHERE MEMBER_NUMBER = #{mNum} AND MEMBER_NUMBER BETWEEN 11000000 AND 79000000
+		AND INSTR(MEMBER_EMAIL, 'DEL') = 0
 	</select>
 	
 		
@@ -100,6 +101,38 @@
 		DELETE FRIENDS 
 		WHERE (USER1=#{mNum} AND USER2=#{fNum}) OR (USER1=#{fNum} AND USER2=#{mNum}) 
 	</delete>
-
 	
+	<!-- 주현 코드 -->
+	<!-- ⭐ 회원 탈퇴시 친구 관계 모두 비활성화 -->
+	<update id="deactivateAllFriendships" parameterType="int">
+		UPDATE
+		FRIENDS
+		SET IS_EXIST = 'N'
+		WHERE USER1 = #{memberNumber} OR USER2 =
+		#{memberNumber}
+	</update>
+
+	<!-- 주현 코드 -->
+	<!-- ⭐ 회원 탈퇴시 친구 관계 모두 삭제 (선택사항) -->
+	<delete id="deleteAllFriendships" parameterType="int">
+		DELETE FROM
+		FRIENDS
+		WHERE USER1 = #{memberNumber} OR USER2 = #{memberNumber}
+	</delete>
+
+	<!-- 주현 코드 -->
+	<!-- ⭐ 특정 회원이 포함된 모든 roomId 조회 -->
+	<select id="getAllRoomIdsByMember" parameterType="int"
+		resultType="String">
+		SELECT
+		CASE
+		WHEN USER1 &lt; USER2 THEN CONCAT(USER1, USER2)
+		ELSE CONCAT(USER2, USER1)
+		END AS ROOM_ID
+		FROM FRIENDS
+		WHERE (USER1 = #{memberNumber} OR USER2 =
+		#{memberNumber})
+		AND IS_EXIST = 'Y'
+	</select>
+
 </mapper>

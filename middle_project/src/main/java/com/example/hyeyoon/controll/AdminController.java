@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
 import com.example.hyeyoon.service.AdminServiceImpl;
+import com.example.joohyun.service.LoginService;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -23,24 +25,59 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 public class AdminController {
 	
-	
 	@Autowired
 	private AdminServiceImpl adminService;
-	
-	
-	// 로그인 리퀘스트
-//	@PostMapping("admin_dashboard")
-//	@ResponseBody
-//	public int adminLogin(AdminVO vo, Model m) {
-//		
-//		int result = adminService.adminLogin(vo);
-//		
-//		return result;
-//		
-//	}
+
+    @Autowired
+    private LoginService loginService;
+    
 	
 	@RequestMapping("admin_dashboard")
-	public void setDashboard(Model m) {
+	public void setDashboard(HttpSession session, Model m) {
+		
+		////////////////////////////////////////////////////////////
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+        if (memberNumber == null) {
+            // 세션 없으면 로그인 페이지로
+            return;
+        }
+
+        // 세션 memberNumber로 DB 조회
+        com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+        if (member == null) {
+            return;
+        }
+
+        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
+        m.addAttribute("MEMBER_ROLE", member.getMember_role());
+        m.addAttribute("member_name", member.getMember_name());
+		////////////////////////////////////////////////////////////
+		
+		// 현재 학기 구하기 (개설강의 관리 탭에 사용)
+		LocalDate nowDate = LocalDate.now();
+		
+		String currSemester = (nowDate.getMonthValue() < 9)
+							  ? nowDate.getYear()+"-1"
+							  : nowDate.getYear()+"-2";
+		m.addAttribute("currSemester", currSemester);
+		
+		
+		// 관리자 개설강의 관리 - 학기 선택지 조회 (개설~현재 학기까지)
+		List<HashMap> semesterOption = adminService.getSemesterOption();
+		m.addAttribute("semesterOption", semesterOption);
+		
+		
+		// 관리자 개설강의 관리 - 전체, 교양, 전공 총 수 조회 기본
+		HashMap totalCouseBySemester = adminService.getTotalCourseBySemester(currSemester);
+		m.addAttribute("totalCourse", totalCouseBySemester.get("TOTAL_COURSE"));
+		m.addAttribute("totalMajor", totalCouseBySemester.get("MAJOR"));
+		m.addAttribute("totalGeneral", totalCouseBySemester.get("GENERAL"));
+		
+		
+		// 관리자 개설강의 관리 - 학기별 개설강의 전체 조회
+		List<HashMap> courseListBySemester = adminService.getCourseListBySemester(currSemester);
+		m.addAttribute("courseListBySemester", courseListBySemester);
+		
 		
 		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		int totalStudent = adminService.getTotalStudent();
@@ -61,8 +98,7 @@ public class AdminController {
 		String semester = year + "-" + sem;
 		int totalCourse = adminService.getTotalCourse(semester);
 		m.addAttribute("totalCourse", totalCourse);
-		
-		
+
 	}
 	
 	
@@ -127,6 +163,30 @@ public class AdminController {
 		return result;
 		
 	}
+	
+	
+	// 개설강의 관리 - 개설강의 개수(전체, 전공, 교양) 조회
+	@GetMapping("getTotalCourseBySemester")
+	@ResponseBody
+	public HashMap getTotalCourseBySemester(String semester) {
+		
+		HashMap result = adminService.getTotalCourseBySemester(semester);
+		
+		return result;
+	}
+	
+	
+	// 개설강의 관리 - 학기별 개설강의 전체 조회
+	@GetMapping("getCourseListBySemester")
+	@ResponseBody
+	public List<HashMap> getCourseListBySemester(String semester) {
+		
+		List<HashMap> result = adminService.getCourseListBySemester(semester);
+		
+		return result;
+		
+	}
+	
 	
 	@GetMapping("getMajorList")
 	@ResponseBody

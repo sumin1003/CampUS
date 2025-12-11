@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping; // 사용되지 않아 제거 가능하지만, 원본에 있으므로 유지
 
 import com.example.joohyun.domain.MemberVO;
 import com.example.joohyun.service.LoginService;

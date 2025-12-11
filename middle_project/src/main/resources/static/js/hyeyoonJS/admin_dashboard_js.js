@@ -132,6 +132,13 @@ function createAlarm(alarmId, dataKey) {
 }
 
 
+/////////////////////////////////////////////////////////////////
+
+// 개설강의 관리 
+
+
+
+
 
 
 ///////////////////////////////////////////
@@ -323,6 +330,78 @@ $(function() {
 			}
 			, error : function(err) {
 				console.log("학생정보 수정 실패 : "+err);
+			}
+		})
+		
+		
+	})
+	
+	
+	// 개설강의 관리 - 선택한 학기의 전체, 교양, 전공 강의 수 조회
+	$("#semesterSelect").change(function() {
+		
+		let selectedSemester = $(this).val();
+		
+		let params = {
+			semester : selectedSemester
+		}
+		
+		// 전체, 전공, 교양 강의 수 조회하기
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "getTotalCourseBySemester"
+			, success: function(result) {
+				console.log(result);
+				// 총 개설 강의
+				$("#semester-tab .semester-stats .stat-value:eq(0)").text(result.TOTAL_COURSE+"개")
+				// 전공 개수
+				$("#semester-tab .semester-stats .stat-value:eq(1)").text(result.MAJOR+"개")
+				// 교양 개수
+				$("#semester-tab .semester-stats .stat-value:eq(2)").text(result.GENERAL+"개")
+	
+			}
+			, error: function(err) {
+				console("학기별 개설강의 수 조회 실패: "+err);
+			}
+		})
+		
+		// 해당 학기 강의 전체 조회하기
+		$.ajax({
+			type: "GET"
+			, data: params
+			, url: "getCourseListBySemester"
+			, success: function (result) {
+				
+				let container = $("#semester-tab .card-body .table-wrapper tbody");
+				container.empty();
+				
+				for(let a of result) {
+					let major_core = (a.MAJOR_CORE === '전공')
+									? `<span class="badge badge-primary">${a.MAJOR_CORE}</span>`
+									: `<span class="badge badge-tertiary">${a.MAJOR_CORE}</span>`
+					let tr = `<tr>
+								<td><input type="checkbox"></td>
+								<td>${a.COURSE_ID}</td>
+								<td>${a.COURSE_NAME}</td>
+								<td>${a.PROFESSOR_NAME}</td>
+								<td>${a.MAJOR_NAME}</td>
+								<td>${major_core}</td>
+								<td>${a.COURSE_CREDIT}</td>
+								<td>${a.TOTAL_STUDENT}/50</td>
+								<td>${a.OPEN_TIME}</td>
+								<td>${a.OPEN_CLASSROOM}</td>
+								<td>
+									<button class="btn btn-sm btn-outline">수정</button>
+									<button class="btn btn-sm btn-danger">삭제</button>
+								</td>
+							</tr>`
+							
+					container.append(tr);
+				}
+				
+				
+				
 			}
 		})
 		

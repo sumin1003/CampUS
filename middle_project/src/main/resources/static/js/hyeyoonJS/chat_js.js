@@ -503,6 +503,9 @@ $(function() {
 				else if(result === 2) {
 					alert("이미 친구관계입니다.");
 				}
+				else if(result === 3) {
+					alert("본인 학번은 친구추가가 불가능합니다.");
+				}
 				else if(result === 0) {
 					alert("다시 시도해 주세요.");
 				}

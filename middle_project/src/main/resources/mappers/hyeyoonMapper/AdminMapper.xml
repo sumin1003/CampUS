@@ -113,6 +113,54 @@
 	</select>
 	
 	
+	<!-- 개설강의 관리 - 학기 선택지 옵션 가져오기 -->
+	<select id="getSemesterOption" resultType="hashmap">
+		SELECT OPEN_SEMESTER
+		    , CONCAT( REPLACE(OPEN_SEMESTER, '-', '학년도 '), '학기') OPEN_SEMESTER_TEXT
+		FROM OPEN_COURSE
+		GROUP BY OPEN_SEMESTER
+		ORDER BY OPEN_SEMESTER
+	</select>
+	
+	<!-- 개설강의 관리 - 전공, 교양, 전체 강의 수 조회 -->
+	<select id="getTotalCourseBySemester" parameterType="String" resultType="hashmap">
+		SELECT
+		    O.OPEN_SEMESTER OPEN_SEMESTER
+		    , COUNT(*)      TOTAL_COURSE
+		    , COUNT( CASE WHEN C.MAJOR_CORE = '전공' THEN 1 END) MAJOR
+		    , COUNT( CASE WHEN C.MAJOR_CORE = '교양' THEN 1 END) GENERAL 
+		FROM OPEN_COURSE O
+		INNER JOIN COURSE C ON (O.COURSE_ID = C.COURSE_ID) 
+		WHERE OPEN_SEMESTER = #{semester}
+		GROUP BY O.OPEN_SEMESTER
+	</select>
+	
+	
+	<!-- 개설강의 관리 - 학기별 전체 개설강의 조회 -->
+	<select id="getCourseListBySemester" parameterType="String" resultType="hashmap">
+		SELECT 
+			 ROWNUM						
+			 , O.COURSE_ID              COURSE_ID
+		     , C.COURSE_NAME            COURSE_NAME
+		     , M.MEMBER_NAME            PROFESSOR_NAME
+		     , MJ.MAJOR_NAME            MAJOR_NAME
+		     , C.MAJOR_CORE             MAJOR_CORE
+		     , C.COURSE_CREDIT          COURSE_CREDIT
+		     , NVL(EN.TOTAL_STUDENT, 0) TOTAL_STUDENT
+		     , O.OPEN_TIME              OPEN_TIME
+		     , O.OPEN_CLASSROOM         OPEN_CLASSROOM 
+		FROM OPEN_COURSE O
+		INNER JOIN COURSE C ON (O.COURSE_ID = C.COURSE_ID)
+		INNER JOIN MEMBER M ON (O.MEMBER_NUMBER = M.MEMBER_NUMBER)
+		INNER JOIN MAJOR MJ ON (C.MAJOR_ID = MJ.MAJOR_ID)
+		LEFT JOIN (SELECT OPEN_ID, COUNT(*) TOTAL_STUDENT 
+		            FROM ENROLLMENT
+		            GROUP BY OPEN_ID) EN ON(O.OPEN_ID = EN.OPEN_ID)
+		WHERE O.OPEN_SEMESTER = #{semester}
+		ORDER BY O.COURSE_ID
+	</select>
+	
+	
 	<!-- 학과별 총 학생 수 -->
 	<select id="getMajorTotalStudent" resultType="hashmap">
 		SELECT COUNT(M.MEMBER_NUMBER) TOTAL_MEMBER

@@ -120,6 +120,28 @@ public class AdminRepositoryImpl implements AdminRepository{
 	}
 	
 	
+	// 관리자 개설강의 관리 - 학기 선택지 옵션 가져오기
+	public List<HashMap> getSemesterOption() {
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getSemesterOption");
+		
+		return result;
+	}
+	
+	// 관리자 개설강의 관리 - 전체, 전공, 교양 강의 수 조회
+	public HashMap getTotalCourseBySemester(String semester) {
+		HashMap result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.getTotalCourseBySemester", semester);
+		
+		return result;
+	}
+	
+	// 관리자 개설강의 관리 - 학기별 개설강의 전체 조회
+	public List<HashMap> getCourseListBySemester(String semester) {
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getCourseListBySemester", semester);
+	
+		return result;
+	}
+	
+	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {

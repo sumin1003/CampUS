@@ -72,6 +72,22 @@ public class AdminServiceImpl implements AdminService{
 	}
 	
 	
+	// 관리자 개설강의 관리 대시보드 - 학기 선택지 가져오기
+	public List<HashMap> getSemesterOption() {
+		return adminRepo.getSemesterOption();
+	}
+	
+	// 관리자 개설강의 관리 대시보드 - 전체, 전공, 교양 강의 수 조회
+	public HashMap getTotalCourseBySemester(String semester) {
+		return adminRepo.getTotalCourseBySemester(semester);
+	}
+	
+	// 관리자 개설강의 관리 대시보드 - 학기별 개설강의 전체 조회
+	public List<HashMap> getCourseListBySemester(String semester) {
+		return adminRepo.getCourseListBySemester(semester);
+	}
+	
+	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {
 		return adminRepo.getMajorTotalStudent();
