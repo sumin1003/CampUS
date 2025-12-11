@@ -7,9 +7,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.hyeyoon.repository.FriendsRepository;
+import com.example.hyeyoon.service.ChatMessageService;
 import com.example.joohyun.domain.MemberVO;
 import com.example.joohyun.domain.SnsVO;
-import com.example.joohyun.repository.FriendsRepository;
 import com.example.joohyun.repository.MemberRepository;
 import com.example.joohyun.repository.SnsRepository;
 

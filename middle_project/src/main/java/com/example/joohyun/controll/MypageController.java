@@ -1,6 +1,5 @@
 package com.example.joohyun.controll;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,9 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.service.ChatMessageService;
+import com.example.hyeyoon.service.FriendsService;
 import com.example.joohyun.domain.MemberVO;
-import com.example.joohyun.service.ChatMessageService;
-import com.example.joohyun.service.FriendsService;
 import com.example.joohyun.service.LoginService;
 import com.example.joohyun.service.MemberService;
 
