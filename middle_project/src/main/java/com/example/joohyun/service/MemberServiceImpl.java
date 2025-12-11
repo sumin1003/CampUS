@@ -181,6 +181,11 @@ public class MemberServiceImpl implements MemberService {
                 try {
                     SnsVO sns = snsRepository.findById(member.getSns_id());
                     if (sns != null) {
+                    	
+                    	// 1) 먼저 MEMBER에서 SNS_ID = NULL 로 FK 해제
+                    	memberRepository.updateSnsId(memberNumber,null);
+                    	
+                    	// 2) 그 다음 SNS 테이블에서 삭제
                         snsRepository.delete(sns.getSns_type(), sns.getSns_user_id());
                         log.info("SNS 정보 삭제 완료");
                     }
@@ -189,7 +194,15 @@ public class MemberServiceImpl implements MemberService {
                 }
             }
             
-            // 5. 회원 정보 소프트 삭제 (개인정보 마스킹)
+            // ⭐ 5. 게시글 삭제 (POST & POST_FILE & COMMENTS CASCADE)
+            log.info("게시글 삭제 중...");
+            memberRepository.deletePostsByMemberNumber(memberNumber);
+            log.info("게시글 삭제 완료");
+            
+            // 6. 댓글 삭제
+            memberRepository.deleteCommentsByMemberNumber(memberNumber);
+            
+            // 7. 회원 정보 소프트 삭제 (개인정보 마스킹)
             log.info("회원 정보 소프트 삭제 중...");
             memberRepository.withdrawMember(memberNumber);
             

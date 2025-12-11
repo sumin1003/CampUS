@@ -12,10 +12,13 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 /**
  * Spring Security 설정
- * ✅ 수정: 권한별 컨트롤러 경로로 변경
- * - /student/dashboard (학생)
- * - /professor/dashboard (교수)
- * - /admin/dashboard (관리자)
+ * 
+ * 📌 주요 설정 내용:
+ * 1. URL별 접근 권한 제어 (permitAll, authenticated, hasRole)
+ * 2. 폼 로그인 및 OAuth2 로그인 설정
+ * 3. 로그아웃 처리
+ * 4. 동시 세션 제어 (중복 로그인 방지)
+ * 5. 인증 실패 시 처리
  */
 @Configuration
 @EnableWebSecurity
@@ -26,17 +29,17 @@ public class SecurityConfig {
     private LocalAuthSuccessHandler localAuthSuccessHandler;
     
     // ===================================================
-    // 2. [추가] SessionRegistry 및 EventPublisher Bean 등록
+    // SessionRegistry 및 EventPublisher Bean 등록
+    // - SessionRegistry: 세션 정보를 추적하고 관리
+    // - HttpSessionEventPublisher: Spring Security가 세션 이벤트를 감지
     // ===================================================
     @Bean
     public SessionRegistry sessionRegistry() {
-        // 세션 정보를 추적하고 관리하는 핵심 객체
         return new SessionRegistryImpl(); 
     }
 
     @Bean
     public HttpSessionEventPublisher httpSessionEventPublisher() {
-        // Spring Security가 세션 이벤트를 감지하도록 돕는 역할
         return new HttpSessionEventPublisher();
     }
     
@@ -58,94 +61,125 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        // CSRF 비활성화 (개발 환경 단순화를 위함)
+        // ===================================================
+        // 1. CSRF 비활성화
+        // 개발 환경에서는 편의를 위해 비활성화
+        // ⚠️ 운영 환경에서는 CSRF 보호를 활성화하는 것을 권장
+        // ===================================================
         http.csrf(csrf -> csrf.disable());
 
+        // ===================================================
+        // 2. URL별 접근 권한 설정
+        // 📌 순서가 중요: 위에서부터 순차적으로 매칭됨
+        // ===================================================
         http.authorizeHttpRequests(auth -> auth
-                // 1️⃣ 인증 없이 접근 가능한 페이지
+                // -----------------------------------------------
+                // 2-1. 인증 없이 접근 가능한 페이지 (permitAll)
+                // - 로그인, 회원가입, SNS 연동 등
+                // - 정적 리소스 (CSS, JS, 이미지)
+                // -----------------------------------------------
                 .requestMatchers(
-                    "/login", 
-                    "/signup_step1", 
-                    "/signup_step2", 
-                    "/member/signup",
-                    "/member/checkId",
-                    "/member/authenticateStudent",
-                    "/sns/link",
-                    "/sns/skip",
-                    "/css/**", 
-                    "/js/**", 
-                    "/images/**", 
-                    "/error"
+                    "/",                      // ✅ 루트 경로 추가 (MainController에서 /login으로 리다이렉트)
+                    "/login",                 // 로그인 페이지
+                    "/perform_login",         // 로그인 처리 (Spring Security가 가로챔)
+                    "/signup_step1",          // 회원가입 1단계
+                    "/signup_step2",          // 회원가입 2단계
+                    "/member/signup",         // 회원가입 처리
+                    "/member/checkId",        // 아이디 중복 체크
+                    "/member/authenticateStudent", // 학생 인증
+                    "/sns/link",              // SNS 연동 페이지
+                    "/sns/skip",              // SNS 연동 건너뛰기
+                    "/oauth2/**",             // ✅ OAuth2 관련 경로 (카카오, 네이버, 구글 로그인)
+                    "/css/**",                // CSS 파일
+                    "/js/**",                 // JavaScript 파일
+                    "/images/**",             // 이미지 파일
+                    "/error"                  // 에러 페이지
                 ).permitAll()
                 
-                // 2️⃣ ✅ 권한별 접근 제한 - 권한별 컨트롤러 경로로 변경
-//                .requestMatchers("/student_dashboard").hasRole("STUDENT")
-//                .requestMatchers("/professor_dashboard").hasRole("PROFESSOR")
-//                .requestMatchers("/admin_dashboard").hasRole("ADMIN")
-                .requestMatchers("/student_dashboard", "/professor_dashboard", "/admin_dashboard")
-                .authenticated()
-
+                // -----------------------------------------------
+                // 2-2. 권한별 대시보드 접근 제어
+                // ⚠️ 수정: hasRole 제거하고 authenticated만 사용
+                // 이유: SuccessHandler에서 이미 권한별로 리다이렉트 처리하므로
+                //      여기서 중복 제어하면 충돌 가능
+                // -----------------------------------------------
+                .requestMatchers(
+                    "/student_dashboard",
+                    "/professor_dashboard",
+                    "/admin_dashboard"
+                ).authenticated()  // 인증만 필요 (권한은 SuccessHandler에서 처리)
                 
-                // ✅ 공통 기능 페이지 (인증만 필요)
-                .requestMatchers("/mypage").authenticated()
-                .requestMatchers("/attendance").authenticated()
-                .requestMatchers("/courses").authenticated()
-                .requestMatchers("/timetable").authenticated()
-                .requestMatchers("/graduation").authenticated()
-                .requestMatchers("/community").authenticated()
-                .requestMatchers("/chat").authenticated()
+                // -----------------------------------------------
+                // 2-3. 공통 기능 페이지 (인증만 필요, 권한 무관)
+                // -----------------------------------------------
+                .requestMatchers(
+                    "/mypage",           // 마이페이지
+                    //"/mypage/**",        // 마이페이지 하위 경로 (정보 수정, 비밀번호 변경 등) // 권한별 페이지시 필요 지금은 필요없음
+                    "/attendance",       // 출석관리
+                    "/courses",          // 강의조회
+                    "/timetable",        // 시간표
+                    "/graduation",       // 졸업관리
+                    "/community",        // 커뮤니티
+                    "/chat"              // 채팅
+                ).authenticated()
                 
-                // ✅ 레거시 경로 처리 (권한별 리다이렉트용)
-                .requestMatchers("/login").authenticated()
-                
-                // 3️⃣ 나머지는 인증 필요
+                // -----------------------------------------------
+                // 2-4. 나머지 모든 요청은 인증 필요 (로그인 성공 시 인증완료이므로 로그인 이후에 모든 페이지 접근 가능)
+                // -----------------------------------------------
                 .anyRequest().authenticated()
         );
 
-        // OAuth2 로그인 설정
+        // ===================================================
+        // 3. OAuth2 로그인 설정 (카카오, 네이버, 구글 등)
+        // ===================================================
         http.oauth2Login(oauth -> oauth
-                .loginPage("/login")
-                .successHandler(oauth2SuccessHandler)
+                .loginPage("/login")  // OAuth2 로그인 시작 페이지
+                .successHandler(oauth2SuccessHandler)  // 로그인 성공 시 처리
         );
         
-        // 폼 기반 로그인 설정
+        // ===================================================
+        // 4. 폼 기반 로그인 설정 (일반 ID/PW 로그인)
+        // ===================================================
         http.formLogin(form -> form
-                .loginPage("/login") 
-                .loginProcessingUrl("/perform_login")
-                .usernameParameter("memberId") 
-                .passwordParameter("password") 
-                .successHandler(localAuthSuccessHandler)
-                .failureUrl("/login?error")
+                .loginPage("/login")                    // 로그인 페이지 경로
+                .loginProcessingUrl("/perform_login")   // 로그인 처리 URL (form action)
+                .usernameParameter("memberId")          // 로그인 폼의 ID 파라미터명
+                .passwordParameter("password")          // 로그인 폼의 PW 파라미터명
+                .successHandler(localAuthSuccessHandler) // 로그인 성공 시 핸들러
+                .failureUrl("/login?error")             // 로그인 실패 시 리다이렉트 (쿼리 파라미터)${param.error}
                 .permitAll()
         );
 
-        // 4️⃣ 로그아웃 설정
+        // ===================================================
+        // 5. 로그아웃 설정
+        // ===================================================
         http.logout(logout -> logout
-                .logoutUrl("/logout")
-                .addLogoutHandler(oAuth2LogoutHandler)
-                .logoutSuccessUrl("/login?logout")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
+                .logoutUrl("/logout")                    // 로그아웃 URL
+                .addLogoutHandler(oAuth2LogoutHandler)   // 커스텀 로그아웃 핸들러 (SNS 토큰 삭제 등)
+                .logoutSuccessUrl("/login?logout")       // 로그아웃 성공 시 리다이렉트
+                .invalidateHttpSession(true)             // 세션 무효화
+                .deleteCookies("JSESSIONID")             // 쿠키 삭제
                 .permitAll()
         );
         
-        // 3. [추가] 세션 관리 설정 (동시 로그인 차단)
+        // ===================================================
+        // 6. 세션 관리 설정 (동시 로그인 차단)
+        // 📌 한 계정당 최대 1개의 세션만 허용
+        // ===================================================
         http.sessionManagement(session -> session
-            // 👈 이 부분에 추가합니다!
-            // 최대 허용 동시 세션 개수를 1로 설정
-            .maximumSessions(1) 
-            
-            // 동시 세션 초과 시, 기존 세션을 만료시키고 새 로그인만 허용
-            .maxSessionsPreventsLogin(true) 
-            
-            // SessionRegistry를 사용하여 세션 추적 활성화
-            .sessionRegistry(sessionRegistry()) 
+                .maximumSessions(1)                     // 최대 동시 세션 개수
+                .maxSessionsPreventsLogin(true)         // 기존 세션 유지, 새 로그인 차단
+                .sessionRegistry(sessionRegistry())     // 세션 레지스트리 사용
         );
         
-        // 5️⃣ 인증 실패 시 로그인 페이지로 리다이렉트
+        // ===================================================
+        // 7. 인증 실패 시 처리 (AuthenticationEntryPoint)
+        // 📌 인증되지 않은 사용자가 보호된 페이지 접근 시 로그인 페이지로 리다이렉트
+        // ===================================================
         http.exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) -> {
-                    response.sendRedirect("/login?redirect=" + request.getRequestURI());
+                    // 원래 요청한 URL을 파라미터로 전달
+                    String requestUri = request.getRequestURI();
+                    response.sendRedirect("/login?redirect=" + requestUri);
                 })
         );
 

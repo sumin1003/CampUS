@@ -91,4 +91,13 @@ public class MemberRepositoryImpl implements MemberRepository {
     public void clearMentorRelations(Integer memberNumber) {
         sqlSession.update(NAMESPACE + "clearMentorRelations", memberNumber);
     }
+    
+    // 회원 탈퇴시 작성한 모든 게시글 삭제 
+    public void deletePostsByMemberNumber(Integer memberNumber) {
+    	sqlSession.delete(NAMESPACE + "deletePostsByMemberNumber", memberNumber);
+    }
+    // 회원 탈퇴시 작성한 모든 댓글 삭제
+    public void deleteCommentsByMemberNumber(Integer memberNumber) {
+    	sqlSession.delete(NAMESPACE + "deleteCommentsByMemberNumber", memberNumber);
+    }
 }
