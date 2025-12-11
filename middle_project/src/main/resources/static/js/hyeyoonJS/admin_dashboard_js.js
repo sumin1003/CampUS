@@ -136,8 +136,116 @@ function createAlarm(alarmId, dataKey) {
 
 // 개설강의 관리 
 
+// 현재 학기 구하기
+let now = new Date();
+let selectedSemester = (now.getMonth() + 1 < 9)
+					  ? now.getFullYear()+"-"+1 
+					  : now.getFullYear()+"-"+2;
 
+// 테이블, 페이징 모두 처리하는 함수
+function loadCourseList(selectedSemester, currentPage) {
+	
+	let params = {
+		semester : selectedSemester
+		, page: currentPage
+	}
+	
+	$.ajax({
+		type: "GET"
+		, url: "getCourseListBySemesterPaging"
+		, data: params
+		, success: function(result) {
+			
+			renderCourseTable(result.list);  // 테이블 그리기
+			renderPaging(result, selectedSemester);  // 페이징 그리기
+			
+		}
+		, error(err) {
+			console.log("개설강의 페이지 포함 생성 실패: "+err);
+		}
+	});
+}
 
+// 테이블 렌더링 함수
+function renderCourseTable(list) {
+	let tableContainer = $("#semester-tab .table-wrapper table tbody");
+	tableContainer.empty();
+	
+	for(let a of list) {
+		let major_core = (a.MAJOR_CORE === '전공')
+						? `<span class="badge badge-primary">${a.MAJOR_CORE}</span>`
+						: `<span class="badge badge-tertiary">${a.MAJOR_CORE}</span>`
+		let tr = `<tr>
+					<td><input type="checkbox"></td>
+					<td>${a.COURSE_ID}</td>
+					<td>${a.COURSE_NAME}</td>
+					<td>${a.PROFESSOR_NAME}</td>
+					<td>${a.MAJOR_NAME}</td>
+					<td>${major_core}</td>
+					<td>${a.COURSE_CREDIT}</td>
+					<td>${a.TOTAL_STUDENT}/50</td>
+					<td>${a.OPEN_TIME}</td>
+					<td>${a.OPEN_CLASSROOM}</td>
+					<td>
+						<button class="btn btn-sm btn-outline">수정</button>
+						<button class="btn btn-sm btn-danger">삭제</button>
+					</td>
+				</tr>`;
+
+		tableContainer.append(tr);
+	}
+	
+}
+
+// 페이징 버튼 생성 함수 (result hashMap 전체 가져옴)
+function renderPaging(pagingData, selectedSemester) {
+	let pageContainer = $("#coursePaging");
+	pageContainer.empty();
+	
+	// 현재 페이지가 문자ㅏ열로 올 수도 있으니 안전하게 숫자로 변환
+	let totalPage = pagingData.pageTotalCount;
+	let currentPage = parseInt(pagingData.currentPage, 10) || 1;
+	let startPage = pagingData.startPage;
+	let endPage = pagingData.endPage;
+	let hasPrev = pagingData.hasPrev;
+	let hasNext = pagingData.hasNext;
+	
+	
+	// < 이전 블록
+	if(hasPrev) {
+		let prevPage = startPage - 1;
+		let btn = `<button class="btn btn-outline pageBtn" onclick="loadCourseList('${selectedSemester}', ${prevPage})">
+						&lt;
+					</button>`;
+		pageContainer.append(btn);
+	}
+	
+	
+	for(let i=startPage; i<=endPage; i++) {
+		let button = "";
+		
+		if(i === currentPage) {
+			// 현재 페이지는 활성 스타일, 클릭 불가 혹은 noop
+			button = `<button class="btn btn-primary pageBtn" disabled>${i}</button>`;
+		}
+		else {
+			button = `<button class="btn btn-outline pageBtn" onclick="loadCourseList('${selectedSemester}', ${i})">
+						${i}
+					  </button>`;
+		}
+
+		pageContainer.append(button);
+	}
+	
+	if(hasNext) {
+		let nextPage = endPage+1;
+		let btn = `<button class="btn btn-outline pageBtn" onclick="loadCourseList('${selectedSemester}', ${nextPage})">
+						&gt;
+				   </button>`;
+		pageContainer.append(btn);
+	}
+	
+}
 
 
 
@@ -337,13 +445,20 @@ $(function() {
 	})
 	
 	
+	// 로딩 후 현제 학기 강의 전체 조회하기 (기본 1페이지부터 로딩)
+	loadCourseList(selectedSemester, 1);
+	
+	
 	// 개설강의 관리 - 선택한 학기의 전체, 교양, 전공 강의 수 조회
 	$("#semesterSelect").change(function() {
 		
 		let selectedSemester = $(this).val();
+		// 해당 학기 강의 전체 조회하기 (기본 1페이지부터 로딩)
+		loadCourseList(selectedSemester, 1);
 		
 		let params = {
 			semester : selectedSemester
+			, page : 1
 		}
 		
 		// 전체, 전공, 교양 강의 수 조회하기
@@ -365,48 +480,49 @@ $(function() {
 				console("학기별 개설강의 수 조회 실패: "+err);
 			}
 		})
+
+		// 페이지 쪽수 클릭시 다시 로드
+		$(document).on("click", ".pageBtn", function() {
+			let page = $(this).data("page");
+			loadCourseList(page);
+		})
+	});
+	
+	
+	let searchCourseForm = $("#semester-tab .card-body .filter-section");
+	
+	// 강의 검색하기
+	$("#semester-tab .card-body .filter-group:eq(4) button:eq(0)").click(function() {
 		
-		// 해당 학기 강의 전체 조회하기
+		let selectedSemester = $("#semesterSelect").val();
+		
+		let ay = now.getFullYear() - parseInt(searchCourseForm.find("select:eq(2)").val(), 10) + 1;
+		
+		let params = {
+			semester : selectedSemester
+			, major_id : searchCourseForm.find("select:eq(0)").val()
+			, major_core : searchCourseForm.find("select:eq(1)").val()
+			, member_ay : ay
+			, searchDetail : searchCourseForm.find("select:eq(3)").val()
+		}
+		
 		$.ajax({
 			type: "GET"
 			, data: params
-			, url: "getCourseListBySemester"
-			, success: function (result) {
-				
-				let container = $("#semester-tab .card-body .table-wrapper tbody");
-				container.empty();
-				
-				for(let a of result) {
-					let major_core = (a.MAJOR_CORE === '전공')
-									? `<span class="badge badge-primary">${a.MAJOR_CORE}</span>`
-									: `<span class="badge badge-tertiary">${a.MAJOR_CORE}</span>`
-					let tr = `<tr>
-								<td><input type="checkbox"></td>
-								<td>${a.COURSE_ID}</td>
-								<td>${a.COURSE_NAME}</td>
-								<td>${a.PROFESSOR_NAME}</td>
-								<td>${a.MAJOR_NAME}</td>
-								<td>${major_core}</td>
-								<td>${a.COURSE_CREDIT}</td>
-								<td>${a.TOTAL_STUDENT}/50</td>
-								<td>${a.OPEN_TIME}</td>
-								<td>${a.OPEN_CLASSROOM}</td>
-								<td>
-									<button class="btn btn-sm btn-outline">수정</button>
-									<button class="btn btn-sm btn-danger">삭제</button>
-								</td>
-							</tr>`
-							
-					container.append(tr);
-				}
-				
-				
-				
+			, url: "searchCourse"
+			, success: function(result) {
+				//let d = 
 			}
 		})
 		
+	})
+	
+	// 강의 검색 초기화
+	$("#semester-tab .card-body .filter-group:eq(4) button:eq(1)").click(function() {
 		
 	})
+	
+
 	
 })
 
@@ -519,21 +635,32 @@ document.addEventListener('DOMContentLoaded', function() {
 	
 	
 	
-	// 학생정보 수정 - 학과 선택지 조회
+	// 학생정보 수정 - 학과 선택지 조회 / 개설강의 관리 - 학과 선택지 조회
 	$.ajax({
 		type: "GET"
 		, url: "getMajorList"
 		, success: function(result) {
 			
-			$("#student-tab select[name='major_id']").empty();
+			// 학생정보 수정 - 학과 선택지 조회
+			let studentInfoContainer = $("#student-tab select[name='major_id']");
+			studentInfoContainer.empty();
+
+			// 개설강의 관리 - 학과 선택지 조회
+			let searchCourseInfo = $("#semester-tab .card-body .filter-group:eq(0) select");
+			searchCourseInfo.empty();
+			
 			let firstOption = '<option value="" selected>전체</option>';
-			$("#student-tab select[name='major_id']").append(firstOption);
+			studentInfoContainer.append(firstOption);
+			searchCourseInfo.append(firstOption);
+			
 			
 			for(let a of result) {
 				let option = '<option value="'+a.major_id+'">'+a.major_name+'</option>';
 				
-				$("#student-tab select[name='major_id']").append(option);
+				studentInfoContainer.append(option);
+				searchCourseInfo.append(option);
 			}
+			
 		}
 	})
 	

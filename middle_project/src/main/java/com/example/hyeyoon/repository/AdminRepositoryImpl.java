@@ -135,8 +135,8 @@ public class AdminRepositoryImpl implements AdminRepository{
 	}
 	
 	// 관리자 개설강의 관리 - 학기별 개설강의 전체 조회
-	public List<HashMap> getCourseListBySemester(String semester) {
-		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getCourseListBySemester", semester);
+	public List<HashMap> getCourseListBySemesterPaging(HashMap searchParams) {
+		List<HashMap> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.getCourseListBySemesterPaging", searchParams);
 	
 		return result;
 	}

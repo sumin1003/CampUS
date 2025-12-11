@@ -260,10 +260,6 @@
 							<div class="stat-label">전공</div>
 							<div class="stat-value">${totalMajor}개</div>
 						</div>
-						<!-- <div class="stat-course-card">
-							<div class="stat-label">전공선택</div>
-							<div class="stat-value">68개</div>
-						</div> -->
 						<div class="stat-course-card">
 							<div class="stat-label">교양</div>
 							<div class="stat-value">${totalGeneral}개</div>
@@ -299,24 +295,26 @@
 						<!-- 필터 영역 -->
 						<div class="filter-section">
 							<div class="filter-group">
-								<label>학과</label> <select class="form-select">
-									<option value="">전체</option>
+								<label>학과</label> 
+								<select class="form-select">
+									<!-- <option value="">전체</option>
 									<option value="computer">컴퓨터공학과</option>
 									<option value="electric">전자공학과</option>
 									<option value="mechanical">기계공학과</option>
-									<option value="business">경영학과</option>
+									<option value="business">경영학과</option> -->
 								</select>
 							</div>
 							<div class="filter-group">
-								<label>구분</label> <select class="form-select">
+								<label>구분</label> 
+								<select class="form-select">
 									<option value="">전체</option>
-									<option value="major-required">전공필수</option>
-									<option value="major-elective">전공선택</option>
+									<option value="major">전공</option>
 									<option value="general">교양</option>
 								</select>
 							</div>
 							<div class="filter-group">
-								<label>학년</label> <select class="form-select">
+								<label>학년</label> 
+								<select class="form-select">
 									<option value="">전체</option>
 									<option value="1">1학년</option>
 									<option value="2">2학년</option>
@@ -325,10 +323,15 @@
 								</select>
 							</div>
 							<div class="filter-group">
-								<label>검색</label> <input type="text" class="form-input"
+								<label>검색</label> 
+								<input type="text" class="form-input"
 									placeholder="강의명, 교수명, 강의코드">
 							</div>
-							<button class="btn btn-outline">초기화</button>
+							<div class="filter-group">
+								<button class="btn btn-primary">검색</button>
+								<button class="btn btn-outline">초기화</button>
+							</div>
+							
 						</div>
 
 						<!-- 강의 목록 테이블 -->
@@ -395,76 +398,14 @@
 											<button class="btn btn-sm btn-danger">삭제</button>
 										</td>
 									</tr>
-									<tr>
-										<td><input type="checkbox"></td>
-										<td>CS302</td>
-										<td>알고리즘</td>
-										<td>이교수</td>
-										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-primary">전공</span></td>
-										<td>3</td>
-										<td>38/45</td>
-										<td>화/목 11:00-12:30</td>
-										<td>공학관 205</td>
-										<td><span class="status-badge status-active">개설</span></td>
-										<td>
-											<button class="btn btn-sm btn-outline">수정</button>
-											<button class="btn btn-sm btn-danger">삭제</button>
-										</td>
-									</tr>
-									<tr>
-										<td><input type="checkbox"></td>
-										<td>CS303</td>
-										<td>웹프로그래밍</td>
-										<td>박교수</td>
-										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-primary">전공</span></td>
-										<td>3</td>
-										<td>42/50</td>
-										<td>월/금 14:00-15:30</td>
-										<td>정보관 401</td>
-										<td><span class="status-badge status-active">개설</span></td>
-										<td>
-											<button class="btn btn-sm btn-outline">수정</button>
-											<button class="btn btn-sm btn-danger">삭제</button>
-										</td>
-									</tr>
-									<tr>
-										<td><input type="checkbox"></td>
-										<td>CS304</td>
-										<td>인공지능</td>
-										<td>최교수</td>
-										<td>컴퓨터공학과</td>
-										<td><span class="badge badge-primary">전공</span></td>
-										<td>3</td>
-										<td>0/40</td>
-										<td>화/목 14:00-15:30</td>
-										<td>공학관 501</td>
-										<td><span class="status-badge status-pending">대기</span></td>
-										<td>
-											<button class="btn btn-sm btn-outline">수정</button>
-											<button class="btn btn-sm btn-danger">삭제</button>
-										</td>
-									</tr>
-									<tr>
-										<td><input type="checkbox"></td>
-										<td>GE101</td>
-										<td>대학영어</td>
-										<td>정교수</td>
-										<td>교양학부</td>
-										<td><span class="badge badge-tertiary">교양</span></td>
-										<td>2</td>
-										<td>50/50</td>
-										<td>수 13:00-14:50</td>
-										<td>인문관 201</td>
-										<td><span class="status-badge status-full">마감</span></td>
-										<td>
-											<button class="btn btn-sm btn-outline">수정</button>
-											<button class="btn btn-sm btn-danger">삭제</button>
-										</td>
-									</tr> -->
+									 -->
 								</tbody>
 							</table>
+						</div>
+						
+						<!-- 페이징 버튼 동적 생성 -->
+						<div id="coursePaging">
+						
 						</div>
 
 						<!-- 일괄 작업 버튼 -->
@@ -489,7 +430,7 @@
 									<div class="form-group">
 										<label>강의코드 <span class="required">*</span></label> 
 										<input
-											type="text" class="form-input" placeholder="예: CS301" autofocus
+											type="text" class="form-input" placeholder="예: CS301"
 											required>
 									</div>
 									<div class="form-group">

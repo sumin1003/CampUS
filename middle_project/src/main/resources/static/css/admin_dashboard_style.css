@@ -59,6 +59,22 @@
    border-radius: 8px;
  }
  
+ /* 페이지 쪽수 버튼 */
+ #coursePaging {
+ 	display: flex;
+ 	justify-content: center;
+ 	align-items: center; /* 세로축 기준으로 가운데 정렬 */
+ }
+ .pageBtn{
+ 	padding: 8px 10px 8px 10px;
+ 	border-radius: 5px;
+ 	background: transparent;
+ 	border: 1px solid var(--border);
+ 	margin: 5px;
+ 	color:var(--foreground);
+ 	
+ }
+ 
  
  /* Bar Chart - 가로 스크롤 버전 */
 .bar-chart-container {

@@ -31,6 +31,18 @@ public class AdminController {
     @Autowired
     private LoginService loginService;
     
+    
+    ///////////////////////////////////////////////////////////
+    
+    // 페이지 (관리자 대시보드 - 개설강의 페이징)
+    private int totalRecCount;		// 전체 레코드 수
+    private int pageTotalCount;		// 전체 페이지 수
+    private int countPerPage = 10;  // 한 페이지당 레코드 수
+    private int blockSize = 10;		// 화면 한 번에 보여줄 페이지 쪽수
+    
+    
+    ///////////////////////////////////////////////////////////
+    
 	
 	@RequestMapping("admin_dashboard")
 	public void setDashboard(HttpSession session, Model m) {
@@ -68,14 +80,20 @@ public class AdminController {
 		
 		
 		// 관리자 개설강의 관리 - 전체, 교양, 전공 총 수 조회 기본
-		HashMap totalCouseBySemester = adminService.getTotalCourseBySemester(currSemester);
-		m.addAttribute("totalCourse", totalCouseBySemester.get("TOTAL_COURSE"));
-		m.addAttribute("totalMajor", totalCouseBySemester.get("MAJOR"));
-		m.addAttribute("totalGeneral", totalCouseBySemester.get("GENERAL"));
+		HashMap totalCourseBySemester = adminService.getTotalCourseBySemester(currSemester);
+		
+		m.addAttribute("totalCourse", totalCourseBySemester.get("TOTAL_COURSE"));
+		m.addAttribute("totalMajor", totalCourseBySemester.get("MAJOR"));
+		m.addAttribute("totalGeneral", totalCourseBySemester.get("GENERAL"));
 		
 		
 		// 관리자 개설강의 관리 - 학기별 개설강의 전체 조회
-		List<HashMap> courseListBySemester = adminService.getCourseListBySemester(currSemester);
+		HashMap notSearchCourse = new HashMap();
+		notSearchCourse.put("semester", currSemester);
+		notSearchCourse.put("start", 1);
+		notSearchCourse.put("end", countPerPage);
+		
+		List<HashMap> courseListBySemester = adminService.getCourseListBySemesterPaging(notSearchCourse);
 		m.addAttribute("courseListBySemester", courseListBySemester);
 		
 		
@@ -168,7 +186,7 @@ public class AdminController {
 	// 개설강의 관리 - 개설강의 개수(전체, 전공, 교양) 조회
 	@GetMapping("getTotalCourseBySemester")
 	@ResponseBody
-	public HashMap getTotalCourseBySemester(String semester) {
+	public HashMap getTotalCourseBySemester(String semester, int page) {
 		
 		HashMap result = adminService.getTotalCourseBySemester(semester);
 		
@@ -176,12 +194,54 @@ public class AdminController {
 	}
 	
 	
-	// 개설강의 관리 - 학기별 개설강의 전체 조회
-	@GetMapping("getCourseListBySemester")
+	// 개설강의 관리 - 검색 + 전체 강의 조회
+	@GetMapping("getCourseListBySemesterPaging")
 	@ResponseBody
-	public List<HashMap> getCourseListBySemester(String semester) {
+	public HashMap<String, Object> getCourseListBySemesterPaging(String semester, int page,
+																 String major_id, String major_core, int member_ay, String searchDetail) {
 		
-		List<HashMap> result = adminService.getCourseListBySemester(semester);
+		int start = (page - 1) * countPerPage + 1;
+		int end = page * countPerPage;
+		
+		HashMap<String, Object> searchParams = new HashMap<>();
+		searchParams.put("semester", semester);
+		searchParams.put("start", semester);
+		searchParams.put("end", end);
+		searchParams.put("major_id", major_id);
+		searchParams.put("major_core", major_core);
+		searchParams.put("member_ay", member_ay);
+		searchParams.put("searchDetail", searchDetail);
+		
+		
+		// 목록 조회
+		List<HashMap> cList = adminService.getCourseListBySemesterPaging(searchParams);
+		
+		
+		// 전체 개수 가져오기
+		totalRecCount = adminService.getTotalCourse(semester);
+		
+		// 전체 페이지 수 계산
+		pageTotalCount = (int) Math.ceil((double) totalRecCount / countPerPage);
+		
+		// 플록 페이징 계산
+		int currentBlock = (int)Math.ceil((double)page / blockSize);
+		int startBlock = (currentBlock - 1) * blockSize + 1;
+		int endBlock = Math.min(currentBlock * blockSize, pageTotalCount);
+		
+		
+		// 리턴할 데이터 구성
+		HashMap<String, Object> result = new HashMap<>();
+		result.put("list", cList);
+		result.put("pageTotalCount", pageTotalCount);
+		result.put("totalRecCount", totalRecCount);
+		result.put("currentPage", page);
+		
+		
+		// 블록 페이징용 데이터 전달
+		result.put("startPage", startBlock);
+		result.put("endPage", endBlock);
+		result.put("hasPrev", startBlock > 1);  // 이전 블록이 있는지
+		result.put("hasNext", endBlock < pageTotalCount);  // 다음 블록이 있는지
 		
 		return result;
 		

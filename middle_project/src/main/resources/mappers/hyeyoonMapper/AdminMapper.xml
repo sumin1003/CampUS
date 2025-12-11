@@ -136,28 +136,63 @@
 	</select>
 	
 	
-	<!-- 개설강의 관리 - 학기별 전체 개설강의 조회 -->
-	<select id="getCourseListBySemester" parameterType="String" resultType="hashmap">
-		SELECT 
-			 ROWNUM						
-			 , O.COURSE_ID              COURSE_ID
-		     , C.COURSE_NAME            COURSE_NAME
-		     , M.MEMBER_NAME            PROFESSOR_NAME
-		     , MJ.MAJOR_NAME            MAJOR_NAME
-		     , C.MAJOR_CORE             MAJOR_CORE
-		     , C.COURSE_CREDIT          COURSE_CREDIT
-		     , NVL(EN.TOTAL_STUDENT, 0) TOTAL_STUDENT
-		     , O.OPEN_TIME              OPEN_TIME
-		     , O.OPEN_CLASSROOM         OPEN_CLASSROOM 
-		FROM OPEN_COURSE O
-		INNER JOIN COURSE C ON (O.COURSE_ID = C.COURSE_ID)
-		INNER JOIN MEMBER M ON (O.MEMBER_NUMBER = M.MEMBER_NUMBER)
-		INNER JOIN MAJOR MJ ON (C.MAJOR_ID = MJ.MAJOR_ID)
-		LEFT JOIN (SELECT OPEN_ID, COUNT(*) TOTAL_STUDENT 
-		            FROM ENROLLMENT
-		            GROUP BY OPEN_ID) EN ON(O.OPEN_ID = EN.OPEN_ID)
-		WHERE O.OPEN_SEMESTER = #{semester}
-		ORDER BY O.COURSE_ID
+	<!-- 개설강의 관리 - 학기별 전체 개설강의 조회(페이징) -->
+	<select id="getCourseListBySemesterPaging" parameterType="hashmap" resultType="hashmap">
+		SELECT * 
+		FROM ( SELECT 
+		             ROWNUM		  		RN
+		             , A.COURSE_ID 		COURSE_ID
+		             , A.COURSE_NAME 	COURSE_NAME
+		             , A.PROFESSOR_NAME PROFESSOR_NAME
+		             , A.MAJOR_NAME 	MAJOR_NAME
+		             , A.MAJOR_CORE 	MAJOR_CORE
+		             , A.COURSE_CREDIT 	COURSE_CREDIT
+		             , A.TOTAL_STUDENT 	TOTAL_STUDENT
+		             , A.OPEN_TIME 		OPEN_TIME
+		             , A.OPEN_CLASSROOM OPEN_CLASSROOM
+		        FROM ( SELECT 
+		                     O.COURSE_ID              	COURSE_ID
+		                     , C.COURSE_NAME            COURSE_NAME
+		                     , M.MEMBER_NAME            PROFESSOR_NAME
+		                     , MJ.MAJOR_NAME            MAJOR_NAME
+		                     , C.MAJOR_CORE             MAJOR_CORE
+		                     , C.COURSE_CREDIT          COURSE_CREDIT
+		                     , NVL(EN.TOTAL_STUDENT, 0) TOTAL_STUDENT
+		                     , O.OPEN_TIME              OPEN_TIME
+		                     , O.OPEN_CLASSROOM         OPEN_CLASSROOM 
+		                FROM OPEN_COURSE O
+		                INNER JOIN COURSE C ON O.COURSE_ID = C.COURSE_ID
+		                INNER JOIN MEMBER M ON O.MEMBER_NUMBER = M.MEMBER_NUMBER
+		                INNER JOIN MAJOR MJ ON C.MAJOR_ID = MJ.MAJOR_ID
+		                LEFT JOIN (
+		                    SELECT OPEN_ID, COUNT(*) AS TOTAL_STUDENT
+		                    FROM ENROLLMENT
+		                    GROUP BY OPEN_ID
+		                ) EN ON O.OPEN_ID = EN.OPEN_ID
+		                <where>
+		                	O.OPEN_SEMESTER = #{semester}
+		                	
+		                	<!-- 학과 필터 -->
+		                	<if test="major_id != null and major_id != ''">
+		                	 AND C.MAJOR_ID = #{major_id}
+		                	</if>
+		                	
+		                	<!-- 전공/교양 필터 -->
+		                	<if test="major_core != null and major_core != ''">
+		                	 AND C.MAJOR_CORE = #{major_core}
+		                	</if>
+		                	
+		                	<!-- 전공/교양 필터 -->
+		                	<if test="searchDetail != null and major_core != ''">
+		                	 AND (C.COURSE_NAME LIKE '%' || #{searchDetail} || '%'
+		                	 	OR M.MEMBER_NAME LIKE '%' || #{searchDetail} || '%'
+		                	 	OR C.COURSE_ID LIKE '%' || #{searchDetail} || '%')
+		                	</if>
+		                </where>
+		                ORDER BY O.COURSE_ID
+		        ) A
+		    )
+		    WHERE RN BETWEEN ${start} AND ${end}
 	</select>
 	
 	
