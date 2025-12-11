@@ -10,7 +10,7 @@
 		join OPEN_COURSE o on o.MEMBER_NUMBER = m.MEMBER_NUMBER
 		join COURSE c on c.COURSE_ID = o.COURSE_ID
 		join MAJOR j on c.MAJOR_ID = j.MAJOR_ID
-		where o.OPEN_SEMESTER = '2025-2'
+		where o.OPEN_SEMESTER = #{semester}
 		<if test="searchType != null">
 			and c.MAJOR_CORE like '${searchType}%'
 		</if>

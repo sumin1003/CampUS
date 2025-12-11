@@ -5,8 +5,9 @@ $(document).ready(function() {
 	let majorCore = $("#addCourseModal .form-select:first")
 	//강의코드 검색 input Tag
 	let searchCourseInput = $("input[placeholder='강의명으로 검색']")
-	//class-block 컬러 순서
-	let classBlockColorCnt = 0;
+	//// 각 timeTable 별로 color count 저장하는 Map
+	let timetableColorMap = {};
+	let timetableNameMap = {}
 
 	//강의 학과 선택 option disable 설정
 	majorSelect.prop("disabled", true);
@@ -102,9 +103,11 @@ $(document).ready(function() {
 		})
 	} //end of function selectCourseListAjax();
 
-	//강의 추가 모달 내부 '추가' 버튼 눌렀을 때 
+	//실제 시간표에 block이 생기는 버튼 눌렀을 때 
 	$("#addCourseModal").on('click', ".addClass", function(e) {
 		let isValid = true;
+		let selectedTimetable = $(".timetable-tab.active").text();
+		let selectedTimetableContainer = $(".timetable-container[data-timetableTitle='" + selectedTimetable + "']");
 
 		// classTime = 수 09:00~10:30/금 12:00~13:30
 		let classTime = $(this).parent().siblings().eq(0).children().eq(2).text().split("·")[0].trim();
@@ -128,10 +131,10 @@ $(document).ready(function() {
 			let timeConflictEnd = convertTime(classEndTime, classDayOfWeek);
 
 			//현재 추가되어 있는 시간표 block 개수 만큼 중복체크 반복문
-			const divCount = document.querySelectorAll('.time_conflict_check div').length;
+			const divCount = selectedTimetableContainer.find('.time_conflict_check div').length;
 			for (let i = 0; i < divCount; i++) {
-				let registeredClassStartTime = $('.time_conflict_check div').eq(i).children().eq(0).text()
-				let registeredClassEndTime = $('.time_conflict_check div').eq(i).children().eq(1).text()
+				let registeredClassStartTime = selectedTimetableContainer.find('.time_conflict_check div').eq(i).children().eq(0).text()
+				let registeredClassEndTime = selectedTimetableContainer.find('.time_conflict_check div').eq(i).children().eq(1).text()
 				//시간표 충돌 체크
 				if (
 					(timeConflictStart >= registeredClassStartTime && timeConflictStart < registeredClassEndTime)
@@ -146,7 +149,7 @@ $(document).ready(function() {
 
 		//충돌 체크 확인 후 충돌 안 되면 classTimeDate Index 마다 시간표에 classBox 추가 
 		if (isValid) {
-			let classBlockColor = ColorGenerator();
+			let classBlockColor = ColorGenerator(selectedTimetable);
 			classTimeDate.forEach(function(classTimeDate) {
 
 				//수업 요일
@@ -168,7 +171,7 @@ $(document).ready(function() {
 										<div class="class-room">`+ classRoom + `</div>
 										<span style="display: none">`+ classID + `</span>
 									</div>`
-				$("." + classDayOfWeek + "").append(classBlock);
+				selectedTimetableContainer.find("." + classDayOfWeek + "").append(classBlock);
 
 				//시간 충돌 확인 용 시간 span 추가
 				let timeConflictStart = convertTime(classStartTime, classDayOfWeek);
@@ -179,7 +182,7 @@ $(document).ready(function() {
 										<span>`+ timeConflictEnd + `</span>
 										<span style="display: none">`+ classID + `</span>
 									</div>`
-				$(".time_conflict_check").append(timeConflictContainer);
+				selectedTimetableContainer.find(".time_conflict_check").append(timeConflictContainer);
 			}) //end of 시간표 block 추가
 
 			//시간표 table 오른쪽 강의 내역 List 추가
@@ -194,7 +197,7 @@ $(document).ready(function() {
 										<button class="btn btn-sm btn-danger">삭제</button>
 									</div>
 								</div>`
-			$(".category-list").append(classListContainer);
+			selectedTimetableContainer.find(".category-list").append(classListContainer);
 
 			//시간표 추가 성공 모달 active
 			document.getElementById('timeAddModal').classList.add('active')
@@ -206,51 +209,87 @@ $(document).ready(function() {
 			//추가 버튼에 focus되어 있는 것 삭제
 			document.activeElement.blur()
 		}
-
-
-
 	}); //end of 강의 추가 기능
 
 	//강의 삭제 기능
-	$(".category-list").on("click", "button", function() {
+	$(".container").on("click", ".category-list button", function() {
+		let selectedTimetable = $(".timetable-tab.active").text();
+		let selectedTimetableContainer = $(".timetable-container[data-timetableTitle='" + selectedTimetable + "']");
 		let courseID = $(this).parent().siblings().eq(0).children().eq(2).text();
 		//시간표에서 block 삭제
-		$(".timetable span:contains(" + courseID + ")").parent().remove();
+		selectedTimetableContainer.find(".timetable span:contains(" + courseID + ")").parent().remove();
 
 		//시간표 충돌 방지 span 삭제
-		$(".time_conflict_check span:contains(" + courseID + ")").parent().remove();
+		selectedTimetableContainer.find(".time_conflict_check span:contains(" + courseID + ")").parent().remove();
 
 		//강의 리스트에서 해당 강의 list 삭제
-		$(".category-info span:contains(" + courseID + ")").parent().parent().remove();
+		selectedTimetableContainer.find(".category-info span:contains(" + courseID + ")").parent().parent().remove();
 	})
 
 	//새 시간표 만들기 생성 버튼
 	$("button[type='submit']").click(function(event) {
 		event.preventDefault();
 		let timetableName = $("#timetableName").val();
-		let timetableTab = '<div class="timetable-tab">' + timetableName + '</div>';
+		
+		//시간표 이름 공백 체크
 		if (timetableName.trim() == "") {
 			alert("시간표 이름을 입력해주세요")
 			return;
 		}
+
+		//시간표 이름 중복 체크
+		for (let i = 0; i < $(".timetable-tab").length; i++) {
+			if (timetableName == $(".timetable-tab").eq(i).text()) {
+				timetableName = timetableName + "_New"
+				//salert(timetableName)
+			}
+		}
+		
+		let timetableTab =
+					"<div class='timetable-tab'>" + timetableName + "</div>";
+					
 		$(".timetable-tabs").append(timetableTab);
 		$("#timetableName").val("");
 		$("#newTimetableModal").removeClass("active");
-		$(".container").append(newTimeTable);
+		$(".container").append(timetableDIV(timetableName));
+		
+		//새롭게 만든 timetable로 자동 선택
+		//timetable 선택 버튼 활성화
+		$(".timetable-tab").removeClass("active");
+		$(".timetable-tab:contains('"+timetableName+"')").addClass("active");
+
+		//선택한 timetable만 보여주기
+		$(".timetable-container").attr("hidden", true);
+		$(".timetable-container[data-timetableTitle='" + timetableName + "']").attr("hidden", false);
 	})
 
 	//새롭게 추가 된 시간표 제목 클릭시 해당 시간표 보여주기
-
 	$(document).on("click", ".timetable-tab", function() {
-		alert($(this).text());
+		let timetableTitle = $(this).text();
+		//timetable 선택 버튼 활성화
+		$(".timetable-tab").removeClass("active");
+		$(this).addClass("active");
+
+		//선택한 timetable만 보여주기
+		$(".timetable-container").attr("hidden", true);
+		$(".timetable-container[data-timetableTitle='" + timetableTitle + "']").attr("hidden", false);
+
 	})
 
 
-
-
-
-
-
+	//시간표 추가 성공 모달에서 엔터키 입력시 모달 닫기
+	$(document).on("keydown", function(e) {
+		if ($("#timeAddModal").hasClass("active")) {
+			if (e.key === "Enter") {
+				$("#timeAddModal .btn-primary").click();
+			}
+		}
+		if ($("#timeConflictModal").hasClass("active")) {
+			if (e.key === "Enter") {
+				$("#timeConflictModal .btn-primary").click();
+			}
+		}
+	});
 
 	//강의 시간 09:00 -> 540분으로 바꾸기 
 	function convertTime(time, classDayOfWeek) {
@@ -270,9 +309,13 @@ $(document).ready(function() {
 	}
 
 	//clasBlock 색상 부여 함수
-	function ColorGenerator() {
-
-		classBlockColorCnt++
+	function ColorGenerator(selectedTimetable) {
+		//1안, 2안, 3안 뭐 이딴식으로 넘어올거 아니야
+		if (!(timetableColorMap[selectedTimetable])) {
+			timetableColorMap[selectedTimetable] = 0;
+		}
+		timetableColorMap[selectedTimetable]++;
+		let classBlockColorCnt = timetableColorMap[selectedTimetable];
 		let classBlockColor = "";
 
 		//순서에 따른 컬러 부여
@@ -293,117 +336,104 @@ $(document).ready(function() {
 		return classBlockColor;
 	}
 
-
-	//시간표 추가 성공 모달에서 엔터키 입력시 모달 닫기
-	$(document).on("keydown", function(e) {
-		if ($("#timeAddModal").hasClass("active")) {
-			if (e.key === "Enter") {
-				$("#timeAddModal .btn-primary").click();
-			}
-		}
-		if ($("#timeConflictModal").hasClass("active")) {
-			if (e.key === "Enter") {
-				$("#timeConflictModal .btn-primary").click();
-			}
-		}
-	});
-
-	let newTimeTable = `
-			<div class="timetable-container" style="display: none;">
-					<div class="timetable-wrapper">
-						<table class="timetable">
-							<thead>
-								<tr>
-									<th style="width: 80px;">시간</th>
-									<th>월</th>
-									<th>화</th>
-									<th>수</th>
-									<th>목</th>
-									<th>금</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="time-cell">09:00</td>
-									<td class="월"></td>
-									<td class="화"></td>
-									<td class="수"></td>
-									<td class="목"></td>
-									<td class="금"></td>
-								</tr>
-								<tr>
-									<td class="time-cell">10:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">11:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">12:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">13:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">14:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">15:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">16:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-								<tr>
-									<td class="time-cell">17:00</td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-									<td></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					<div class="course_list card mb-4 card-body">
-						<div class="category-list">
-						</div>
-					</div>
-					<div class="time_conflict_check" style="display: none"></div>
-				</div>
-	`
+	function timetableDIV(timetableName) {
+		let newTimeTable = `
+						<div hidden class="timetable-container" data-timetableTitle="`+ timetableName + `">
+							<div class="timetable-wrapper">
+								<table class="timetable">
+									<thead>
+										<tr>
+											<th style="width: 80px;">시간</th>
+											<th>월</th>
+											<th>화</th>
+											<th>수</th>
+											<th>목</th>
+											<th>금</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td class="time-cell">09:00</td>
+											<td class="월"></td>
+											<td class="화"></td>
+											<td class="수"></td>
+											<td class="목"></td>
+											<td class="금"></td>
+										</tr>
+										<tr>
+											<td class="time-cell">10:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">11:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">12:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">13:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">14:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">15:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">16:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+										<tr>
+											<td class="time-cell">17:00</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<div class="course_list card mb-4 card-body">
+								<div class="category-list">
+								</div>
+							</div>
+							<div class="time_conflict_check" style="display: none"></div>
+						</div>`
+		return newTimeTable;
+	}
 
 })

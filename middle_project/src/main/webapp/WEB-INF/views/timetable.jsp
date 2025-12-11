@@ -34,10 +34,10 @@
 			</div>
 
 			<div class="timetable-tabs">
-				<div class="timetable-tab">2025-2학기</div>
+				<div class="timetable-tab active">2025-2학기</div>
 			</div>
-			
-			<div class="timetable-container">
+
+			<div class="timetable-container" data-timetableTitle="2025-2학기">
 				<div class="timetable-wrapper">
 					<table class="timetable">
 						<thead>
@@ -127,12 +127,11 @@
 					</table>
 				</div>
 				<div class="course_list card mb-4 card-body">
-					<div class="category-list">
-					</div>
+					<div class="category-list"></div>
 				</div>
 				<div class="time_conflict_check" style="display: none"></div>
 			</div>
-			
+
 		</div>
 	</main>
 
