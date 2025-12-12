@@ -1,6 +1,7 @@
 package com.example.joohyun.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -9,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.hyeyoon.repository.FriendsRepository;
 import com.example.hyeyoon.service.ChatMessageService;
+import com.example.joohyun.domain.CommentsVO;
 import com.example.joohyun.domain.MemberVO;
+import com.example.joohyun.domain.PostVO;
 import com.example.joohyun.domain.SnsVO;
 import com.example.joohyun.repository.MemberRepository;
 import com.example.joohyun.repository.SnsRepository;
@@ -214,4 +217,78 @@ public class MemberServiceImpl implements MemberService {
             throw new RuntimeException("회원 탈퇴 처리 중 오류가 발생했습니다.", e);
         }
     }
+        
+    // ========================================
+    // ⭐ 내 활동 조회 관련 메서드 구현
+    // ========================================
+    
+    // 내가 쓴 게시글 목록 조회
+    @Override
+    public List<Map<String, Object>> getMyposts(Integer memberNumber){
+    	log.info("회원 {} 의 게시글 목록 조회 시작", memberNumber);
+    	
+    	List<Map<String, Object>> posts = memberRepository.getMyPosts(memberNumber);
+    	
+    	log.info("회원 {} 의 게시글 {}건 조회 완료", memberNumber, posts.size());
+    	
+    	return posts;
+
+    }
+    
+    // 내가 쓴 게시글 단일 삭제
+    @Override
+    public void deletePostById(Integer postId) {
+    	log.info("회원 {} 의 게시글 단일 삭제", postId);
+    	
+    	PostVO post = memberRepository.findPostById(postId);
+    	
+    	if (post == null) {
+    		throw new IllegalArgumentException("존재하지 않는 게시글입니다:" + postId);
+    	}
+    	memberRepository.deletePostById(postId);
+    }
+    
+    // 내가 쓴 게시글 다중 삭제
+    @Override
+    public void deleteSelectedPosts(List<Integer> postIdList) {
+        log.info("게시글 다중 삭제 요청: {}", postIdList);
+
+        if (postIdList == null || postIdList.isEmpty()) {
+            throw new IllegalArgumentException("삭제할 게시글이 없습니다.");
+        }
+
+        memberRepository.deleteSelectedPosts(postIdList);
+    }
+    
+    // 내가 쓴 댓글 목록 조회
+    @Override
+    public List<Map<String, Object>> getMyComments(Integer memberNumber) {
+        return memberRepository.getMyComments(memberNumber);
+    }
+    
+    // 내가 쓴 댓글 단일 삭제
+    @Override
+    public void deleteCommentById(Integer commentsId) {
+        log.info("댓글 단일 삭제 요청: {}", commentsId);
+
+        CommentsVO comment = memberRepository.findCommentById(commentsId);
+        if (comment == null) {
+            throw new IllegalArgumentException("존재하지 않는 댓글입니다: " + commentsId);
+        }
+
+        memberRepository.deleteCommentById(commentsId);
+    }
+    
+    // 내가 쓴 댓글 다중 삭제
+    @Override
+    public void deleteSelectedComments(List<Integer> commentsIdList) {
+        log.info("댓글 다중 삭제 요청: {}", commentsIdList);
+
+        if (commentsIdList == null || commentsIdList.isEmpty()) {
+            throw new IllegalArgumentException("삭제할 댓글이 없습니다.");
+        }
+
+        memberRepository.deleteSelectedComments(commentsIdList);
+    }
+
 }
