@@ -1,5 +1,6 @@
 package com.example.minwoong.controll;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,12 +84,18 @@ public class MinwoongTimetableController {
 		if (searchKey != null && searchKey.trim().isEmpty()) {
 			searchKey = null;
 		}
-
+		
+		LocalDate today = LocalDate.now();
+		int year = today.getYear();
+		int sem = (today.getMonthValue() < 9) ? 1: 2;
+		
+		String semester = year + "-" + sem;
 		// log.info(searchType+":"+searchMajor+":" + searchKey);
 		hm.put("searchType", searchType);
 		hm.put("searchMajor", searchMajor);
 		hm.put("searchKey", searchKey);
-
+		hm.put("semester", semester);
+		
 		List<HashMap> cList = timetableService.selectCourseList(hm);
 
 		return cList;

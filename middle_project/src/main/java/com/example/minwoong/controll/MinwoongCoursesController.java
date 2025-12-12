@@ -51,59 +51,52 @@ public class MinwoongCoursesController {
 		m.addAttribute("member_password", member.getMember_password());
 		m.addAttribute("major_id", member.getMajor_id());
 		m.addAttribute("member_ay", member.getMember_ay());
-
-		List<HashMap> cList = service.getCoursesList();
-		int pageNum = cList.size() / 12 + 1;
-		m.addAttribute("coursesList", cList);
-		m.addAttribute("pageNum", pageNum);
-		m.addAttribute("category", "none");
+		
+		HashMap hm = service.selectSemesters();
+		m.addAttribute("semesterMap", hm);
 		return "/courses";
 	}
 
-	@GetMapping("/selectCoursesByKeyword")
+	@GetMapping("/selectCourses")
 	@ResponseBody
-	public List<HashMap> searchCoursesByKeyword(@RequestParam(required = false) String searchType,
-			@RequestParam(required = false) String searchKey, @RequestParam(required = false) Integer pageNum) {
-		// 첫 강의조회 페이지에서 null 값이 아닌 공백으로 넘어와서 null 값으로 전환
-		if (searchType.equals("")) {
+	public List<HashMap> selectCourses(String searchType, String searchKey, Integer pageNum, String semester) {
+		if (pageNum == null) {
+			pageNum = 1;
+		}
+		if ("default".equals(searchType)) {
 			searchType = null;
 		}
-		if (searchKey.equals("")) {
+		if ("default".equals(searchKey)) {
 			searchKey = null;
 		}
-
-		List<HashMap> cList = null;
-
-		// 키워드 검색 + 페이지 선택 시
-		if (pageNum != null & searchType != null & searchKey != null) {
-
-			// 선택한 페이지에서 필요한 게시물 번호 EX) 2번 페이지 선택 시 13~24번
-			int startRowNum = (pageNum - 1) * 12 + 1;
-			;
-			int endRowNum = (pageNum) * 12;
-
-			HashMap hm = new HashMap();
-			hm.put(searchType, searchKey);
-			cList = service.getCoursesList(startRowNum, endRowNum, hm);
-			// log.info("[[[{키워드 + 페이징 : " +cList.toString());
-			// log.info("[[[{키워드 + 페이징 : " +cList.size());
+		if ("default".equals(semester)) {
+			semester = null;
 		}
-
-		// 강의조회 전체보기 + 페이지 선택 시
-		else if (pageNum != null) {
-			int startRowNum = (pageNum - 1) * 12 + 1;
-			;
-			int endRowNum = (pageNum) * 12;
-			cList = service.getCoursesList(startRowNum, endRowNum);
-		}
-
-		// 키워드 검색 시
-		else if (searchType != null & searchKey != null) {
-			HashMap hm = new HashMap();
-			hm.put(searchType, searchKey);
-			cList = service.getCoursesList(hm);
-		}
+		//log.info(searchKey);
+		//log.info(searchType);
+		//log.info(""+pageNum);
+		HashMap hm = new HashMap();
+		hm.put(searchType, searchKey);
+		hm.put("pageNum", pageNum);
+		hm.put("semester", semester);
+		
+		List<HashMap> cList = service.selectCourses(hm);
+		
 
 		return cList;
+	}
+	
+	@GetMapping("/paging")
+	@ResponseBody
+	public Integer paging (String searchType, String searchKey, String semester) {
+		HashMap hm = new HashMap();
+		if ("default".equals(semester)) {
+			semester = null;
+		}
+		hm.put(searchType, searchKey);
+		hm.put("semester", semester);
+		Integer pageNum = service.paging(hm);
+		return pageNum;
+		
 	}
 }

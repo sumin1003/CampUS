@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="/css/timetable_style.css">
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.js"></script>
 <script src="/js/minwoongJS/timetable.js"></script>
 </head>
 <body>
@@ -25,6 +27,8 @@
 					<p class="page-description">나의 시간표 관리</p>
 				</div>
 				<div class="timetable-actions">
+					<button class="btn btn-outline" id="downloadTimetable">시간표
+						다운로드</button>
 					<button class="btn btn-outline"
 						onclick="document.getElementById('newTimetableModal').classList.add('active')">+
 						새 시간표</button>
@@ -35,10 +39,10 @@
 			</div>
 
 			<div class="timetable-tabs">
-				<div class="timetable-tab">2025-2학기</div>
+				<div class="timetable-tab active">2025-2학기</div>
 			</div>
 
-			<div class="timetable-container">
+			<div class="timetable-container" data-timetableTitle="2025-2학기">
 				<div class="timetable-wrapper">
 					<table class="timetable">
 						<thead>
@@ -128,12 +132,11 @@
 					</table>
 				</div>
 				<div class="course_list card mb-4 card-body">
-					<div class="category-list">
-					</div>
+					<div class="category-list"></div>
 				</div>
-				<!-- --------------------------------------------------------------------------------------------------------------- -->
 				<div class="time_conflict_check" style="display: none"></div>
 			</div>
+
 		</div>
 	</main>
 
@@ -144,14 +147,6 @@
 				<h3 class="modal-title">새 시간표 만들기</h3>
 			</div>
 			<form>
-				<div class="form-group">
-					<label class="form-label" for="semester">학기 선택</label> <select
-						id="semester" class="form-select">
-						<option value="">학기를 선택하세요</option>
-						<option value="2024-1">2024-1학기</option>
-						<option value="2024-2">2024-2학기</option>
-					</select>
-				</div>
 				<div class="form-group">
 					<label class="form-label" for="timetableName">시간표 이름</label> <input
 						type="text" id="timetableName" class="form-input"

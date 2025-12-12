@@ -18,23 +18,31 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 	private MinwoongCoursesRepository repo;
 
 	@Override
-	public List<HashMap> getCoursesList() {
-		List<HashMap> cList = repo.getCoursesList();
-		//log.info("[[[[[[[[[[[[[[[[[강의 목록 조회 List : "+cList.toString());
-		return cList;
-	}
-	
-	public List<HashMap> getCoursesList(HashMap hm) {
-		return repo.getCoursesList(hm);
+	public List<HashMap> selectCourses(HashMap hm) {
+		return repo.selectCourses(hm);
 	}
 
 	@Override
-	public List<HashMap> getCoursesList(Integer startRowNum, Integer endRowNum) {
-		return repo.getCoursesList(startRowNum, endRowNum);
+	public Integer paging(HashMap hm) {
+		Integer listSize = repo.paging(hm);
+		Integer pageNum = (listSize + 11) / 12;
+
+		log.info("페이지 수 : " +pageNum);
+		return pageNum;
 	}
 
 	@Override
-	public List<HashMap> getCoursesList(Integer startRowNum, Integer endRowNum, HashMap hm) {
-		return repo.getCoursesList(startRowNum, endRowNum, hm);
+	public HashMap selectSemesters() {
+		List<String> sList = repo.selectSemesters();
+		HashMap hm = new HashMap();
+		for (int i=0 ; i<sList.size() ; i++) {
+			String[] semesterParts = sList.get(i).split("-");
+			String semesterFull = semesterParts[0] +"년 " + semesterParts[1] + "학기";
+			hm.put(sList.get(i), semesterFull);
+		}
+		
+		
+		return hm;
 	}
+
 }
