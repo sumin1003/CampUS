@@ -19,17 +19,108 @@ $(document).ready(function() {
 		if (searchKey == "") {
 			alert("키워드를 입력해주세요"); return;
 		}
-
 		let param = {
 			searchType: searchType
 			, searchKey: searchKey
 		}
-		selectCourses(param);
-		paging(param);
 
-		$("div[class='grid grid-2']").attr("data-searchtype", searchType)
-		$("div[class='grid grid-2']").attr("data-searchkey", searchKey)
+		selectCourses(param, function(result) {
+			if (result == "no content") {
+				alert("조회된 강의가 없습니다")
+				return; // 뒤에 코드 실행 안 함
+			}
+
+			paging(param);
+
+			$("div[class='grid grid-2']").attr("data-searchtype", searchType)
+			$("div[class='grid grid-2']").attr("data-searchkey", searchKey)
+		});
+
+
 	});
+
+	//페이지 숫자 선택 시 
+	$(".pagination").on("click", ".page-btn", function(event) {
+		event.preventDefault();
+		//화살표 버튼 이벤트 제외
+		if ($(this).text() == "<" || $(this).text() == ">") {
+			return;
+		}
+		let pageNum = $(this).text();
+
+		let param = {
+			searchType: $("div[class='grid grid-2']").attr("data-searchtype")
+			, searchKey: $("div[class='grid grid-2']").attr("data-searchkey")
+			, pageNum: pageNum
+		}
+		selectCourses(param);
+		$(".pagination a").removeClass("active");
+		if (pageNum >= 10) {
+			pageNum = pageNum % 10
+			if (pageNum == 0) {
+				pageNum = 10;
+			}
+		}
+		$(".pagination a").eq(pageNum).addClass("active");
+
+	})
+
+	// paging > 선택 시 (다음페이지) 
+	$(".pagination").on("click", ".page-btn:contains('>')", function(event) {
+		event.preventDefault();
+		
+		let maxPageNum = $("div[class='grid grid-2']").attr("data-maxPageNum");
+		let lastPageNum = Number($(".page-btn").eq(10).text());
+
+		if ($(".page-btn").length == 12) {
+			let param = {
+				searchType: $("div[class='grid grid-2']").attr("data-searchtype")
+				, searchKey: $("div[class='grid grid-2']").attr("data-searchkey")
+				, pageNum: Number(lastPageNum) + 1
+			}
+
+			selectCourses(param);
+
+			let paginationContainer = ""
+			paginationContainer += `<a href="#" class="page-btn">&lt</a>`;
+			for (let i = 1 + lastPageNum; i <= maxPageNum; i++) {
+				if (i <= lastPageNum + 10) {
+					paginationContainer += `<a href="#" class="page-btn">` + i + `</a>`
+				}
+			}
+			paginationContainer += `	<a href="#" class="page-btn">&gt</a>`;
+			$(".pagination").empty();
+			$(".pagination").append(paginationContainer);
+			$(".pagination a").eq(1).addClass("active");
+		}
+	})
+	// paging < 선택 시 (이전페이지) 
+	$(".pagination").on("click", ".page-btn:contains('<')", function(event) {
+		event.preventDefault();
+		let firstPageNum = $(".page-btn").eq(1).text();
+		if (firstPageNum == 1) {
+			return;
+		}
+		let param = {
+			searchType: $("div[class='grid grid-2']").attr("data-searchtype")
+			, searchKey: $("div[class='grid grid-2']").attr("data-searchkey")
+			, pageNum: Number(firstPageNum) - 1
+		}
+		selectCourses(param);
+
+		//firstPageNum = 21 (11~20) / 11  (>)
+		let paginationContainer = ""
+		paginationContainer += `<a href="#" class="page-btn">&lt</a>`;
+		for (let i = firstPageNum - 10; i <= firstPageNum - 1; i++) {
+			paginationContainer += `<a href="#" class="page-btn">` + i + `</a>`
+
+		}
+		paginationContainer += `	<a href="#" class="page-btn">&gt</a>`;
+		$(".pagination").empty();
+		$(".pagination").append(paginationContainer);
+		$(".pagination a").eq(10).addClass("active");
+
+	})
 
 	//페이징 구현
 	function paging(param) {
@@ -37,49 +128,35 @@ $(document).ready(function() {
 			type: 'get'
 			, url: '/paging'
 			, data: param
-			, success: function(pageNum) {
+			, success: function(maxPageNum) {
 				let paginationContainer = ""
 				paginationContainer += `<a href="#" class="page-btn">&lt</a>`;
-				for (let i = 1; i <= 10; i++) {
-					paginationContainer += `<a href="#" class="page-btn">` + i + `</a>`
+				for (let i = 1; i <= maxPageNum; i++) {
+					if (i <= 10) {
+						paginationContainer += `<a href="#" class="page-btn">` + i + `</a>`
+					}
 				}
 				paginationContainer += `	<a href="#" class="page-btn">&gt</a>`;
 				$(".pagination").empty();
 				$(".pagination").append(paginationContainer);
 				$(".pagination a").eq(1).addClass("active");
-				$("div[class='grid grid-2']").attr("data-pageNum", pageNum)
+				$("div[class='grid grid-2']").attr("data-maxPageNum", maxPageNum)
 			}
 		})
 	}
 
-	//페이지 숫자 선택 시 
-	$(".pagination").on("click", ".page-btn", function(event) {
-		event.preventDefault();
-		if ($(this).text() == "<" || $(this).text() == ">") {
-			return;
-		}
-		let pageNum = $(this).text();
-		let param = {
-			searchType: $("div[class='grid grid-2']").attr("data-searchtype")
-			, searchKey: $("div[class='grid grid-2']").attr("data-searchkey")
-			, pageNum : pageNum
-		}
-		selectCourses(param);
-		$(".pagination a").removeClass("active");
-		$(".pagination a").eq(pageNum).addClass("active");
-		
-	})
-	
-	//화살표 선택 시 
-
-	//
-	function selectCourses(param) {
-		console.log(param);
+	//각 페이지별 강의 List
+	function selectCourses(param, callback) {
+		//console.log(param);
 		$.ajax({
 			type: 'get'
 			, url: '/selectCourses'
 			, data: param
 			, success: function(result) {
+				if (result.length == 0) {
+					if (callback) callback("no content");
+					return;
+				}
 				$("div[class='grid grid-2']").empty();
 				result.forEach(function(cList) {
 					let courseCardContainer = `
@@ -119,10 +196,12 @@ $(document).ready(function() {
 								상세보기</button>
 						</div>`
 					$("div[class='grid grid-2']").append(courseCardContainer);
-					//전공, 교양 CSS 강제 활성화
-					majorCoreCSS();
+
 				})
+				//전공, 교양 CSS 강제 활성화
+				majorCoreCSS();
 			}
+
 		})
 	}
 
