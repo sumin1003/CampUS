@@ -136,16 +136,17 @@
 	<select id="getCourseListBySemesterPaging" parameterType="hashmap" resultType="hashmap">
 		SELECT * 
 		FROM ( SELECT 
-		             ROWNUM		  		RN
-		             , A.COURSE_ID 		COURSE_ID
-		             , A.COURSE_NAME 	COURSE_NAME
-		             , A.PROFESSOR_NAME PROFESSOR_NAME
-		             , A.MAJOR_NAME 	MAJOR_NAME
-		             , A.MAJOR_CORE 	MAJOR_CORE
-		             , A.COURSE_CREDIT 	COURSE_CREDIT
-		             , A.TOTAL_STUDENT 	TOTAL_STUDENT
-		             , A.OPEN_TIME 		OPEN_TIME
-		             , A.OPEN_CLASSROOM OPEN_CLASSROOM
+		             ROWNUM		  			RN
+		             , A.COURSE_ID 			COURSE_ID
+		             , A.COURSE_NAME 		COURSE_NAME
+		             , A.PROFESSOR_NAME 	PROFESSOR_NAME
+		             , A.MAJOR_NAME 		MAJOR_NAME
+		             , A.MAJOR_CORE 		MAJOR_CORE
+		             , A.COURSE_CREDIT 		COURSE_CREDIT
+		             , A.TOTAL_STUDENT 		TOTAL_STUDENT
+		             , A.OPEN_TIME 			OPEN_TIME
+		             , A.OPEN_CLASSROOM 	OPEN_CLASSROOM
+		             , A.OPEN_TOTAL_STUDENT OPEN_TOTAL_STUDENT
 		        FROM ( SELECT 
 		                     O.COURSE_ID              	COURSE_ID
 		                     , C.COURSE_NAME            COURSE_NAME
@@ -156,6 +157,7 @@
 		                     , NVL(EN.TOTAL_STUDENT, 0) TOTAL_STUDENT
 		                     , O.OPEN_TIME              OPEN_TIME
 		                     , O.OPEN_CLASSROOM         OPEN_CLASSROOM 
+		                     , O.OPEN_TOTAL_STUDENT 	OPEN_TOTAL_STUDENT
 		                FROM OPEN_COURSE O
 		                INNER JOIN COURSE C ON O.COURSE_ID = C.COURSE_ID
 		                INNER JOIN MEMBER M ON O.MEMBER_NUMBER = M.MEMBER_NUMBER

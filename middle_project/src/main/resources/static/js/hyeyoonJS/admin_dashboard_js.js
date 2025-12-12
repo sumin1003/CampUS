@@ -107,6 +107,8 @@ function createAlarm(alarmId, dataKey) {
 			isAtt = item.ATTEND_CONDITION;
 		}
 		
+		let webPath = item.FILE_SAVEPATH.replace(/\\/g, "/");
+		
 		let div = '<div class="approval-item attendanceAlarm">';
 			  div += 	'<div class="approval-header">';
 			  div += 		'<div class="approval-info">';
@@ -120,12 +122,13 @@ function createAlarm(alarmId, dataKey) {
 			  div +=	'<div class="approval-reason">';
 			  div +=		'<strong>사유:</strong> '+item.FILE_REASON;
 			  div +=	'</div>';
-			  div +=	'<div class="document-preview">📄 '+item.FILE_ORIGIN+'</div>';
+			  div +=	'<a href="'+webPath+'" class="document-preview" download="'+item.FILE_ORIGIN+'">📄 '+item.FILE_ORIGIN+'</a>';
 			  div += 	'<div class="approval-actions" style="margin-top: 16px;">';
 			  div += 		'<button class="btn btn-primary">승인</button>';
 			  div +=		'<button class="btn btn-outline">반려</button>';
 			  div += 	'</div>';
 			  div += '</div>';
+			  
 			  
 		container.append(div);
 	});
@@ -185,7 +188,7 @@ function renderCourseTable(list) {
 					<td>${a.MAJOR_NAME}</td>
 					<td>${major_core}</td>
 					<td>${a.COURSE_CREDIT}</td>
-					<td>${a.TOTAL_STUDENT}/50</td>
+					<td>${a.TOTAL_STUDENT}/${a.OPEN_TOTAL_STUDENT}</td>
 					<td>${a.OPEN_TIME}</td>
 					<td>${a.OPEN_CLASSROOM}</td>
 					<td>
@@ -256,6 +259,11 @@ function renderPaging(pagingData, selectedSemester) {
 // 화면 로딩
 $(function() {
 	
+	// 출결 증빙서류 보기
+	/*$(document).on("click", ".attendanceAlarm .document-preview", function() {
+		alert("FJK");
+	})*/
+	
 	// 출결 승인 버튼
 	$(document).on("click", ".attendanceAlarm .approval-actions .btn-primary", function() {
 
@@ -290,7 +298,7 @@ $(function() {
 					let totalAllow = $(".main-content div.stat-value:eq(1)").text();
 					$(".main-content div.stat-value:eq(1)").text(totalAllow-1);
 
-					alert("출결 승인이 정상적으로 처리되었습니다.");
+					alert("출결 승인 처리가 정상적으로 처리되었습니다.");
 				}
 				else {
 					alert("다시 시도해 주세요");
@@ -338,7 +346,7 @@ $(function() {
 					$(".main-content div.stat-value:eq(1)").text(totalAllow-1);
 					
 					
-					alert("출결 승인이 정상적으로 처리되었습니다.");
+					alert("출결 반려 처리가 정상적으로 처리되었습니다.");
 				}
 				else {
 					alert("다시 시도해 주세요");
@@ -517,7 +525,7 @@ $(function() {
 			, success: function(result) {
 				console.log(result);
 				if(!result.list || result.list.length === 0) {
-					alert("존재하지 않는 강의입니다.");
+					alert("검색된 강의가 없습니다.");
 					return false;
 				}
 				
