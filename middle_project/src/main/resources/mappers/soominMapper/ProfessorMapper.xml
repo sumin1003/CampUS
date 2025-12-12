@@ -58,15 +58,18 @@
 	</select>
 	
 	<resultMap id="StudentsScoreResultMap" type="com.example.soomin.domain.ProfessorDashboardVO">
-        <result column="memberNumber" property="memberNumber"/>
-        <result column="memberName" property="memberName"/>
-        <result column="enrollId" property="enrollId"/>
-        
-        <result column="midTest" property="midTest"/>
-        <result column="finalTest" property="finalTest"/>
-        <result column="task" property="task"/>
-        
-        </resultMap>
+      	<id column="attendId" property="attendId"/>
+	    <result column="enrollId" property="enrollId"/>
+	    <result column="attendDate" property="attendDate"/>
+	    <result column="attendCondition" property="attendCondition"/>
+	    <result column="attendAccept" property="attendAccept"/>
+	    <result column="attendReason" property="attendReason"/>
+	    <result column="fileOriginName" property="fileOriginName"/>
+	    <result column="memberName" property="memberName"/>
+	    <result column="memberNumber" property="memberNumber"/>
+	    <result column="majorName" property="majorName"/>
+	    <result column="courseName" property="courseName"/>
+	</resultMap>
     
     <select id='studentsList' parameterType="Integer" resultMap='StudentsScoreResultMap'> 
      	SELECT 
@@ -118,11 +121,11 @@
 	    WHERE
 	        ENROLL_ID = #{enrollId}
 	</update>
-	<select id='attendStuList' parameterType="Integer" resultMap='StudentsScoreResultMap'> 
+	<select id='attendStuList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'> 
      	select
 		        a.ATTEND_ID				attendId,
 		        a.ENROLL_ID				enrollId,
-		        TO_DATE(a.ATTEND_DATE, 'YYYY.MM.DD') attendDate,
+		        TO_CHAR(a.ATTEND_DATE, 'YYYY.MM.DD') attendDate,
 		        a.ATTEND_CONDITION		attendCondition,
 		        a.ATTEND_ACCEPT			attendAccept,
 		        af.ATTEND_FILE_REASON	attendReason,
@@ -145,5 +148,10 @@
 		on m.MAJOR_ID=mj.MAJOR_ID
 		where a.ATTEND_ACCEPT='WP' and oc.MEMBER_NUMBER=#{memberNumber}
 	</select>
+	<update id='attendAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
+		UPDATE attendance
+		SET attend_accept=#{attendAccept}
+		WHERE attend_id=#{attendId}
+	</update>
 
 </mapper>

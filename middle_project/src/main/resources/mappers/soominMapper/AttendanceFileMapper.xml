@@ -21,5 +21,12 @@
 		    #{attendFileOrigin,jdbcType=VARCHAR}
 		)
 	</insert>
+	
+	<select id='getAttendFile' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceFileVO'>
+		select ATTEND_FILE_SAVEPATH		attendFileSavepath
+		, ATTEND_FILE_ORIGIN			attendFileOrigin
+		from ATTEND_FILE
+		where ATTEND_ID=#{attendId}
+	</select>
      
 </mapper>

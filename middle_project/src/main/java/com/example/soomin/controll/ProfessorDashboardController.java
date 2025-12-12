@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.domain.ProfAttendCheckListWrapper;
 import com.example.soomin.domain.ProfessorDashboardVO;
+import com.example.soomin.service.AttendanceService;
 import com.example.soomin.service.LoginService;
 import com.example.soomin.service.ProfessorDashboardService;
 
@@ -27,10 +28,12 @@ public class ProfessorDashboardController {
 	@Autowired
 	private ProfessorDashboardService professorDashboardService;
 	
-	
 	//(메뉴)
 	@Autowired
 	private LoginService loginService;
+	
+	@Autowired //SSE 위해 AttendanceService주입
+	private AttendanceService attendanceService;
 	
 	//뷰페이지
 	@GetMapping("/professor_dashboard")
@@ -51,11 +54,13 @@ public class ProfessorDashboardController {
 	if (member == null) {
 		return "redirect:/login";
 	}
-
+	//로그인 정보
 	m.addAttribute("MEMBER_NUMBER", member.getMember_number());
     m.addAttribute("MEMBER_ROLE", member.getMember_role());
 	m.addAttribute("member_name", member.getMember_name());
 	m.addAttribute("major_id", member.getMajor_id());
+	
+	//교수대쉬보드 조회(담당강의,수강학생,지도학생)
 	m.addAttribute("ProfDashboardList",professorDashboardService.ProfDashboardList(memberNumber));
 
 	//담당강의 탭
@@ -64,8 +69,23 @@ public class ProfessorDashboardController {
 	log.info("[ProfessorDashboardController] 조회된 담당 강의 목록 수: {}", professorDashboardService.AssignedCoursesList(memberNumber).size());
 	
 	//출석관리 탭 조회
-	m.addAttribute("attendStudentList",professorDashboardService.attendStudentList(memberNumber));
+	List<ProfessorDashboardVO> attendStudentList = professorDashboardService.attendStudentList(memberNumber);
+	
+	// ===== 디버깅 코드 추가 (임시) =====
+	System.out.println("========================================");
+	System.out.println("출석 학생 목록 크기: " + attendStudentList.size());
+	for (int i = 0; i < attendStudentList.size(); i++) {
+		ProfessorDashboardVO vo = attendStudentList.get(i);
+		System.out.println("[" + i + "] attendId: " + vo.getAttendId());
+		System.out.println("[" + i + "] memberName: " + vo.getMemberName());
+		System.out.println("[" + i + "] courseName: " + vo.getCourseName());
+		System.out.println("---");
+	}
+	System.out.println("========================================");
+	m.addAttribute("attendStudentList",attendStudentList);
 
+	// ===== 디버깅 코드 끝 =====
+	
 	return "professor_dashboard";
 	}
 
@@ -104,5 +124,23 @@ public class ProfessorDashboardController {
 		log.info("[ProfessorDashboardController+saveScore]"+wrapper);
 		professorDashboardService.saveScore(wrapper.getScoreList());
 		return "redirect:professor_dashboard";
-	}	
+	}
+	
+	//출석관리 출석 증빙서류 처리(출석처리 및 반려)
+	@ResponseBody
+	@PostMapping("/updateAttendanceAccept")
+	public String  attendAccept(@RequestParam("attendId") Integer attendId, @RequestParam("attendAccept") String attendAccept) {
+		log.info("[ProfessorDashboardController+attendAccept]"+attendId+attendAccept);
+
+		try {
+			String result = professorDashboardService.attendAccept(attendId,attendAccept);
+			//성공시 응답
+			return "SUCCESS";
+		} catch(Exception e) {
+			log.error("출석 처리 중 오류 발생: attendId={}", attendId, e);
+	        // 실패 시 오류 코드 또는 메시지 응답
+	        return "ERROR";
+		}
+		
+	}
 }

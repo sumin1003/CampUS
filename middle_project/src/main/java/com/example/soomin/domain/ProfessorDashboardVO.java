@@ -40,5 +40,8 @@ public class ProfessorDashboardVO {
 		private Integer totalScore; //계산
 		private String enrollGrade;
 		
+		
 		//지도학생 관리 탭
+	
+	
 }
