@@ -114,7 +114,7 @@ function showMessage(msg) {
 			
 			let firstName = fullName.charAt(0);
 
-			let div = `<div class="message mine">
+			let div = `<div class="message mine new">
 							<div class="message-avatar">${firstName}</div>
 							<div class="message-content">
 								<div class="message-author">나</div>
@@ -123,6 +123,11 @@ function showMessage(msg) {
 							</div>
 						</div>`;
 			box.append(div);
+			
+			// 애니메이션 끝난 뒤 클래스 제거
+			setTimeout(() => {
+			    $newMsg.removeClass("new");
+			}, 400);
 		})
 	}
 	else { // 상대방이 보낸 메시지일 때
@@ -137,7 +142,7 @@ function showMessage(msg) {
 
 			let firstName = fullName.charAt(0);
 
-			let div = `<div class="message">
+			let div = `<div class="message new">
 							<div class="message-avatar">${firstName}</div>
 							<div class="message-content">
 								<div class="message-author">${fullName}</div>
@@ -146,6 +151,11 @@ function showMessage(msg) {
 							</div>
 						</div>`;
 			box.append(div);
+			
+			// 애니메이션 끝난 뒤 클래스 제거
+			setTimeout(() => {
+			    $newMsg.removeClass("new");
+			}, 400);
 		})
 	}
 	
