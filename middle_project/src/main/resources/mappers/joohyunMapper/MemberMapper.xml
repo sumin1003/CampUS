@@ -3,7 +3,7 @@
 
 <mapper namespace="mappers.joohyunMapper.MemberMapper">
 
-	<!-- 멤버 기본 컬럼 -->
+	<!-- 0. 멤버 기본 컬럼 -->
 	<sql id="memberColumns">
 		MEMBER_NUMBER, MEMBER_ID, MEMBER_PASSWORD, MEMBER_NAME,
 		MEMBER_EMAIL, MEMBER_PHONE, MEMBER_ROLE, SNS_ID,
@@ -11,7 +11,7 @@
 		MEMBER_CONDITION, MEMBER_AY, MEMBER_CREDIT, MEMBER_MENTOR
 	</sql>
 
-	<!-- 1. 로그인 아이디(member_id)로 조회 -->
+	<!-- 1. 로그인 아이디로 조회 -->
 	<select id="findByMemberId"
 		resultType="com.example.joohyun.domain.MemberVO">
 		SELECT
@@ -20,7 +20,7 @@
 		WHERE MEMBER_ID = #{memberId}
 	</select>
 
-	<!-- 2. 회원번호(member_number)로 조회 -->
+	<!-- 2. 회원번호로 조회 -->
 	<select id="findByMemberNumber"
 		resultType="com.example.joohyun.domain.MemberVO">
 		SELECT
@@ -29,7 +29,7 @@
 		WHERE MEMBER_NUMBER = #{memberNumber}
 	</select>
 
-	<!-- 3. 이메일(member_email)로 조회 -->
+	<!-- 3. 이메일로 조회 -->
 	<select id="findByMemberEmail"
 		resultType="com.example.joohyun.domain.MemberVO">
 		SELECT
@@ -47,7 +47,7 @@
 		WHERE SNS_ID = #{snsId}
 	</select>
 
-	<!-- 5. 새로운 회원 등록 (초기 학적 데이터) -->
+	<!-- 5. 새로운 회원 등록 -->
 	<insert id="save">
 		INSERT INTO MEMBER (
 		MEMBER_NUMBER, MEMBER_NAME,
@@ -61,7 +61,7 @@
 		)
 	</insert>
 
-	<!-- 6. ⭐ 회원가입 정보 업데이트 (재가입 시 MEMBER_CONDITION도 초기화) -->
+	<!-- 6. 재가입 정보 업데이트 -->
 	<update id="updateNewMemberInfo">
 		UPDATE MEMBER
 		SET
@@ -86,14 +86,14 @@
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 8. 일반 로그인 비밀번호 업데이트 -->
+	<!-- 8. 비밀번호 업데이트 -->
 	<update id="updatePassword">
 		UPDATE MEMBER
 		SET MEMBER_PASSWORD = #{member_password}
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 9. SNS 연동 정보 업데이트 -->
+	<!-- 9. SNS 연동 업데이트 -->
 	<update id="updateSnsInfo">
 		UPDATE MEMBER
 		SET
@@ -107,7 +107,7 @@
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 10. SNS ID 연동 및 해제 -->
+	<!-- 10. SNS ID 연동/해제 -->
 	<update id="updateSnsId">
 		UPDATE MEMBER
 		SET SNS_ID = #{snsId}
@@ -137,25 +137,25 @@
 		WHERE MEMBER_NUMBER = #{member_number}
 	</update>
 
-	<!-- 12. ⭐ 회원 탈퇴 (소프트 삭제) -->
+	<!-- 12. 회원 탈퇴 (소프트 삭제) -->
 	<update id="withdrawMember">
 		UPDATE MEMBER
 		SET
 		MEMBER_CONDITION = 'DELETED',
-		MEMBER_ID = MEMBER_ID || '_DEL_' || TO_CHAR(SYSDATE,
-		'YYYYMMDDHH24MISS'),
-		MEMBER_EMAIL = MEMBER_EMAIL || '_DEL_' ||
-		TO_CHAR(SYSDATE,
-		'YYYYMMDDHH24MISS'),
-		MEMBER_PHONE = MEMBER_PHONE ||
-		'_DEL_' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS'),
-		MEMBER_PASSWORD =
-		NULL,
+		MEMBER_ID = MEMBER_ID || '_DEL_' ||
+		TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_EMAIL = MEMBER_EMAIL ||
+		'_DEL_' ||
+		TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_PHONE =
+		MEMBER_PHONE || '_DEL_' || TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_PASSWORD = NULL,
 		SNS_ID = NULL
-		WHERE MEMBER_NUMBER = #{memberNumber}
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
 	</update>
 
-	<!-- 13. ⭐ 멘토-멘티 관계 해제 -->
+	<!-- 13. 멘토-멘티 관계 해제 -->
 	<update id="clearMentorRelations">
 		UPDATE MEMBER
 		SET MEMBER_MENTOR = NULL
@@ -163,23 +163,129 @@
 		MEMBER_MENTOR = #{memberNumber}
 	</update>
 
-	<!-- 14. 완전 삭제 (실제 DELETE - 관리자용) -->
+	<!-- 14. 회원 완전 삭제 -->
 	<delete id="delete">
 		DELETE FROM MEMBER
 		WHERE MEMBER_NUMBER =
 		#{memberNumber}
 	</delete>
 
-	<!-- 15. ⭐ 회원번호로 작성한 게시글 전체 삭제 -->
+	<!-- 15. 회원번호로 작성한 게시글 전체 삭제 -->
 	<delete id="deletePostsByMemberNumber">
 		DELETE FROM POST
 		WHERE MEMBER_NUMBER = #{memberNumber}
 	</delete>
-	
+
 	<!-- 16. 회원번호로 작성한 댓글 전체 삭제 -->
-	<delete id="deleteCommentsByMemberNumber" parameterType="Integer">
+	<delete id="deleteCommentsByMemberNumber"
+		parameterType="Integer">
 		DELETE FROM COMMENTS
-		WHERE MEMBER_NUMBER = #{member_number}
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</delete>
+
+	<!-- 내 활동 -->
+	<!-- 게시글 단일 조회 -->
+	<select id="findPostById" parameterType="Integer"
+		resultType="com.example.joohyun.domain.PostVO">
+		SELECT
+		POST_ID,
+		POST_NICKNAME,
+		POST_CATEGORY,
+		POST_TITLE,
+		POST_CONTENT,
+		POST_DATE,
+		POST_LIKE,
+		POST_VIEW,
+		POST_REPORT,
+		MEMBER_NUMBER
+		FROM POST
+		WHERE POST_ID = #{postId}
+	</select>
+
+	<!-- 17. 게시글 단일 삭제 -->
+	<delete id="deletePostById" parameterType="Integer">
+		DELETE FROM POST
+		WHERE
+		POST_ID = #{postId}
+	</delete>
+
+
+	<!-- 18. 게시글 다중 삭제 -->
+	<delete id="deleteSelectedPosts" parameterType="list">
+		DELETE FROM POST
+		WHERE POST_ID IN
+		<foreach item="id" collection="list" open="(" separator=","
+			close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<!-- 19. 내가 작성한 게시글 목록 조회 -->
+	<select id="getMyPosts" parameterType="Integer" resultType="map">
+		SELECT
+		P.POST_ID,
+		P.POST_TITLE,
+		P.POST_DATE,
+		P.POST_CATEGORY,
+		P.POST_VIEW,
+		P.POST_LIKE,
+		P.POST_REPORT
+		FROM POST P
+		WHERE P.MEMBER_NUMBER =
+		#{memberNumber}
+		ORDER BY P.POST_DATE DESC
+	</select>
+
+
+	<!-- 20. 내가 작성한 댓글 목록 조회 -->
+	<select id="getMyComments" parameterType="Integer"
+		resultType="map">
+		SELECT
+		C.COMMENTS_ID,
+		C.COMMENTS_CONTENT,
+		C.COMMENTS_DATE,
+		C.POST_ID,
+		P.POST_TITLE,
+		P.POST_NICKNAME
+		FROM COMMENTS C
+		LEFT JOIN POST P
+		ON C.POST_ID = P.POST_ID
+		WHERE C.MEMBER_NUMBER = #{memberNumber}
+		ORDER
+		BY C.COMMENTS_DATE DESC
+	</select>
+
+	<!-- 19. 댓글 단일 조회 -->
+	<select id="findCommentById" parameterType="Integer"
+		resultType="com.example.joohyun.domain.CommentsVO">
+		SELECT
+		COMMENTS_ID,
+		POST_ID,
+		COMMENTS_CONTENT,
+		COMMENTS_DATE,
+		MEMBER_NUMBER
+		FROM COMMENTS
+		WHERE COMMENTS_ID = #{commentsId}
+	</select>
+
+
+	<!-- 21. 댓글 단일 삭제 -->
+	<delete id="deleteCommentById" parameterType="Integer">
+		DELETE FROM
+		COMMENTS
+		WHERE COMMENTS_ID = #{commentsId}
+	</delete>
+
+
+	<!-- 22. 댓글 다중 삭제 -->
+	<delete id="deleteSelectedComments" parameterType="list">
+		DELETE FROM COMMENTS
+		WHERE COMMENTS_ID IN
+		<foreach item="id" collection="list" open="(" separator=","
+			close=")">
+			#{id}
+		</foreach>
 	</delete>
 
 

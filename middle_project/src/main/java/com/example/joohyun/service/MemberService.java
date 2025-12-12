@@ -1,5 +1,8 @@
 package com.example.joohyun.service;
 
+import java.util.List;
+import java.util.Map;
+
 import com.example.joohyun.domain.MemberVO;
 
 public interface MemberService {
@@ -25,4 +28,23 @@ public interface MemberService {
     
     // 6. ⭐ 회원 탈퇴
     void withdrawMember(Integer memberNumber);
+    
+    // 7. 내가 쓴 게시글 목록 조회
+    List<Map<String, Object>> getMyposts(Integer memberNumber);
+    
+    // 8. 내가 쓴 게시글 단일 삭제
+    void deletePostById(Integer postId);
+    
+    // 9. 내가 쓴 게시글 다중 삭제
+    void deleteSelectedPosts(List<Integer> postId);
+    
+    // 10. 내가 쓴 댓글 목록 조회
+    List<Map<String, Object>> getMyComments(Integer memberNumber);   
+    
+    // 11. 내가 쓴 댓글 단일 삭제
+    void deleteCommentById(Integer commentsId);
+    
+    // 12. 내가 쓴 댓글 다중 삭제
+    void deleteSelectedComments(List<Integer> commentsId);
+    
 }

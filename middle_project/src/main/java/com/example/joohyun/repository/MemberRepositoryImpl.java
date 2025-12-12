@@ -1,13 +1,16 @@
 package com.example.joohyun.repository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import com.example.joohyun.domain.CommentsVO;
 import com.example.joohyun.domain.MemberVO;
+import com.example.joohyun.domain.PostVO;
 
 @Repository
 public class MemberRepositoryImpl implements MemberRepository {
@@ -99,5 +102,60 @@ public class MemberRepositoryImpl implements MemberRepository {
     // 회원 탈퇴시 작성한 모든 댓글 삭제
     public void deleteCommentsByMemberNumber(Integer memberNumber) {
     	sqlSession.delete(NAMESPACE + "deleteCommentsByMemberNumber", memberNumber);
+    }
+    
+    // ⭐ 내 활동 조회 관련 메서드 구현
+    /**
+     * 내가 쓴 게시글 목록 조회
+     * MyBatis Mapper에서 POST 테이블 조회 결과를 Map 형태로 반환
+     */
+    @Override
+    public List<Map<String, Object>> getMyPosts(Integer memberNumber) {
+        return sqlSession.selectList(NAMESPACE + "getMyPosts", memberNumber);
+    }
+    
+    // 내가 쓴 게시글 단일 조회
+    @Override
+    public PostVO findPostById(Integer postId) {
+    	return sqlSession.selectOne(NAMESPACE + "findPostById", postId);
+    }
+    
+    // 내가 쓴 게시글 단일 삭제
+    @Override
+    public void deletePostById(Integer postId) {
+    	sqlSession.delete(NAMESPACE + "deletePostById", postId); 
+    }
+    
+    // 내가 쓴 게시글 다중 삭제
+    @Override
+    public void deleteSelectedPosts(List<Integer> postId) {
+    	sqlSession.delete(NAMESPACE + "deleteSelectedPosts", postId);
+    }
+    
+    /**
+     * 내가 쓴 댓글 목록 조회
+     * MyBatis Mapper에서 COMMENTS 테이블 조회 결과를 Map 형태로 반환
+     */
+    @Override
+    public List<Map<String, Object>> getMyComments(Integer memberNumber) {
+        return sqlSession.selectList(NAMESPACE + "getMyComments", memberNumber);
+    }
+    
+    @Override
+    // 내가 쓴 댓글 단일 조회
+    public CommentsVO findCommentById(Integer commentsId) {
+    	return sqlSession.selectOne(NAMESPACE +"findCommentById", commentsId);
+    }
+    
+    // 내가 쓴 댓글 단일 삭제
+    @Override
+    public void deleteCommentById(Integer commentsId) {
+    	sqlSession.delete(NAMESPACE +"deleteCommentById", commentsId);
+    }
+    
+    // 내가 쓴 댓글 다중 삭제
+    @Override
+    public void deleteSelectedComments(List<Integer> commentsId) {
+        sqlSession.delete(NAMESPACE + "deleteSelectedComments", commentsId);
     }
 }

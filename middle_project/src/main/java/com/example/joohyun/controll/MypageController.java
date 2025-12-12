@@ -1,9 +1,9 @@
 package com.example.joohyun.controll;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -191,7 +192,7 @@ public class MypageController {
 			List<HashMap> friendNumList = friendsService.getFriendsList(memberNumber);
 			for (HashMap a : friendNumList) {
 				String friendNumString = a.get("MEMBER_NUMBER").toString();
-				//BigDecimal friendNumBd = (BigDecimal) a.get("MEMBER_NUMBER");
+				// BigDecimal friendNumBd = (BigDecimal) a.get("MEMBER_NUMBER");
 				int friendNum = Integer.parseInt(friendNumString);
 
 				String roomId = (memberNumber < friendNum) ? "" + memberNumber + friendNum
@@ -218,6 +219,145 @@ public class MypageController {
 
 		} catch (Exception e) {
 			log.error("회원 탈퇴 중 오류 발생: {}", e.getMessage(), e);
+			return "ERROR";
+		}
+	}
+
+	/*
+	 * 내 활동 조회 (게시글 목록) - GET /mypage/myPost
+	 */
+	@GetMapping("/mypage/myPost")
+	@ResponseBody
+	// List<Map<String, Object>> 객체를 반환하면 @ResponseBody에 의해 JSON 문자열로 자동 변환됩니다.
+	public List<Map<String, Object>> getMyPosts(HttpSession session) {
+
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+
+		// 1. 로그인 체크
+		if (memberNumber == null) {
+			log.info("로그인하지 않은 사용자");
+			// 클라이언트 AJAX에서 40x 에러로 처리하거나, null을 빈 배열로 처리하도록 유도
+			return null;
+		}
+
+		try {
+			// 2. 게시글 목록 조회 (서비스 메서드 활용)
+			List<Map<String, Object>> postList = memberService.getMyposts(memberNumber);
+
+			// 3. List 객체를 반환 (JSON 자동 변환)
+			return postList;
+
+		} catch (Exception e) {
+			log.error("Error fetching my posts for member: {}", memberNumber, e);
+			// 오류 발생 시 빈 배열 반환
+			return new ArrayList<>();
+		}
+	}
+
+	// =========================================================================
+	// ⭐️ 추가: 내 댓글 목록 조회 (JSON 데이터 반환)
+	// =========================================================================
+
+	@GetMapping("/mypage/myComments")
+	@ResponseBody
+	public List<Map<String, Object>> getMyComments(HttpSession session) {
+
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+
+		// ⭐ 로그 추가
+		log.info("=== 내 댓글 조회 요청 ===");
+		log.info("회원 번호: {}", memberNumber);
+
+		if (memberNumber == null) {
+			log.warn("로그인하지 않은 사용자의 댓글 조회 시도");
+			return null;
+		}
+
+		try {
+			// 서비스 메서드 활용
+			List<Map<String, Object>> commentList = memberService.getMyComments(memberNumber);
+
+			// ⭐ 조회 결과 로그
+			log.info("조회된 댓글 개수: {}", commentList != null ? commentList.size() : 0);
+
+			return commentList;
+
+		} catch (Exception e) {
+			log.error("Error fetching my comments for member: {}", memberNumber, e);
+			return new ArrayList<>();
+		}
+	}
+
+	// =========================================================================
+	// ⭐️ 추가: 게시글 선택/다중 삭제 (POST - String 응답)
+	// =========================================================================
+
+	@PostMapping("/mypage/deletePosts")
+	@ResponseBody
+	// 클라이언트에서 JSON 배열 [1, 5, 8] 형태로 게시글 ID를 보내면 List<Integer>로 자동 매핑됩니다.
+	public String deleteSelectedPosts(@RequestBody List<Integer> postIdList, // 서비스 메서드와 동일하게 Integer 사용
+			HttpSession session) {
+
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+
+		log.info("=== 게시글 삭제 요청 ===");
+		log.info("회원 번호: {}, 삭제할 게시글 ID: {}", memberNumber, postIdList);
+		
+		if (memberNumber == null) {
+			log.warn("삭제할 게시글이 선택되지 않음");
+			return "NOT_LOGIN";
+		}
+
+		if (postIdList == null || postIdList.isEmpty()) {
+			return "NO_POSTS_SELECTED";
+		}
+
+		try {
+			memberService.deleteSelectedPosts(postIdList);
+
+			log.info("게시글 {}개 삭제 완료", postIdList.size());
+			
+			return "SUCCESS";
+
+		} catch (Exception e) {
+			log.error("Error deleting posts for member {}: {}", memberNumber, postIdList, e);
+			return "ERROR";
+		}
+	}
+
+	// =========================================================================
+	// ⭐️ 추가: 댓글 선택/다중 삭제 (POST - String 응답)
+	// =========================================================================
+
+	@PostMapping("/mypage/deleteComments")
+	@ResponseBody
+	public String deleteSelectedComments(@RequestBody List<Integer> commentsIdList, // 서비스 메서드와 동일하게 Integer 사용
+			HttpSession session) {
+
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+
+		log.info("=== 댓글 삭제 요청 ===");
+		log.info("회원 번호: {}, 삭제할 댓글 ID: {}", memberNumber, commentsIdList);
+		
+		if (memberNumber == null) {
+			log.warn("로그인하지 않은 사용자의 댓글 삭제 시도");
+			return "NOT_LOGIN";
+		}
+
+		if (commentsIdList == null || commentsIdList.isEmpty()) {
+			log.warn("삭제할 댓글이 선택되지 않음");
+			return "NO_COMMENTS_SELECTED";
+		}
+
+		try {
+			memberService.deleteSelectedComments(commentsIdList);
+
+			log.info("댓글 {}개 삭제 완료", commentsIdList.size());
+			
+			return "SUCCESS";
+
+		} catch (Exception e) {
+			log.error("Error deleting comments for member {}: {}", memberNumber, commentsIdList, e);
 			return "ERROR";
 		}
 	}
