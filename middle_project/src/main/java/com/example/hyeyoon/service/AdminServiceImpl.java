@@ -92,6 +92,11 @@ public class AdminServiceImpl implements AdminService{
 		return adminRepo.getCourseListCount(searchParams);
 	}
 	
+	// 관리자 개설강의 관리 대시보드 - 학과 선택에 따른 교수 선택지 조회
+	public List<MemberVO> searchProfByMajorId(String major_id) {
+		return adminRepo.searchProfByMajorId(major_id);
+	}
+	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	public List<HashMap> getMajorTotalStudent() {

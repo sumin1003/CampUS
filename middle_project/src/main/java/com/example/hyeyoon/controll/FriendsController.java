@@ -166,7 +166,7 @@ public class FriendsController {
 		int fNum = Integer.parseInt(friendNumber);
 		
 		// 본인을 추가한 거면 막기
-		if((int)session.getAttribute("MEMBER_NUMBER") == mNum) {
+		if((int)session.getAttribute("MEMBER_NUMBER") == fNum) {
 			return 3;
 		}
 		

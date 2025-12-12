@@ -113,6 +113,23 @@
 	min-height: 0;    /* flex 아이템이 overflow 되지 않도록 */
 }
 
+.message.new {
+	opacity: 0;
+	transform: translateY(20px);
+	animation: slideUp 0.35s ease-out forwards;
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
 .message {
 	display: flex;
 	gap: 12px;

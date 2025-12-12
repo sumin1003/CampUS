@@ -48,6 +48,7 @@
    color: var(--primary);
    cursor: pointer;
    margin-top: 8px;
+   text-decoration: none;
  }
 
  .chart-container {
@@ -73,6 +74,18 @@
  	margin: 5px;
  	color:var(--foreground);
  	
+ }
+ 
+ 
+ /* 강의 개설 - 강의 시간 추가 버튼 */
+ .addTime {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+ }
+ 
+ .addTime:hover {
+   background: var(--background);
  }
  
  

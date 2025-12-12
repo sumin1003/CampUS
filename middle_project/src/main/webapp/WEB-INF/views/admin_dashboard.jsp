@@ -25,23 +25,6 @@
 
 <body>
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
-	<!-- <header class="header">
-		<div class="header-content">
-			<a href="admin-dashboard.jsp" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li></li>
-				</ul>
-			</nav>
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">학사지원팀</div>
-					<div class="user-role">관리자</div>
-				</div>
-				<a href="login.jsp" class="btn btn-outline">로그아웃</a>
-			</div>
-		</div>
-	</header> -->
 
 	<main class="main-content">
 		<div class="container">
@@ -275,18 +258,18 @@
 							<button class="btn btn-outline" id="importCourseBtn">
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 									stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
+				                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+				                  <polyline points="7 10 12 15 17 10"></polyline>
+				                  <line x1="12" y1="15" x2="12" y2="3"></line>
+				                </svg>
 								엑셀 가져오기
 							</button>
 							<button class="btn btn-primary" id="addCourseBtn">
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 									stroke="currentColor" stroke-width="2">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
+				                  <line x1="12" y1="5" x2="12" y2="19"></line>
+				                  <line x1="5" y1="12" x2="19" y2="12"></line>
+				                </svg>
 								강의 개설
 							</button>
 						</div>
@@ -434,7 +417,8 @@
 											required>
 									</div>
 									<div class="form-group">
-										<label>강의명 <span class="required">*</span></label> <input
+										<label>강의명 <span class="required">*</span></label> 
+										<input
 											type="text" class="form-input" placeholder="강의명을 입력하세요"
 											required>
 									</div>
@@ -442,40 +426,43 @@
 
 								<div class="form-row">
 									<div class="form-group">
-										<label>학과 <span class="required">*</span></label> <select
-											class="form-select" required>
+										<label>학과 <span class="required">*</span></label> 
+										<select
+											class="form-select" name="major_id" required>
 											<option value="">선택하세요</option>
-											<option value="computer">컴퓨터공학과</option>
+											<!-- <option value="computer">컴퓨터공학과</option>
 											<option value="electric">전자공학과</option>
 											<option value="mechanical">기계공학과</option>
-											<option value="business">경영학과</option>
+											<option value="business">경영학과</option> -->
 										</select>
 									</div>
 									<div class="form-group">
-										<label>담당교수 <span class="required">*</span></label> <select
-											class="form-select" required>
+										<label>담당교수 <span class="required">*</span></label> 
+										<select
+											class="form-select" name="prof_id" required>
 											<option value="">선택하세요</option>
-											<option value="kim">김교수</option>
+											<!-- <option value="kim">김교수</option>
 											<option value="lee">이교수</option>
 											<option value="park">박교수</option>
-											<option value="choi">최교수</option>
+											<option value="choi">최교수</option> -->
 										</select>
 									</div>
 								</div>
 
 								<div class="form-row">
 									<div class="form-group">
-										<label>구분 <span class="required">*</span></label> <select
-											class="form-select" required>
+										<label>구분 <span class="required">*</span></label> 
+										<select
+											class="form-select" name="major_credit" required>
 											<option value="">선택하세요</option>
-											<option value="major-required">전공필수</option>
-											<option value="major-elective">전공선택</option>
-											<option value="general">교양</option>
+											<option value="전공">전공</option>
+											<option value="교양">교양</option>
 										</select>
 									</div>
 									<div class="form-group">
-										<label>학점 <span class="required">*</span></label> <select
-											class="form-select" required>
+										<label>학점 <span class="required">*</span></label> 
+										<select
+											class="form-select" name="major_credit" required>
 											<option value="">선택하세요</option>
 											<option value="1">1학점</option>
 											<option value="2">2학점</option>
@@ -483,15 +470,24 @@
 											<option value="4">4학점</option>
 										</select>
 									</div>
-									<div class="form-group">
-										<label>정원 <span class="required">*</span></label> <input
-											type="number" class="form-input" placeholder="예: 50" min="1"
-											required>
-									</div>
 								</div>
+									
+									<div class="form-row">
+										<div class="form-group">
+											<label>정원 <span class="required">*</span></label> 
+											<input
+												type="number" class="form-input" placeholder="예: 50" min="1"
+												required>
+										</div>
+										<div class="form-group">
+											<label>개설학기 <span class="required">*</span></label> 
+											<input class="form-input" value="${nextSemester}" readonly>
+										</div>
+									</div>
+									
 
 								<div class="form-row">
-									<div class="form-group">
+									<!-- <div class="form-group">
 										<label>대상학년 <span class="required">*</span></label> <select
 											class="form-select" required>
 											<option value="">선택하세요</option>
@@ -501,9 +497,10 @@
 											<option value="4">4학년</option>
 											<option value="all">전체</option>
 										</select>
-									</div>
+									</div> -->
 									<div class="form-group">
-										<label>강의실 <span class="required">*</span></label> <input
+										<label>강의실 <span class="required">*</span></label> 
+										<input
 											type="text" class="form-input" placeholder="예: 공학관 301"
 											required>
 									</div>
@@ -512,47 +509,40 @@
 								<div class="form-group">
 									<label>강의시간 <span class="required">*</span></label>
 									<div class="time-selector">
-										<select class="form-select">
+										<select class="form-select" name="dayName">
 											<option value="">요일 선택</option>
-											<option value="mon">월요일</option>
-											<option value="tue">화요일</option>
-											<option value="wed">수요일</option>
-											<option value="thu">목요일</option>
-											<option value="fri">금요일</option>
-										</select> <input type="time" class="form-input" placeholder="시작시간">
-										<span>~</span> <input type="time" class="form-input"
+											<option value="월">월요일</option>
+											<option value="화">화요일</option>
+											<option value="수">수요일</option>
+											<option value="목">목요일</option>
+											<option value="금">금요일</option>
+										</select> 
+										<input type="time" class="form-input" placeholder="시작시간">
+										<span>~</span> 
+										<input type="time" class="form-input"
 											placeholder="종료시간">
-										<button type="button" class="btn btn-outline btn-sm">추가</button>
+										<button type="button" class="btn btn-sm addTime">추가</button>
 									</div>
 									<div class="selected-times">
-										<span class="time-tag">월 09:00-10:30
+										<!-- <span class="time-tag">월 09:00-10:30
 											<button type="button">&times;</button>
-										</span> <span class="time-tag">수 09:00-10:30
+										</span> 
+										<span class="time-tag">수 09:00-10:30
 											<button type="button">&times;</button>
-										</span>
+										</span> -->
 									</div>
 								</div>
 
 								<div class="form-group">
-									<label>강의계획서</label>
-									<div class="file-upload">
-										<input type="file" id="syllabusFile" accept=".pdf,.doc,.docx">
-										<label for="syllabusFile" class="file-upload-label"> <svg
-												width="20" height="20" viewBox="0 0 24 24" fill="none"
-												stroke="currentColor" stroke-width="2">
-		                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-		                  <polyline points="17 8 12 3 7 8"></polyline>
-		                  <line x1="12" y1="3" x2="12" y2="15"></line>
-		                </svg> 파일 선택
-										</label> <span class="file-name">선택된 파일 없음</span>
-									</div>
+									<label>강의 첫수업 날짜</label>
+									<input type="date" class="form-input">
 								</div>
 
-								<div class="form-group">
+								<!-- <div class="form-group">
 									<label>강의 설명</label>
 									<textarea class="form-textarea" rows="4"
 										placeholder="강의에 대한 간단한 설명을 입력하세요"></textarea>
-								</div>
+								</div> -->
 							</form>
 						</div>
 						<div class="modal-footer">
