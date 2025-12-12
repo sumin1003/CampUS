@@ -31,4 +31,18 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 		return pageNum;
 	}
 
+	@Override
+	public HashMap selectSemesters() {
+		List<String> sList = repo.selectSemesters();
+		HashMap hm = new HashMap();
+		for (int i=0 ; i<sList.size() ; i++) {
+			String[] semesterParts = sList.get(i).split("-");
+			String semesterFull = semesterParts[0] +"년 " + semesterParts[1] + "학기";
+			hm.put(sList.get(i), semesterFull);
+		}
+		
+		
+		return hm;
+	}
+
 }

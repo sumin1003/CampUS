@@ -64,8 +64,6 @@ $(document).ready(function() {
 			, searchKey: searchCourseInput.val()
 		}
 		selectCourseListAjax(param);
-
-
 	});
 
 	//ajax로 강의 List들 불러오기 함수
@@ -230,7 +228,7 @@ $(document).ready(function() {
 	$("button[type='submit']").click(function(event) {
 		event.preventDefault();
 		let timetableName = $("#timetableName").val();
-		
+
 		//시간표 이름 공백 체크
 		if (timetableName.trim() == "") {
 			alert("시간표 이름을 입력해주세요")
@@ -244,19 +242,19 @@ $(document).ready(function() {
 				//salert(timetableName)
 			}
 		}
-		
+
 		let timetableTab =
-					"<div class='timetable-tab'>" + timetableName + "</div>";
-					
+			"<div class='timetable-tab'>" + timetableName + "</div>";
+
 		$(".timetable-tabs").append(timetableTab);
 		$("#timetableName").val("");
 		$("#newTimetableModal").removeClass("active");
 		$(".container").append(timetableDIV(timetableName));
-		
+
 		//새롭게 만든 timetable로 자동 선택
 		//timetable 선택 버튼 활성화
 		$(".timetable-tab").removeClass("active");
-		$(".timetable-tab:contains('"+timetableName+"')").addClass("active");
+		$(".timetable-tab:contains('" + timetableName + "')").addClass("active");
 
 		//선택한 timetable만 보여주기
 		$(".timetable-container").attr("hidden", true);
@@ -276,6 +274,30 @@ $(document).ready(function() {
 
 	})
 
+	//시간표 다운로드
+	$("#downloadTimetable").click(function() {
+		//현재 보고 있는 timetable 선택
+		let selectedTimetable = $(".timetable-tab.active").text();
+		//다운로드 하려고 하는 시간표의 div
+		let element = $(".timetable-container[data-timetabletitle='" + selectedTimetable + "'] .timetable")
+
+		//선택한 div요소를 img파일로 다운로드 (stackoverflow에서 가져옴 원리? 모르겠음;)
+		html2canvas(element, {
+			onrendered: function(canvas) {
+				var imgageData = canvas.toDataURL();
+				var link = document.createElement("a");
+				link.href = imgageData; //Image Base64 Goes here
+				link.download = selectedTimetable; //File name Here
+				link.click(); //Downloaded file
+			}
+		});
+	})
+
+	//시간표 block 클릭시 해당 강의의 course_detail로 redirect
+	$(".container").on("click", ".class-block", function() {
+		let courseId = $(this).find("span").text();
+		window.open('courseDetail?openId=' + courseId + '', '_self')
+	})
 
 	//시간표 추가 성공 모달에서 엔터키 입력시 모달 닫기
 	$(document).on("keydown", function(e) {

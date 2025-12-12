@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="/css/timetable_style.css">
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.js"></script>
 <script src="/js/minwoongJS/timetable.js"></script>
 </head>
 <body>
@@ -24,6 +26,8 @@
 					<p class="page-description">나의 시간표 관리</p>
 				</div>
 				<div class="timetable-actions">
+					<button class="btn btn-outline" id="downloadTimetable">시간표
+						다운로드</button>
 					<button class="btn btn-outline"
 						onclick="document.getElementById('newTimetableModal').classList.add('active')">+
 						새 시간표</button>

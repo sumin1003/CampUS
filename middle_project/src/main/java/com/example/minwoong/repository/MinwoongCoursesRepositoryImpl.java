@@ -31,4 +31,10 @@ public class MinwoongCoursesRepositoryImpl implements MinwoongCoursesRepository 
 		return listSize;
 	}
 
+	@Override
+	public List<String> selectSemesters() {
+		List<String> sList = sess.selectList("mappers.minwoongMapper.CoursesMapper.selectSemesters");
+		return sList;
+	}
+
 }

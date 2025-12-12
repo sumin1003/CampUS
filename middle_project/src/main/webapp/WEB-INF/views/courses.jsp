@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -23,15 +24,18 @@
 
 			<div class="search-box">
 				<div class="search-input-wrapper">
-					<span class="search-icon"></span> <select name="searchType"
-						class="form-select" style="width: 100px">
+					<select name="searchType" class="form-select" style="width: 100px">
 						<option value="default">--선택--</option>
 						<option value="courseName">강의명</option>
 						<option value="profName">교수명</option>
 						<option value="courseId">강의코드</option>
-					</select> <input type="text" name="searchKey"
-						class="form-input search-input" placeholder="강의명, 교수명, 강의코드로 검색"
-						style="width: 90%">
+					</select> <select name="semester" class="form-select" style="width: 130px">
+						<option value="default">전체</option>
+						<c:forEach var="semesterMap" items="${semesterMap}">
+							<option value="${semesterMap.key}">${semesterMap.value }</option>
+						</c:forEach>
+					</select><input type="text" name="searchKey" class="form-input search-input"
+						placeholder="강의명, 교수명, 강의코드로 검색" style="width: 70%">
 				</div>
 			</div>
 

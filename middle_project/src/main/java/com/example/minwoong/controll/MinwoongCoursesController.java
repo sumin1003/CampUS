@@ -51,14 +51,15 @@ public class MinwoongCoursesController {
 		m.addAttribute("member_password", member.getMember_password());
 		m.addAttribute("major_id", member.getMajor_id());
 		m.addAttribute("member_ay", member.getMember_ay());
-
+		
+		HashMap hm = service.selectSemesters();
+		m.addAttribute("semesterMap", hm);
 		return "/courses";
 	}
 
 	@GetMapping("/selectCourses")
 	@ResponseBody
-	public List<HashMap> selectCourses(String searchType, String searchKey, Integer pageNum) {
-		
+	public List<HashMap> selectCourses(String searchType, String searchKey, Integer pageNum, String semester) {
 		if (pageNum == null) {
 			pageNum = 1;
 		}
@@ -68,12 +69,16 @@ public class MinwoongCoursesController {
 		if ("default".equals(searchKey)) {
 			searchKey = null;
 		}
+		if ("default".equals(semester)) {
+			semester = null;
+		}
 		//log.info(searchKey);
 		//log.info(searchType);
 		//log.info(""+pageNum);
 		HashMap hm = new HashMap();
 		hm.put(searchType, searchKey);
 		hm.put("pageNum", pageNum);
+		hm.put("semester", semester);
 		
 		List<HashMap> cList = service.selectCourses(hm);
 		
@@ -83,9 +88,13 @@ public class MinwoongCoursesController {
 	
 	@GetMapping("/paging")
 	@ResponseBody
-	public Integer paging (String searchType, String searchKey) {
+	public Integer paging (String searchType, String searchKey, String semester) {
 		HashMap hm = new HashMap();
+		if ("default".equals(semester)) {
+			semester = null;
+		}
 		hm.put(searchType, searchKey);
+		hm.put("semester", semester);
 		Integer pageNum = service.paging(hm);
 		return pageNum;
 		
