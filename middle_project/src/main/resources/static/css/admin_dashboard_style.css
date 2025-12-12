@@ -77,6 +77,18 @@
  }
  
  
+ /* 강의 개설 - 강의 시간 추가 버튼 */
+ .addTime {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+ }
+ 
+ .addTime:hover {
+   background: var(--background);
+ }
+ 
+ 
  /* Bar Chart - 가로 스크롤 버전 */
 .bar-chart-container {
   height: 300px;

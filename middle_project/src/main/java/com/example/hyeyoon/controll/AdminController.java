@@ -73,6 +73,11 @@ public class AdminController {
 							  : nowDate.getYear()+"-2";
 		m.addAttribute("currSemester", currSemester);
 		
+		String nextSemester = (nowDate.getMonthValue() < 9) 
+							  ? (nowDate.getYear()+1)+"-2"
+							  : (nowDate.getYear()+1)+"-1";
+		m.addAttribute("nextSemester", nextSemester);
+		
 		
 		// 관리자 개설강의 관리 - 학기 선택지 조회 (개설~현재 학기까지)
 		List<HashMap> semesterOption = adminService.getSemesterOption();
@@ -248,6 +253,23 @@ public class AdminController {
 		return result;
 		
 	}
+	
+	
+	// 관리자 개설강의 대시보드 - 학과 코드로 교수 선택지 조회
+	@GetMapping("searchProfByMajorId")
+	@ResponseBody
+	public List<MemberVO> searchProfByMajorId(String major_id) {
+		
+		List<MemberVO> result = adminService.searchProfByMajorId(major_id);
+		
+		if(result == null) {
+			result = new ArrayList<>();
+		}
+		
+		return result;
+		
+	}
+	
 	
 	
 	@GetMapping("getMajorList")

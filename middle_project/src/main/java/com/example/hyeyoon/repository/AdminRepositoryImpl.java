@@ -148,6 +148,13 @@ public class AdminRepositoryImpl implements AdminRepository{
 		return result;
 	}
 	
+	// 관리자 개설강의 관리 - 학과 선택에 따른 교수 선택지 조회
+	public List<MemberVO> searchProfByMajorId(String major_id) {
+		List<MemberVO> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.searchProfByMajorId", major_id);
+		
+		return result;
+	}
+	
 	
 	
 	// 관리자 통계 대시보드 - 학과별 학생 총 수

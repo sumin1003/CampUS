@@ -107,8 +107,6 @@ function createAlarm(alarmId, dataKey) {
 			isAtt = item.ATTEND_CONDITION;
 		}
 		
-		let webPath = item.FILE_SAVEPATH.replace(/\\/g, "/");
-		
 		let div = '<div class="approval-item attendanceAlarm">';
 			  div += 	'<div class="approval-header">';
 			  div += 		'<div class="approval-info">';
@@ -122,7 +120,7 @@ function createAlarm(alarmId, dataKey) {
 			  div +=	'<div class="approval-reason">';
 			  div +=		'<strong>사유:</strong> '+item.FILE_REASON;
 			  div +=	'</div>';
-			  div +=	'<a href="'+webPath+'" class="document-preview" download="'+item.FILE_ORIGIN+'">📄 '+item.FILE_ORIGIN+'</a>';
+			  div +=	'<a href="'+item.FILE_SAVEPATH+'" class="document-preview" download="'+item.FILE_ORIGIN+'">📄 '+item.FILE_ORIGIN+'</a>';
 			  div += 	'<div class="approval-actions" style="margin-top: 16px;">';
 			  div += 		'<button class="btn btn-primary">승인</button>';
 			  div +=		'<button class="btn btn-outline">반려</button>';
@@ -546,7 +544,137 @@ $(function() {
 		searchCourseForm.find("input:eq(0)").val("");
 	})
 	
+	
 
+	// 강의 추가 - 강의추가버튼 누르면 폼 리셋(초기화)
+	let formContainer = $("#courseModal .modal-body");
+	
+	$("#semester-tab .card-header button:eq(1)").click(function() {
+		formContainer.find("input:eq(0)").val("");  // 강의코드
+		formContainer.find("input:eq(1)").val("");  // 강의명
+		formContainer.find("select:eq(0)").val(""); // 학과코드
+		
+		// 교수 선택지 초기화
+		formContainer.find("select:eq(1)").empty();
+		let firstOption = `<option value="">선택하세요</option>`;
+		
+		formContainer.find("select:eq(1)").append(firstOption);
+		
+		formContainer.find("select:eq(2)").val(""); // 전공 or 교양
+		formContainer.find("select:eq(3)").val(""); // 이수학점
+		formContainer.find("input:eq(2)").val("");  // 수강정원
+		formContainer.find("input:eq(4)").val("");  // 강의실
+		
+		//formContainer.find()
+		
+	})
+
+	// 강의 추가 - 학과 선택에 따른 교수 선택지 조회
+	$("#courseModal .modal-body select:eq(0)").change(function() {
+		
+		let param = {
+			major_id : $(this).val()
+		}
+		
+		$.ajax({
+			type: "GET"
+			, data: param
+			, url: "searchProfByMajorId"
+			, success: function(result) { // 교수 리스트
+
+				let professorSelect = formContainer.find("select:eq(1)");
+				professorSelect.empty();
+				
+				let firstOption = `<option value="">선택하세요</option>`;
+				professorSelect.append(firstOption);
+				
+				for(let a of result) {
+					let option = `<option value="${a.member_number}">${a.member_name}</option>`
+					
+					professorSelect.append(option);
+				}
+				
+				$("#courseModal .modal-body input:eq(0)").val($("#courseModal .modal-body select:eq(0)").val());
+			}
+			, error: function(error) {
+				console.log("학과코드로 교수 조회 실패: "+error);
+			}
+		});
+	})
+	
+	
+	// 강의 추가 - 시간 추가 
+	$("#courseModal .time-selector button:eq(0)").click(function(evt) {
+		evt.preventDefault();
+		
+		if(formContainer.find(".time-selector select").val() == "" ||
+			formContainer.find("input:eq(4)").val() == "" ||
+		 	formContainer.find("input:eq(5)").val() == "") {
+				alert("시간 등록이 잘못되었습니다.");
+				return false;
+			}
+		
+		let openTimeString = formContainer.find(".time-selector select").val()+" "
+							+formContainer.find("input:eq(4)").val()+"~"
+							+formContainer.find("input:eq(5)").val();
+							
+		let selectedTimeContainer = $("#courseModal .selected-times");
+		
+		let span = `<span class="time-tag">${openTimeString}
+						<button type="button">&times;</button>
+					</span>`;
+					
+		selectedTimeContainer.append(span);
+		alert("시간이 추가되었습니다.");
+		
+	})
+	
+	// 강의 시간 삭제
+	$(document).on("click", "#courseModal .selected-times span button", function() {
+		$(this).closest("span").remove();
+	})
+	
+	
+	// 강의 추가
+	$("#courseModal .modal-footer button:eq(1)").click(function() {
+		// 시간 추가 span 감싼 컨테이너
+		let selectedTimeContainer = $("#courseModal .selected-times");
+		
+		let spanCount = selectedTimeContainer.find("span").length;
+		
+		let openTimeString = ""
+		for(let s=0; s<spanCount; s++) {
+			let spanText = selectedTimeContainer.find("span")
+							.eq(s)
+							.clone()
+							.children()
+							.remove()
+							.end()
+							.text()
+							.replace(/\s+/g, " ")
+							.trim();
+			openTimeString += spanText;
+			if(s+1 < spanCount) {
+				openTimeString += "/"
+			}
+		}
+		
+		
+		
+		let param = {
+			course_id : formContainer.find("input:eq(0)").val()
+			, course_name : formContainer.find("input:eq(1)").val()
+			, major_id : formContainer.find("select:eq(0)").val()
+			, prof_id : formContainer.find("select:eq(1)").val()
+			, major_credit : formContainer.find("select:eq(2)").val()
+			, open_total_student : formContainer.find("input:eq(2)").val()
+			, open_classroom : formContainer.find("input:eq(4)").val()
+			, open_time : "월 09:00~10:30/수 12:00~13:30"
+		}
+		
+	})
+	
+	
 	
 })
 
@@ -659,7 +787,7 @@ document.addEventListener('DOMContentLoaded', function() {
 	
 	
 	
-	// 학생정보 수정 - 학과 선택지 조회 / 개설강의 관리 - 학과 선택지 조회
+	// 학생정보 수정 - 학과 선택지 조회 / 개설강의 관리 - 학과 선택지 조회 / 개설강의 관리 - 강의 추가 학과 선택지 조회
 	$.ajax({
 		type: "GET"
 		, url: "getMajorList"
@@ -673,9 +801,17 @@ document.addEventListener('DOMContentLoaded', function() {
 			let searchCourseInfo = $("#semester-tab .card-body .filter-group:eq(0) select");
 			searchCourseInfo.empty();
 			
+			// 개설강의 관리 - 강의 추가 학과 선택지 조회
+			let addCourseInfo = $("#courseModal .modal-body select:eq(0)");
+			addCourseInfo.empty();
+
+			
 			let firstOption = '<option value="" selected>전체</option>';
 			studentInfoContainer.append(firstOption);
 			searchCourseInfo.append(firstOption);
+			
+			firstOption = '<option value="" selected>선택해주세요</option>';
+			addCourseInfo.append(firstOption);
 			
 			
 			for(let a of result) {
@@ -686,6 +822,7 @@ document.addEventListener('DOMContentLoaded', function() {
 				
 				studentInfoContainer.append(option);
 				searchCourseInfo.append(option);
+				addCourseInfo.append(option);
 			}
 			
 		}

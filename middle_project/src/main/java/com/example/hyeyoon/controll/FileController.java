@@ -11,7 +11,9 @@ public class FileController {
 	
 	private final String ATTENDANCE_FILE_BASE_PATH = "D:/soomin_files/attendance/";
 	
-	
-	
+//	
+//	@GetMapping("/download")
+//	public ResponseEntity<Resourse> download(@Request)
+//	
 	
 }
