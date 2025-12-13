@@ -66,7 +66,8 @@
 		post_id
 		, post_nickname
 		, post_category
-		, post_title
+		,
+		post_title
 		, post_content
 		, post_like
 		, post_view
@@ -77,19 +78,23 @@
 		VALUES(
 		SEQ_POST.nextval
 		, #{post_nickname}
-		, #{post_category}
+		,
+		#{post_category}
 		, #{post_title}
 		, #{post_content}
-		, #{post_like,jdbcType=INTEGER}
+		,
+		#{post_like,jdbcType=INTEGER}
 		, #{post_view, jdbcType=INTEGER}
-		, #{post_report}
+		,
+		#{post_report}
 		, SYSDATE
 		, #{member_number, jdbcType=INTEGER}
 		)
 	</insert>
 
 	<select id="selectId" resultType="int">
-		SELECT SEQ_POST.currval FROM dual
+		SELECT SEQ_POST.currval FROM
+		dual
 	</select>
 
 	<select id="getPostDetail" parameterType="int"
@@ -102,14 +107,16 @@
 	<!-- 좋아요 증가 -->
 	<update id="increaseLike" parameterType="int">
 		UPDATE post
-		SET post_like = post_like + 1
+		SET post_like
+		= post_like + 1
 		WHERE post_id = #{post_id}
 	</update>
 
 	<!-- 좋아요 감소 -->
 	<update id="decreaseLike" parameterType="int">
 		UPDATE post
-		SET post_like = post_like - 1
+		SET post_like
+		= post_like - 1
 		WHERE post_id = #{post_id}
 		AND post_like > 0
 	</update>
@@ -125,13 +132,16 @@
 		parameterType="com.example.minjung.domain.PostVO">
 		UPDATE post
 		SET post_title = #{post_title}
-		,post_content = #{post_content}
+		,post_content =
+		#{post_content}
 		,post_category = #{post_category}
-		WHERE post_id = #{post_id}
+		WHERE post_id =
+		#{post_id}
 	</update>
 
 	<delete id="deletePost" parameterType="int">
 		DELETE FROM post
-		WHERE post_id = #{post_id}
+		WHERE
+		post_id = #{post_id}
 	</delete>
 </mapper>

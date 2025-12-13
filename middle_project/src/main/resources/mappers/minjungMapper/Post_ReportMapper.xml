@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.minjung.repository.Post_ReportDAO">
+
+	<!-- 신고 등록 -->
+	<insert id="insertReport"
+		parameterType="com.example.minjung.domain.Post_ReportVO">
+		INSERT INTO post_report(
+		post_report_id
+		,post_id
+		,post_report_reason
+		,post_report_date
+		)
+		VALUES (
+		SEQ_POST_REPORT_ID.nextval
+		,#{post_id}
+		,#{post_report_reason}
+		,SYSDATE
+		)
+	</insert>
+
+	<!-- 신고된 게시글 목록 조회 (관리자용) - 신고 횟수 포함 -->
+	<select id="getReportedPostList"
+		resultType="com.example.minjung.domain.Post_ReportVO">
+		SELECT
+		pr.post_report_id
+		,pr.post_id
+		,pr.post_report_reason
+		,pr.post_report_date
+		,pr.post_title
+		,p.post_nickname
+		,p.post_date
+		,p.post_category
+		,(SELECT COUNT(*) FROM post_report WHERE post)id =
+		pr.post_id) as report_count
+		FROM post_report pr
+		INNER JOIN post p ON pr.post_id = p.post_id
+		GROUP BY pr.post_report_id, pr.post_id, pr.post_report_reason,
+		pr.post_report_date,
+		p.post_title, p.post_nickname, p.post_date, p.post_category
+		ORDER BY pr.post_report_date DESC
+	</select>
+
+	<!-- 특정 게시글의 신고 수 조회 -->
+	<select id="getReportCount" parameterType="int" resultType="int">
+		SELECT COUNT(*)
+		FROM post_report
+		WHERE post_id = #{post_id}
+	</select>
+
+	<!-- 게시글 삭제 시 관련 신고 내역도 삭제 -->
+	<delete id="deleteReportsByPostId" parameterType="int">
+		DELETE FROM post_report
+		WHERE post_id = #{post_id}
+	</delete>
+
+</mapper>

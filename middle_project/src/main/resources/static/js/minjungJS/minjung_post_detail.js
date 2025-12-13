@@ -51,7 +51,9 @@ if (likeForm) {
 	} else {
 
 		// 페이지 로드 시: localStorage에서 "내가 좋아요 눌렀는지" 확인
-		const isLiked = localStorage.getItem(`post_${POST_ID}_liked`) === "true";
+		const storageKey = `post_${POST_ID}_liked`;
+		const isLiked = localStorage.getItem(storageKey) === "true";
+
 		if (isLiked) {
 			likeBtn.classList.add("active");
 		}
@@ -83,16 +85,17 @@ if (likeForm) {
 							metaLikes.textContent = `👍 ${count}`;
 						}
 
-						// localStorage는 "내가 눌렀는지 여부"만 저장
+						// 이미 좋아요 누른 상태 → 취소
 						if (currentlyLiked) {
 							likeBtn.classList.remove("active");
-							localStorage.removeItem(`post_${POST_ID}_liked`);
+							localStorage.removeItem(storageKey);
+							console.log(`좋아요 취소 - 현재: ${count}개`);
 						} else {
+							//좋아요 누르지 않은 상태 -> 추가
 							likeBtn.classList.add("active");
-							localStorage.setItem(`post_${POST_ID}_liked`, 'true');
+							localStorage.setItem(storageKey, 'true');
+							console.log(`좋아요 추가 - 현재: ${count}개`)
 						}
-
-						console.log(`좋아요 처리 완료 - 현재: ${count}개`);
 					}
 				})
 				.catch(error => {
@@ -357,72 +360,103 @@ function deletePost() {
 }
 
 /*===========================
-6. 댓글 작성
+6. 댓글 작성, 수정, 삭제 기능
 ============================*/
-const commentForm = document.querySelector(".comment-input-area form");
 const commentText = document.querySelector(".comment-input-area textarea");
 const commentSection = document.querySelector(".comment-section");
+//댓글 작성 폼 처리
+const commentForm = document.querySelector("#commentForm");
 
-if (commentForm && commentText) {
+
+if (commentForm) {
 	commentForm.addEventListener("submit", (e) => {
 		e.preventDefault();
 
-		const text = commentText.value.trim();
-		if (text === "") {
-			alert("댓글 내용을 입력해주세요.");
-			return;
-		}
+		const formData = new FormData(commentForm);
 
-		const newItem = document.createElement("div");
-		newItem.classList.add("comment-item");
-		newItem.innerHTML = `
-				      <div class="comment-header">
-				        <span class="comment-author">익명</span>
-				        <span class="comment-date">${new Date().toISOString().slice(0, 10)}</span>
-				      </div>
-				      <div class="comment-content">${escapeHtml(text)}</div>
-				      <div class="comment-actions">
-				        <button class="comment-edit" onclick="editComment(this)">수정</button>
-				        <button class="comment-delete" onclick="deleteComment(this)">삭제</button>
-				      </div>
-				    `;
-
-		commentSection.appendChild(newItem);
-		commentText.value = "";
-
-		const commentCountHeader = document.querySelector('.comment-section h3');
-		const currentCount = commentSection.querySelectorAll('.comment-item').length;
-		commentCountHeader.textContent = `댓글 ${currentCount}개`;
+		fetch("/comments_insert", {
+			method: "POST",
+			body: new URLSearchParams(formData)
+		})
+			.then(response => {
+				if (response.redirected) {
+					// 서버에서 리다이렉트를 하면 페이지 새로고침
+					window.location.href = response.url;
+				}
+			})
+			.catch(error => {
+				console.error('댓글 작성 오류:', error);
+				alert('댓글 작성 중 오류가 발생했습니다.');
+			});
 	});
 }
 
-/*===========================
-7. 댓글 수정/삭제
-============================*/
+// 댓글 수정/삭제
 function editComment(button) {
 	const commentItem = button.closest(".comment-item");
+	const commentId = commentItem.dataset.commentId;
 	const contentDiv = commentItem.querySelector(".comment-content");
-	const currentText = contentDiv.textContent;
+	const currentText = contentDiv.textContent.trim();
 
+	//프롬프트로 수정할 내용 입력받기
 	const newText = prompt("댓글 수정", currentText);
 
-	if (newText && newText.trim() !== "") {
-		contentDiv.textContent = newText;
+	if (newText && newText.trim() !== "" && newText !== currentText) {
+		// 서버로 수정 요청	
+		const formData = new URLSearchParams();
+		formData.append('comments_id', commentId);
+		formData.append('post_id', POST_ID);
+		formData.append('comments_content', newText);
+
+		fetch('/comments_update', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/x-www-form-urlencoded',
+			},
+			body: formData.toString()
+		})
+			.then(response => {
+				if (response.redirected) {
+					window.location.href = response.url;
+				}
+			})
+			.catch(error => {
+				console.error('댓글 수정 오류:', error);
+				alert('댓글 수정 중 오류가 발생했습니다.');
+			});
 	}
 }
 
+//댓글 삭제
 function deleteComment(button) {
 	if (!confirm("정말 이 댓글을 삭제하시겠습니까?")) {
 		return;
 	}
 
 	const commentItem = button.closest(".comment-item");
-	commentItem.remove();
+	const commentId = commentItem.dataset.commentId;
 
-	const commentCountHeader = document.querySelector('.comment-section h3');
-	const currentCount = document.querySelectorAll('.comment-item').length;
-	commentCountHeader.textContent = `댓글 ${currentCount}개`;
-}
+	const formData = new URLSearchParams();
+	formData.append('comments_id', commentId);
+	formData.append('post_id', POST_ID);
+
+	fetch('/comments_delete', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+		},
+		body: formData.toString()
+	})
+		.then(response => {
+			if (response.redirected) {
+				window.location.href = response.url;
+			}
+		})
+		.catch(error => {
+			console.error('댓글 삭제 오류:', error);
+			alert('댓글 삭제 중 오류가 발생했습니다.');
+		})
+};
 
 /*===========================
 8. 이미지 슬라이더
