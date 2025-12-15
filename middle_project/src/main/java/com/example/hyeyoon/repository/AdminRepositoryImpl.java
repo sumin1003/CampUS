@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.CourseVO;
 import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
+import com.example.hyeyoon.domain.Open_courseVO;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -151,6 +153,27 @@ public class AdminRepositoryImpl implements AdminRepository{
 	// 관리자 개설강의 관리 - 학과 선택에 따른 교수 선택지 조회
 	public List<MemberVO> searchProfByMajorId(String major_id) {
 		List<MemberVO> result = sess.selectList("mappers.hyeyoonMapper.AdminMapper.searchProfByMajorId", major_id);
+		
+		return result;
+	}
+	
+	// 관리자 개설강의 관리 - 강의코드가 존재하는지 조회
+	public CourseVO checkCourseId(CourseVO vo) {
+		CourseVO result = sess.selectOne("mappers.hyeyoonMapper.AdminMapper.checkCourseId");
+		
+		return result;
+	}
+	
+	// 관리자 개설강의 관리 - 강의코드 존재하면 open_course 테이블에 insert
+	public int insertOpenCourse(Open_courseVO vo) {
+		int result = sess.insert("mappers.hyeyoonMapper.AdminMapper.insertOpenCourse");
+		
+		return result;
+	}
+	
+	// 관리자 개설강의 관리 - 새로운 강의코드일 경우 course 테이블에도 insert
+	public int insertCourse(CourseVO vo) {
+		int result = sess.insert("mappers.hyeyoonMapper.AdminMapper.insertCourse");
 		
 		return result;
 	}

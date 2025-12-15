@@ -7,8 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.hyeyoon.domain.AdminVO;
+import com.example.hyeyoon.domain.CourseVO;
 import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
+import com.example.hyeyoon.domain.Open_courseVO;
 import com.example.hyeyoon.repository.AdminRepositoryImpl;
 
 
@@ -95,6 +97,21 @@ public class AdminServiceImpl implements AdminService{
 	// 관리자 개설강의 관리 대시보드 - 학과 선택에 따른 교수 선택지 조회
 	public List<MemberVO> searchProfByMajorId(String major_id) {
 		return adminRepo.searchProfByMajorId(major_id);
+	}
+	
+	// 관리자 개설강의 관리 대시보드 - 강의 코드가 course 테이블에 존재하는지 조회
+	public CourseVO checkCourseId(CourseVO vo) {
+		return adminRepo.checkCourseId(vo);
+	}
+	
+	// 강의코드 존재할 경우 open_course 테이블에만 insert
+	public int insertOpenCourse(Open_courseVO vo) {
+		return adminRepo.insertOpenCourse(vo);
+	}
+	
+	// 새로운 강의코드일 경우 course 에도 insert
+	public int insertCourse(CourseVO vo) {
+		return adminRepo.insertCourse(vo);
 	}
 	
 	

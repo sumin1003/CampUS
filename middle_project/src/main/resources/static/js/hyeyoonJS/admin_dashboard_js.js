@@ -667,39 +667,33 @@ $(function() {
 		// 강의 첫수업 날짜 xxxx-xx-xx => xxxx.xx.xx 로 바꾸기
 		let firstDate = formContainer.find("input:eq(7)").val().replaceAll("-", ".");
 		
-		let params = {
+		let courseParams = {
 			course_id : formContainer.find("input:eq(0)").val()
-			, course_name : formContainer.find("input:eq(1)").val()
 			, major_id : formContainer.find("select:eq(0)").val()
-			, prof_id : formContainer.find("select:eq(1)").val()
+			, course_name : formContainer.find("input:eq(1)").val()
 			, major_core : formContainer.find("select:eq(2)").val()
 			, course_credit : formContainer.find("select:eq(3)").val()
-			, open_total_student : formContainer.find("input:eq(2)").val()
-			, open_semester : formContainer.find("input:eq(3)").val()
-			, open_classroom : formContainer.find("input:eq(4)").val()
-			, open_time : openTimeString
-			, open_date : firstDate
 		}
 		
-		console.log(params);
+		console.log(courseParams);
 		
 		
 		// COURSE 테이블에 해당 강의 코드가 있는지 확인
 		$.ajax({
 			type: "GET"
 			, url: "checkCourseId"
-			, data: params
+			, data: courseParams
 			, success: function(result) { // 강의 존재하면 1, 강의 존재하는데 강의명이 다르면 2, 강의 존재 안하면 3
 
 				let open_courseParams = {
-					course_id : params.course_id
-					, member_number : params.prof_id
-					, open_semester : params.open_semester
-					, open_date : params.open_date
-					, open_time : params.open_time
-					, open_classroom : params.open_classroom
+					course_id : courseParams.course_id
+					, member_number : formContainer.find("select:eq(1)").val()
+					, open_semester : formContainer.find("input:eq(3)").val()
+					, open_date : firstDate
+					, open_time : openTimeString
+					, open_classroom : formContainer.find("input:eq(4)").val()
 					, open_total_days : totalCourseDays
-					, open_total_student : params.open_total_student
+					, open_total_student : formContainer.find("input:eq(2)").val()
 				}
 				
 
@@ -730,19 +724,16 @@ $(function() {
 				else if(result === 3) { // 강의가 존재하지 않을 경우 COURSE, OPEN_COURSE 테이블 모두에 insert 해야 함
 					
 					if(confirm("새로운 강의코드입니다. 강의를 새로 추가하시겠습니까?")) {
-						let courseParams = {
-							course_id : params.course_id
-							, major_id : params.major_id
-							, course_name : params.course_name
-							, course_credit : params.course_credit
-							, major_core : params.major_core
-						}
+						
+						var params = {courseVO : courseParams, open_courseVO :open_courseParams}
+						console.log(params)
 						
 						// COURSE, OPEN_COURSE 테이블 모두에 insert
 						$.ajax({
-							type: "GET"
+							type: "post"
 							, url: "insertCourseAndOpenCourse"
-							, data: {courseVO : courseParams, open_courseVO :open_courseParams}
+							, contentType: "application/json; charset=utf-8"// JSON 전송
+							, data: JSON.stringify(params)
 							, success: function(result) {
 								if(result === 2) {
 									alert("강의 개설이 완료되었습니다.");

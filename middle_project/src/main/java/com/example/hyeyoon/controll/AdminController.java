@@ -1,5 +1,7 @@
 package com.example.hyeyoon.controll;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,13 +11,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.domain.CourseOpenCourseVO;
+import com.example.hyeyoon.domain.CourseVO;
 import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
+import com.example.hyeyoon.domain.Open_courseVO;
 import com.example.hyeyoon.service.AdminServiceImpl;
 import com.example.joohyun.service.LoginService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -270,10 +278,60 @@ public class AdminController {
 		
 	}
 	
-	// 강의 개설(추가) - open_course만 insert
-//	@GetMapping("insertOpenCourse")
-//	@ResponseBody
-//	public 
+	// 강의코드 course 에 존재하는지 확인
+	@GetMapping("checkCourseId")
+	@ResponseBody
+	public int checkCourseId(CourseVO vo) {
+		
+		System.out.println(vo.toString());
+		
+		CourseVO result = adminService.checkCourseId(vo);
+		
+		if(result == null) {
+			return 3;
+		}
+		else if(result.getCourse_name() == vo.getCourse_name() && 
+				result.getCourse_credit() == vo.getCourse_credit() &&
+				result.getMajor_id() == vo.getMajor_id() &&
+				result.getMajor_core() == vo.getMajor_core()) {
+			return 1;
+		}
+		else {
+			return 2;
+		}
+		
+	}
+	
+	// 강의코드 존재할 경우 open_course 테이블에만 insert
+	@GetMapping("insertOpenCourse")
+	@ResponseBody
+	public int insertOpenCourse(Open_courseVO vo) {
+		int result = adminService.insertOpenCourse(vo);
+		
+		return result;
+	}
+	
+	// 강의코드 존재하지 않을 경우 course, open_course 테이블 모두에 insert
+	@PostMapping("insertCourseAndOpenCourse")
+	@ResponseBody
+	public int insertCourseAndOpenCourse(@RequestBody CourseOpenCourseVO copVO) {
+		
+		System.out.println("copVO: "+copVO.toString());
+		
+		CourseVO cVO = copVO.getCVO();
+		Open_courseVO opVO = copVO.getOpVO();
+		
+		System.out.println("cVO: "+cVO.toString());
+		System.out.println("opVO: "+opVO.toString());
+		
+//		int cResult = adminService.insertCourse(cVO);
+//		System.out.println("cResult 완료: "+cResult);
+//		int opResult = adminService.insertOpenCourse(opVO);
+//		System.out.println("opResult 완료: "+opResult);
+//		
+//		return cResult+opResult;
+		return 0;
+	}
 	
 	
 
