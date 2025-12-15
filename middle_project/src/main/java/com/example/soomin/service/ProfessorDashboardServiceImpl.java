@@ -172,5 +172,17 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 		String result =professorDashboardRepository.attendAccept(attendId,attendAccept);
 		return result;
 	}
+	
+	//지도학생 목록 리스트
+	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = professorDashboardRepository.mentorStuList(memberNumber);
+		return result;
+	}
+	
+	//지도학생 목록 총점리스트
+	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = professorDashboardRepository.enrollGradeList(memberNumber);
+		return result;
+	}
 
 }

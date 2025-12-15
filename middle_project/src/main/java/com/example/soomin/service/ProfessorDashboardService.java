@@ -29,4 +29,10 @@ public interface ProfessorDashboardService {
 	
 	//출석관리 출석 증빙서류 처리(출석처리 및 반려)
 	public String attendAccept(Integer attendId, String attendAccept);
+	
+	//지도학생 목록 리스트
+	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber);
+	
+	//지도학생 목록 총점리스트
+	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
 }

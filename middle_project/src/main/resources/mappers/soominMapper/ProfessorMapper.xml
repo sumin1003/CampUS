@@ -153,5 +153,40 @@
 		SET attend_accept=#{attendAccept}
 		WHERE attend_id=#{attendId}
 	</update>
-
+	<select id='mentorStuList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
+		SELECT 
+		    m.MEMBER_NUMBER		memberNumber,
+		    m.MEMBER_NAME		memberName,
+		    ma.MAJOR_NAME		majorName,
+		    m.MEMBER_AY			memberAY,
+		    (EXTRACT(YEAR FROM SYSDATE) - TO_NUMBER(m.MEMBER_AY) + 1) AS currentYear,
+		    m.MEMBER_CREDIT		memberCredit,
+		    m.MEMBER_EMAIL		memberEmail,
+		    m.MEMBER_PHONE		memberPhone,
+		    m.MEMBER_CONDITION	memberCondition
+		FROM MEMBER m
+		JOIN MAJOR ma ON m.MAJOR_ID = ma.MAJOR_ID
+		WHERE m.MEMBER_MENTOR = #{memberNumber}
+		  AND LOWER(m.MEMBER_ROLE) = 'student'
+		  AND m.MEMBER_CONDITION = 'J'
+		ORDER BY m.MEMBER_NUMBER
+	</select>
+	<select id='enrollGradeList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
+		SELECT 
+		    e.MEMBER_NUMBER		memberNumber,
+		    c.COURSE_NAME		courseName,
+		    e.ENROLL_GRADE		enrollGrade
+		FROM ENROLLMENT e
+		JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+		WHERE e.MEMBER_NUMBER IN (
+		    SELECT MEMBER_NUMBER
+		    FROM MEMBER
+		    WHERE MEMBER_MENTOR =	#{memberNumber}
+		      AND LOWER(MEMBER_ROLE) = 'student'
+		      AND MEMBER_CONDITION = 'J'
+		)
+		AND oc.OPEN_SEMESTER = '2025-2'
+		ORDER BY e.MEMBER_NUMBER, c.COURSE_NAME
+	</select>
 </mapper>

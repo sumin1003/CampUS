@@ -139,7 +139,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 	
 	//교수용 SSE 연결 생성
 	public SseEmitter createEmitterForProfessor(Integer memberNumber) {
-		SseEmitter emitter = new SseEmitter(5_000L); // 5초
+		SseEmitter emitter = new SseEmitter(30_000L); // 5초
         
         // 교수 학번별 emitter 리스트 가져오기
         emittersByProfessor.putIfAbsent(memberNumber, new CopyOnWriteArrayList<>());

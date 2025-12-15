@@ -282,6 +282,3 @@ $(document).ready(function(){
 		}
 	})
 })
-
-
-

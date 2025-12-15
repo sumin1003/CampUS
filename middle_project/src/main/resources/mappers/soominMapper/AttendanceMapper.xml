@@ -40,7 +40,7 @@
 		INNER JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
 		WHERE m.MEMBER_NUMBER = #{memberNumber} 
 				AND a.ATTEND_CONDITION IN ('지각', '결석')
-				AND a.ATTEND_ACCEPT = 'N'
+				AND a.ATTEND_ACCEPT IN ('N','R')
 		ORDER BY oc.OPEN_ID, a.ATTEND_DATE
 	</select>
 	

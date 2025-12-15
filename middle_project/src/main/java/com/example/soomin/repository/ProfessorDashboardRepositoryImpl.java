@@ -83,4 +83,18 @@ public class ProfessorDashboardRepositoryImpl implements ProfessorDashboardRepos
 		}
 		return result;
 	}
+	
+	//지도학생 목록 리스트
+	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = sess.selectList("com.example.soomin.repository.ProfessorDashboardRepository.mentorStuList",memberNumber);
+		return result;
+	}
+	
+	//지도학생 목록 총점리스트
+	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = sess.selectList("com.example.soomin.repository.ProfessorDashboardRepository.enrollGradeList",memberNumber);
+		return result;
+	}
+
+
 }

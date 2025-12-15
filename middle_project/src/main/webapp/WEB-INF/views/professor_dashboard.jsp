@@ -186,48 +186,40 @@
         </div>
       </div>
 
-      <!-- 지도학생 관리 탭 -->
-      <div id="advisee-tab" class="tab-content">
-        <div class="card">
-          <div class="card-header">
+      <!-- 지도학생 관리 탭 --><div id="advisee-tab" class="tab-content">
+    <div class="card">
+        <div class="card-header">
             <h3 class="card-title">지도학생 목록</h3>
-            <p class="card-description">컴퓨터공학과 지도학생 15명</p>
-          </div>
-          
-          <div class="student-item">
-            <div class="student-info">
-              <h4>홍길동</h4>
-              <div class="student-meta">20210001 · 3학년 · 재학</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline">상세보기</button>
-              <button class="btn btn-primary">휴학 승인 요청</button>
-            </div>
-          </div>
-
-          <div class="student-item">
-            <div class="student-info">
-              <h4>김철수</h4>
-              <div class="student-meta">20210002 · 3학년 · 휴학 신청 중</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-primary">휴학 승인</button>
-              <button class="btn btn-outline">반려</button>
-            </div>
-          </div>
-
-          <div class="student-item">
-            <div class="student-info">
-              <h4>이영희</h4>
-              <div class="student-meta">20210015 · 3학년 · 재학</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline">상세보기</button>
-              <button class="btn btn-primary">휴학 승인 요청</button>
-            </div>
-          </div>
         </div>
-      </div>
+       	<!-- Controller에서 그룹화한 학과별 학생 반복 -->
+        <c:forEach var="entry" items="${adviseeByMajor}">
+		    <c:set var="majorName" value="${entry.key}" />
+		    <c:set var="studentsInMajor" value="${entry.value}" />
+		    <p class="card-description">${majorName} 지도학생 ${studentsInMajor.size()}명</p>
+		
+		    <c:forEach var="student" items="${studentsInMajor}">
+		        <div class="student-item">
+		            <div class="student-info">
+		                <h4>${student.memberName}</h4>
+		                <div class="student-meta">
+		    				${student.memberNumber} · ${student.currentYear}학년 · 누적 ${student.memberCredit}학점 · ${student.memberCondition}
+						</div>
+						<div class="student-email-phone" style="font-size: 14px;">
+						    ${student.memberEmail} &nbsp; · &nbsp; ${student.memberPhone}
+						</div>
+		                <div class="student-courses" style="font-size: 14px;">
+		                    <c:forEach var="grade" items="${enrollGradeList}">
+		                        <c:if test="${grade.memberNumber == student.memberNumber}">
+		                            <span>강의명 : ${grade.courseName}(학점 : ${grade.enrollGrade})</span>
+		                        </c:if>
+		                    </c:forEach>
+		                </div>
+		            </div>
+		        </div>
+		    </c:forEach>
+		</c:forEach>
+		    </div>
+		</div>
     </div>
   </main>
 
@@ -412,16 +404,15 @@
  	function attendFilePreview(attendId){	
 		//console.log("1. 받은 attendId:", attendId);
 		 		    
-		// 미리보기를 원하는 파일의 고유 ID(attendId)를 쿼리 파라미터로 포함한 URL을 생성 
-		//JSP가 파싱 못하게 이스케이프 
+		// JSP가 파싱 못하게 이스케이프
 		const url = "/previewAttendFile?attendId=" + attendId;  // 
-		//console.log("2. 만들어진 URL:", url);
+		console.log("2. 만들어진 URL:", url);
 		
-		//화면 크기, 생성된 URL로 새로운 브라우저 팝업 창을 열도록 요청
+		//화면 크기
 		window.open(url, 'AttendFilePreview', 
-		`width=1200,height=800,left=300,top=300,resizable=yes,scrollbars=yes`
-		);
-    }
+		`width=1200,height=800,left=300,top=300,resizable=yes,scrollbars=yes`);
+    }		
+
   </script>
 </body>
 </html>

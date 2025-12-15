@@ -1,6 +1,10 @@
 package com.example.soomin.controll;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -85,7 +89,29 @@ public class ProfessorDashboardController {
 	m.addAttribute("attendStudentList",attendStudentList);
 
 	// ===== 디버깅 코드 끝 =====
-	
+	// 지도학생 목록
+	List<ProfessorDashboardVO> adviseeList = professorDashboardService.mentorStuList(memberNumber);
+
+	// null 체크 필수
+	if (adviseeList == null) {
+	    adviseeList = new ArrayList<>();
+	}
+
+	//지도학생 목록 리스트
+	// 학과별로 그룹화
+	Map<String, List<ProfessorDashboardVO>> adviseeByMajor = adviseeList.stream()
+	        .filter(Objects::nonNull)
+	        .collect(Collectors.groupingBy(ProfessorDashboardVO::getMajorName));
+
+	m.addAttribute("adviseeByMajor", adviseeByMajor);
+
+	// 이번 학기 과목/성적 목록
+	List<ProfessorDashboardVO> enrollGradeList = professorDashboardService.enrollGradeList(memberNumber);
+	if (enrollGradeList == null) {
+	    enrollGradeList = new ArrayList<>();
+	}
+	m.addAttribute("enrollGradeList", enrollGradeList);
+
 	return "professor_dashboard";
 	}
 
