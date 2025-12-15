@@ -3,6 +3,8 @@ package com.example.joohyun.repository;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.annotations.Param;
+
 import com.example.joohyun.domain.CommentsVO;
 import com.example.joohyun.domain.MemberVO;
 import com.example.joohyun.domain.PostVO;
@@ -81,7 +83,7 @@ public interface MemberRepository {
 
 	// 내가 쓴 게시글 단일 조회
 	PostVO findPostById(Integer postId);
-	
+
 	// 내가 쓴 게시글 목록 조회
 	List<Map<String, Object>> getMyPosts(Integer memberNumber);
 
@@ -93,14 +95,31 @@ public interface MemberRepository {
 
 	// 내가 쓴 댓글 단일 조회
 	CommentsVO findCommentById(Integer commentsId);
-	
+
 	// 내가 쓴 댓글 목록 조회
 	List<Map<String, Object>> getMyComments(Integer memberNumber);
 
 	// 내가 쓴 댓글 단일 삭제
 	void deleteCommentById(Integer commentsId);
-	
+
 	// 내가 쓴 댓글 다중 삭제
 	void deleteSelectedComments(List<Integer> commentsId);
+
+	// 비밀번호 찾기
+
+	//아이디 + 이메일 동시에 일치하는 회원만 조회
+	MemberVO findByIdAndEmail(@Param("memberId") String memberId, @Param("email") String email);
+
+	//인증번호 생성
+	void insertCode(@Param("memberId") String memberId, @Param("code") String code);
+
+	//기존 인증번호 제거
+	void deleteOld(@Param("memberId") String memberId);
+
+	//인증번호 검증
+	Integer checkCode(@Param("memberId") String memberId, @Param("code") String code);
+
+	//비밀번호 변경
+	void updatePasswordByMemberId(@Param("memberId") String memberId, @Param("password") String encodedPassword);
 
 }

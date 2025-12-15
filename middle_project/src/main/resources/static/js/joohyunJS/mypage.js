@@ -111,7 +111,7 @@ function fetchPosts($container, deleteButtonId) {
                     <tr>
                         <td><input type="checkbox" name="postId" value="${post.POST_ID}"></td>
                         <td>${index + 1}</td>
-                        <td><a href="/post_detail?post_id=${post.POST_ID}">${post.POST_TITLE || '제목 없음'}</a></td>
+                        <td><a href="/post/detail?id=${post.POST_ID}">${post.POST_TITLE || '제목 없음'}</a></td>
                         <td>${postDate || '-'}</td>
                         <td>${post.POST_VIEW || 0}</td>
                     </tr>
@@ -200,7 +200,7 @@ function fetchComments($container, deleteButtonId) {
                         <td>${index + 1}</td>
                         <td>${content}</td>
                         <td>${commentDate || '-'}</td>
-                        <td><a href="/post_detail?post_id=${c.POST_ID}">${c.POST_TITLE || '삭제된 게시글'}</a></td>
+                        <td><a href="/post/detail?id=${c.POST_ID}">${c.POST_TITLE || '삭제된 게시글'}</a></td>
                     </tr>
                 `;
             });

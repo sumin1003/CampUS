@@ -80,6 +80,8 @@ public class SecurityConfig {
                 // -----------------------------------------------
                 .requestMatchers(
                     "/",                      // ✅ 루트 경로 추가 (MainController에서 /login으로 리다이렉트)
+                    "/find_password",		  // 비밀번호 찾기 페이지
+                    "/password/**",			  // 비밀번호 찾기 처리
                     "/login",                 // 로그인 페이지
                     "/perform_login",         // 로그인 처리 (Spring Security가 가로챔)
                     "/signup_step1",          // 회원가입 1단계
