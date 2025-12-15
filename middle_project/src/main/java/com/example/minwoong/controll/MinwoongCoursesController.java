@@ -2,6 +2,7 @@ package com.example.minwoong.controll;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -52,8 +53,8 @@ public class MinwoongCoursesController {
 		m.addAttribute("major_id", member.getMajor_id());
 		m.addAttribute("member_ay", member.getMember_ay());
 		
-		HashMap hm = service.selectSemesters();
-		m.addAttribute("semesterMap", hm);
+		TreeMap<String,String> tm = service.selectSemesters();
+		m.addAttribute("semesterMap", tm);
 		return "/courses";
 	}
 

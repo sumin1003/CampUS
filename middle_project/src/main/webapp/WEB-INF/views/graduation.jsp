@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/css/graduation_style.css">
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
 <script src="/js/minwoongJS/graduation.js"></script>
 
 </head>
@@ -53,18 +54,24 @@
 					<div class="semester-grade-card">
 						<div class="semester-header">
 							<div class="semester-title">${semesterMap.key}학기</div>
-							<span class="semester-gpa">${semesterGpaMap[semesterMap.key]} / 4.5</span>
+							<span class="semester-gpa">${semesterGpaMap[semesterMap.key]}
+								/ 4.5</span>
 						</div>
-						<div>
+						<!-- <div style="display:flex; justify-content:center; align-items:center;"> -->
+						<div style="display: none;">
 							<c:forEach var="hashMap" items="${semesterMap.value}">
-								<div class="course-grade-item">
+								<div class="course-grade-item" >
 									<div class="course-grade-info">
 										<div class="course-grade-name">${hashMap.COURSE_NAME }</div>
-										<div class="course-grade-details">${hashMap.MAJOR_CORE} · ${hashMap.COURSE_CREDIT }학점</div>
+										<div class="course-grade-details">${hashMap.MAJOR_CORE}
+											· ${hashMap.COURSE_CREDIT }학점</div>
 									</div>
 									<div class="course-grade-badge ${hashMap.ENROLL_GRADE }">${hashMap.ENROLL_GRADE }</div>
 								</div>
 							</c:forEach>
+						</div>
+						<div>
+							<button class="btn btn-outline detail">자세히 보기</button>
 						</div>
 					</div>
 					<!-- end of semester-grade-card  -->
