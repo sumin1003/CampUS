@@ -10,10 +10,14 @@ public interface ProfessorDashboardRepository {
 	
 
 	//교수대시보드 헤더
-	public List<ProfessorDashboardVO> ProfDashboardList(Integer member_number);
+	public List<ProfessorDashboardVO> ProfDashboardList(Integer memberNumber);
 	
 	//담당강의
-	public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number);
+	//public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number);
+	public List<ProfessorDashboardVO> AssignedCoursesList(Integer memberNumber);
+	
+	//교수가 담당하는 모든 학기 목록
+//	public List<String> getAllAssignedSemesters(Integer member_number);
 	
 	//출석체크학생리스트
 	public List<ProfessorDashboardVO> studentsList(Integer openId);
@@ -26,5 +30,14 @@ public interface ProfessorDashboardRepository {
 	
 	//출석관리 탭 'WP' 내역 가져오기
 	public List<ProfessorDashboardVO> attendStudentList(Integer member_number);
+	
+	//출석관리 출석 증빙서류 처리(출석처리 및 반려)
+	public String attendAccept(Integer attendId, String attendAccept);
+
+	//지도학생 목록 리스트
+	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber);
+	
+	//지도학생 목록 총점리스트
+	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
 	
 }

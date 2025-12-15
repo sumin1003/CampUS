@@ -10,7 +10,7 @@
 			c.COURSE_NAME AS courseName,
 	        oc.OPEN_TOTAL_DAYS AS openTotalDays ,
 	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='지각' THEN a.ATTEND_DATE ELSE NULL END) AS lateCount,
-	
+
 	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='결석' THEN a.ATTEND_DATE ELSE NULL END) AS absenceCount,
 	        
 	        oc.OPEN_ID AS openId,
@@ -40,7 +40,7 @@
 		INNER JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
 		WHERE m.MEMBER_NUMBER = #{memberNumber} 
 				AND a.ATTEND_CONDITION IN ('지각', '결석')
-				AND a.ATTEND_ACCEPT = 'N'
+				AND a.ATTEND_ACCEPT IN ('N','R')
 		ORDER BY oc.OPEN_ID, a.ATTEND_DATE
 	</select>
 	
@@ -67,9 +67,29 @@
 		
 	</select>
 	
-	<insert id='updateAttendanceAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
+	<update id='updateAttendanceAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
 		UPDATE attendance
 		SET attend_accept='WP'
 		WHERE attend_id=#{attendId}
-	</insert>	
+	</update>
+	
+	<select id="findProfessorByAttendId" parameterType="int" resultType="int">
+	    SELECT T2.MEMBER_NUMBER
+	    FROM ATTENDANCE T1 
+	    JOIN ENROLLMENT T3 ON T1.ENROLL_ID = T3.ENROLL_ID
+	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
+	    WHERE T1.ATTEND_ID = #{attendId}
+	</select>
+	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="com.example.soomin.domain.AttendanceVO">
+	    SELECT 
+		    T1.ATTEND_DATE AS attendDate, 
+		    T4.MEMBER_NAME AS memberName, 
+		    T5.COURSE_NAME AS courseName
+		FROM ATTENDANCE T1
+		JOIN ENROLLMENT T2 ON T1.ENROLL_ID = T2.ENROLL_ID
+		JOIN OPEN_COURSE T3 ON T2.OPEN_ID = T3.OPEN_ID
+		JOIN MEMBER T4 ON T2.MEMBER_NUMBER = T4.MEMBER_NUMBER
+		JOIN COURSE T5 ON T3.COURSE_ID = T5.COURSE_ID
+		WHERE T1.ATTEND_ID = #{attendId}
+	</select>
 </mapper>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.soomin.repository.CourseDetailRepository">
+
+	<select id='showCourseDetail' parameterType="Integer" resultType='com.example.soomin.domain.CourseDetailVO'> 
+     	SELECT
+     		oc.OPEN_ID			openId
+		    ,c.COURSE_NAME      courseName
+		    ,c.COURSE_ID        courseId
+		    ,m.MEMBER_NAME      memberName
+		    ,c.COURSE_CREDIT    courseCredit
+		    ,c.MAJOR_CORE       majorCore
+		    ,oc.OPEN_SEMESTER   openSemester
+		    ,oc.OPEN_TIME       openTime 
+		    ,oc.OPEN_CLASSROOM  openClassroom
+		    ,SUM(er.REVIEW_SCORE)   totalReviewScore
+		    ,COUNT(er.REVIEW_ID)    totalReviewConut
+		FROM COURSE c 
+		INNER JOIN OPEN_COURSE oc ON c.COURSE_ID = oc.COURSE_ID
+		INNER JOIN MEMBER m ON oc.MEMBER_NUMBER = m.MEMBER_NUMBER 
+		LEFT JOIN ENROLLMENT e ON oc.OPEN_ID = e.OPEN_ID
+		LEFT JOIN ENROLL_REVIEW er ON e.ENROLL_ID = er.ENROLL_ID
+		WHERE oc.OPEN_ID = #{openId} 
+		GROUP BY
+        oc.OPEN_ID,
+        c.COURSE_NAME, c.COURSE_ID, m.MEMBER_NAME, c.COURSE_CREDIT, c.MAJOR_CORE,
+        oc.OPEN_SEMESTER, oc.OPEN_TIME, oc.OPEN_CLASSROOM
+	</select>
+	<select id='enrollmentReview' parameterType="Integer" resultType='com.example.soomin.domain.CourseDetailVO'> 
+     	SELECT
+		    er.REVIEW_SCORE     reviewScore
+		    ,e.ENROLL_ID        enrollId
+		    ,TO_CHAR(er.REVIEW_DATE, 'YYYY.MM.DD')     reviewDate
+		    ,er.REVIEW_CONTENT  reviewContent
+		    ,oc.OPEN_ID			openId
+		FROM COURSE c 
+		INNER JOIN OPEN_COURSE oc ON c.COURSE_ID = oc.COURSE_ID
+		INNER JOIN ENROLLMENT e ON oc.OPEN_ID = e.OPEN_ID
+		INNER JOIN ENROLL_REVIEW er ON e.ENROLL_ID = er.ENROLL_ID
+		WHERE oc.OPEN_ID = #{openId} 
+		ORDER BY er.REVIEW_DATE DESC
+	</select>
+	<select id='getEnrollIdForReview' parameterType="Map" resultType='Integer'> 
+	    SELECT
+	   		 e.ENROLL_ID	enrollId	
+	    FROM OPEN_COURSE oc 
+	    INNER JOIN ENROLLMENT e ON oc.OPEN_ID = e.OPEN_ID
+	    LEFT JOIN ENROLL_REVIEW er ON e.ENROLL_ID = er.ENROLL_ID 
+	    WHERE oc.OPEN_ID = #{openId}
+	      AND e.MEMBER_NUMBER = #{memberNumber}
+ 
+	</select>
+	<insert id='enrollReviewSave' parameterType="com.example.soomin.domain.CourseDetailVO">
+	INSERT INTO ENROLL_REVIEW (
+        REVIEW_ID, 
+        ENROLL_ID,  
+        REVIEW_SCORE, 
+        REVIEW_CONTENT,  
+        REVIEW_DATE
+    )
+    VALUES (
+        SEQ_ENROLL_REVIEW.NEXTVAL, 
+        #{enrollId},  
+        #{reviewScore}, 
+        #{reviewContent}, 
+        SYSDATE
+    )
+	</insert>
+
+</mapper>
