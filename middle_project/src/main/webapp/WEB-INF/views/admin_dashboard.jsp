@@ -409,21 +409,7 @@
 						</div>
 						<div class="modal-body">
 							<form class="course-form">
-								<div class="form-row">
-									<div class="form-group">
-										<label>강의코드 <span class="required">*</span></label> 
-										<input
-											type="text" class="form-input" placeholder="예: CS301"
-											required>
-									</div>
-									<div class="form-group">
-										<label>강의명 <span class="required">*</span></label> 
-										<input
-											type="text" class="form-input" placeholder="강의명을 입력하세요"
-											required>
-									</div>
-								</div>
-
+								
 								<div class="form-row">
 									<div class="form-group">
 										<label>학과 <span class="required">*</span></label> 
@@ -437,6 +423,15 @@
 										</select>
 									</div>
 									<div class="form-group">
+										<label>강의코드 <span class="required">*</span></label> 
+										<input
+											type="text" class="form-input" placeholder="예: CS301"
+											required>
+									</div>
+								</div>
+								
+								<div class="form-row">
+									<div class="form-group">
 										<label>담당교수 <span class="required">*</span></label> 
 										<select
 											class="form-select" name="prof_id" required>
@@ -446,6 +441,12 @@
 											<option value="park">박교수</option>
 											<option value="choi">최교수</option> -->
 										</select>
+									</div>
+									<div class="form-group">
+										<label>강의명 <span class="required">*</span></label> 
+										<input
+											type="text" class="form-input" placeholder="강의명을 입력하세요"
+											required>
 									</div>
 								</div>
 

@@ -270,12 +270,17 @@ public class AdminController {
 		
 	}
 	
+	// 강의 개설(추가) - open_course만 insert
+//	@GetMapping("insertOpenCourse")
+//	@ResponseBody
+//	public 
 	
 	
+
+	// 관리자 통계 대시보드 - 전체 학과 조회
 	@GetMapping("getMajorList")
 	@ResponseBody
 	public List<MajorVO> getMajorList() {
-		// 관리자 통계 대시보드 - 전체 학과 조회
 		List<MajorVO> result = adminService.getMajorList();
 		
 		System.out.println(result.toString());
@@ -284,23 +289,23 @@ public class AdminController {
 	}
 	
 	
-	
+
+	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	@GetMapping("getDepartmentStatisticsBar")
 	@ResponseBody
 	public List<HashMap> getDepartmentStatisticsBar() {
 		
-		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		List<HashMap> result = adminService.getMajorTotalStudent();
 
 		return result;
 		
 	}
-	
+
+	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	@GetMapping("getSemesterStaticsBar")
 	@ResponseBody
 	public List<HashMap> getSemesterStaticsBar() {
 		
-		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		List<HashMap> result = adminService.getSemestarTotalCourse();
 		
 		if(result == null) {
@@ -311,12 +316,12 @@ public class AdminController {
 		
 	}
 	
-	
+
+	// 관리자 통계 대시보드 - 전공별 학생 평균 성적
 	@GetMapping("getMajorGradeScoreAvg")
 	@ResponseBody
 	public List<HashMap> getMajorGradeScoreAvg() {
 		
-		// 관리자 통계 대시보드 - 전공별 학생 평균 성적
 		List<HashMap> result = adminService.getMajorGradeScoreAvg();
 		
 		return result;

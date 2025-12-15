@@ -603,20 +603,22 @@ $(function() {
 	})
 	
 	
-	// 강의 추가 - 시간 추가 
+	// 강의 시간 추가 
 	$("#courseModal .time-selector button:eq(0)").click(function(evt) {
 		evt.preventDefault();
 		
 		if(formContainer.find(".time-selector select").val() == "" ||
-			formContainer.find("input:eq(4)").val() == "" ||
-		 	formContainer.find("input:eq(5)").val() == "") {
+			formContainer.find("input:eq(5)").val() == "" ||
+		 	formContainer.find("input:eq(6)").val() == "" ||
+			
+			formContainer.find("input:eq(5)").val() > formContainer.find("input:eq(6)").val()) {
 				alert("시간 등록이 잘못되었습니다.");
 				return false;
 			}
 		
 		let openTimeString = formContainer.find(".time-selector select").val()+" "
-							+formContainer.find("input:eq(4)").val()+"~"
-							+formContainer.find("input:eq(5)").val();
+							+formContainer.find("input:eq(5)").val()+"~"
+							+formContainer.find("input:eq(6)").val();
 							
 		let selectedTimeContainer = $("#courseModal .selected-times");
 		
@@ -642,6 +644,8 @@ $(function() {
 		
 		let spanCount = selectedTimeContainer.find("span").length;
 		
+		let totalCourseDays = 16;
+		
 		let openTimeString = ""
 		for(let s=0; s<spanCount; s++) {
 			let spanText = selectedTimeContainer.find("span")
@@ -655,22 +659,109 @@ $(function() {
 							.trim();
 			openTimeString += spanText;
 			if(s+1 < spanCount) {
-				openTimeString += "/"
+				openTimeString += "/";
+				totalCourseDays = 32;
 			}
 		}
 		
+		// 강의 첫수업 날짜 xxxx-xx-xx => xxxx.xx.xx 로 바꾸기
+		let firstDate = formContainer.find("input:eq(7)").val().replaceAll("-", ".");
 		
-		
-		let param = {
+		let params = {
 			course_id : formContainer.find("input:eq(0)").val()
 			, course_name : formContainer.find("input:eq(1)").val()
 			, major_id : formContainer.find("select:eq(0)").val()
 			, prof_id : formContainer.find("select:eq(1)").val()
-			, major_credit : formContainer.find("select:eq(2)").val()
+			, major_core : formContainer.find("select:eq(2)").val()
+			, course_credit : formContainer.find("select:eq(3)").val()
 			, open_total_student : formContainer.find("input:eq(2)").val()
+			, open_semester : formContainer.find("input:eq(3)").val()
 			, open_classroom : formContainer.find("input:eq(4)").val()
-			, open_time : "월 09:00~10:30/수 12:00~13:30"
+			, open_time : openTimeString
+			, open_date : firstDate
 		}
+		
+		console.log(params);
+		
+		
+		// COURSE 테이블에 해당 강의 코드가 있는지 확인
+		$.ajax({
+			type: "GET"
+			, url: "checkCourseId"
+			, data: params
+			, success: function(result) { // 강의 존재하면 1, 강의 존재하는데 강의명이 다르면 2, 강의 존재 안하면 3
+
+				let open_courseParams = {
+					course_id : params.course_id
+					, member_number : params.prof_id
+					, open_semester : params.open_semester
+					, open_date : params.open_date
+					, open_time : params.open_time
+					, open_classroom : params.open_classroom
+					, open_total_days : totalCourseDays
+					, open_total_student : params.open_total_student
+				}
+				
+
+				// 강의가 존재할 경우 강의코드, 강의명이 COURSE 테이블 데이터와 같아야 함
+				// OPEN_COUSE 에 추가
+				if(result === 1) {
+					$.ajax({
+						type: "GET"
+						, data: open_courseParams
+						, url: "insertOpenCourse"
+						, success: function(result) {
+							if(result === 1) {
+								alert("강의 개설이 완료되었습니다.");
+							}
+							else {
+								alert("다시 시도해 주세요");
+							}
+						}
+						, error: function(err) {
+							console.log("강의 개설 실패: "+err);
+						}
+					})
+					
+				}
+				else if(result === 2) {  // 다르면 오류
+					alert("이미 존재하는 강의코드로 입력한 강의명이 맞지 않습니다.")
+				}
+				else if(result === 3) { // 강의가 존재하지 않을 경우 COURSE, OPEN_COURSE 테이블 모두에 insert 해야 함
+					
+					if(confirm("새로운 강의코드입니다. 강의를 새로 추가하시겠습니까?")) {
+						let courseParams = {
+							course_id : params.course_id
+							, major_id : params.major_id
+							, course_name : params.course_name
+							, course_credit : params.course_credit
+							, major_core : params.major_core
+						}
+						
+						// COURSE, OPEN_COURSE 테이블 모두에 insert
+						$.ajax({
+							type: "GET"
+							, url: "insertCourseAndOpenCourse"
+							, data: {courseVO : courseParams, open_courseVO :open_courseParams}
+							, success: function(result) {
+								if(result === 2) {
+									alert("강의 개설이 완료되었습니다.");
+								}
+								else {
+									alert("다시 시도해 주세요");
+								}
+							}
+							, error: function(err) {
+								console.log("강의 개설 실패: "+err);
+							}
+						})
+					}
+					
+				}
+
+				
+			}
+		})
 		
 	})
 	
