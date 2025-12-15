@@ -85,14 +85,12 @@ public class MinwoongTimetableController {
 			searchKey = null;
 		}
 		
-		//윈도우 시간 기준 (9~2월) = 1학기 / (3~8월) = 2학기
 		LocalDate today = LocalDate.now();
-		today = today.plusMonths(0);
 		int year = today.getYear();
 		int sem = (today.getMonthValue() < 9) ? 1: 2;
 		
 		String semester = year + "-" + sem;
-
+		// log.info(searchType+":"+searchMajor+":" + searchKey);
 		hm.put("searchType", searchType);
 		hm.put("searchMajor", searchMajor);
 		hm.put("searchKey", searchKey);

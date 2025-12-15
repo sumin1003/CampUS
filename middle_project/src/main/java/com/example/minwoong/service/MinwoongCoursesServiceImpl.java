@@ -1,9 +1,7 @@
 package com.example.minwoong.service;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.TreeMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,9 +32,8 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 	}
 
 	@Override
-	public TreeMap<String,String> selectSemesters() {
+	public HashMap selectSemesters() {
 		List<String> sList = repo.selectSemesters();
-
 		HashMap hm = new HashMap();
 		for (int i=0 ; i<sList.size() ; i++) {
 			String[] semesterParts = sList.get(i).split("-");
@@ -44,12 +41,8 @@ public class MinwoongCoursesServiceImpl implements MinwoongCoursesService {
 			hm.put(sList.get(i), semesterFull);
 		}
 		
-		//key값 내림차순으로 hashmap 정렬
-		TreeMap<String, String> sorted = new TreeMap<>(Collections.reverseOrder());
-		sorted.putAll(hm);
-		return sorted;
 		
-		
+		return hm;
 	}
 
 }

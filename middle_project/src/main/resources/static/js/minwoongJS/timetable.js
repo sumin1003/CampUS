@@ -215,22 +215,13 @@ $(document).ready(function() {
 		let selectedTimetableContainer = $(".timetable-container[data-timetableTitle='" + selectedTimetable + "']");
 		let courseID = $(this).parent().siblings().eq(0).children().eq(2).text();
 		//시간표에서 block 삭제
-		selectedTimetableContainer.find(".timetable span:contains(" + courseID + ")").parent()
-			.addClass('animate__animated animate__fadeOut')
-			.one('animationend', function() {
-				$(this).remove();
-			});	
-
+		selectedTimetableContainer.find(".timetable span:contains(" + courseID + ")").parent().remove();
 
 		//시간표 충돌 방지 span 삭제
 		selectedTimetableContainer.find(".time_conflict_check span:contains(" + courseID + ")").parent().remove();
 
 		//강의 리스트에서 해당 강의 list 삭제
-		selectedTimetableContainer.find(".category-info span:contains(" + courseID + ")").parent().parent()
-			.addClass('animate__animated animate__fadeOutRight')
-			.one('animationend', function() {
-				$(this).remove();
-			});
+		selectedTimetableContainer.find(".category-info span:contains(" + courseID + ")").parent().parent().remove();
 	})
 
 	//새 시간표 만들기 생성 버튼
@@ -346,10 +337,11 @@ $(document).ready(function() {
 			timetableColorMap[selectedTimetable] = 0;
 		}
 		timetableColorMap[selectedTimetable]++;
+		let classBlockColorCnt = timetableColorMap[selectedTimetable];
 		let classBlockColor = "";
 
 		//순서에 따른 컬러 부여
-		switch (timetableColorMap[selectedTimetable]) {
+		switch (classBlockColorCnt) {
 			case 1: classBlockColor = "primary"; break;
 			case 2: classBlockColor = "secondary"; break;
 			case 3: classBlockColor = "tertiary"; break;
@@ -359,8 +351,8 @@ $(document).ready(function() {
 		}
 
 		//순서 초기화
-		if (timetableColorMap[selectedTimetable] == 6) {
-			timetableColorMap[selectedTimetable] = 0;
+		if (classBlockColorCnt == 6) {
+			classBlockColorCnt = 0;
 		}
 
 		return classBlockColor;
