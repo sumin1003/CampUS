@@ -79,13 +79,13 @@
 				<ul class="tab-list">
 					<li><button class="tab-button active"
 							onclick="showTab('approval')">승인 관리</button></li>
-					<li><button class="tab-button" onclick="showTab('student')">학생정보
+					<li><button class="tab-button" onclick="showTab('student', event)">학생정보
 							수정</button></li>
-					<li><button class="tab-button" onclick="showTab('semester')">개설강의
+					<li><button class="tab-button" onclick="showTab('semester', event)">개설강의
 							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('board')">커뮤니티
+					<li><button class="tab-button" onclick="showTab('board', event)">커뮤니티
 							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('stats')">통계
+					<li><button class="tab-button" onclick="showTab('stats', event)">통계
 							대시보드</button></li>
 				</ul>
 			</div>

@@ -1,4 +1,4 @@
-function showTab(tabName) {
+function showTab(tabName, event) {
 	document.querySelectorAll('.tab-content').forEach(tab => {
 		tab.classList.remove('active');
 	});
@@ -8,6 +8,12 @@ function showTab(tabName) {
 
 	document.getElementById(tabName + '-tab').classList.add('active');
 	event.target.classList.add('active');
+	
+	
+	if(tabName === 'stats') {
+		animateBars('deptChart');
+		animateBars('semesterChart');
+	}
 
 
 
@@ -113,7 +119,7 @@ function createAlarm(alarmId, dataKey) {
 			  div += 			'<h4>'+item.MEMBER_NAME+' - '+alarmTitle+'</h4>';
 			  div += 			'<div class="approval-meta">';
 			  div += 				'<span>'+item.MEMBER_NUMBER+' · '+item.MAJOR_NAME+'</span> <span style="margin-left: 12px;">'+item.COURSE_NAME;
-			  div += 					'('+item.PROFESSOR_NAME+')</span> <span style="margin-left: 12px;">'+item.APPLY_DATE+' '+isAtt+'</span>';
+			  div += 					'('+item.PROFESSOR_NAME+')</span> <span style="margin-left: 12px;">'+item.APPLY_DATE+' ['+isAtt+']</span>';
 			  div +=			'</div>';
 			  div += 		'</div>';
 			  div += 	'</div>';
@@ -568,6 +574,7 @@ $(function() {
 		//formContainer.find()
 		
 	})
+	
 
 	// 강의 추가 - 학과 선택에 따른 교수 선택지 조회
 	$("#courseModal .modal-body select:eq(0)").change(function() {
@@ -600,6 +607,34 @@ $(function() {
 				console.log("학과코드로 교수 조회 실패: "+error);
 			}
 		});
+	})
+	
+	
+	// 강의코드가 존재할 경우 강의명 자동 채워짐
+	$("#courseModal .modal-body input:eq(0)").change(function() {
+		// COURSE 테이블에 해당 강의 코드가 있는지 확인
+		
+		let courseParam = {
+			course_id : $("#courseModal .modal-body input:eq(0)").val()
+			, major_id : null
+			, course_name : null
+			, course_credit : 0
+			, major_core : null
+		}
+		
+		$.ajax({
+			type: "GET"
+			, url: "checkCourseIdAndGetCourseVO"
+			, data: courseParam
+			, success: function(result) { 
+				if(result != null) {
+					$("#courseModal .modal-body input:eq(1)").val(result.course_name)
+				}
+			}
+			, error: function(err) {
+				console.log("강의 조회 실패: "+err);
+			}
+		})
 	})
 	
 	
@@ -686,14 +721,31 @@ $(function() {
 			, success: function(result) { // 강의 존재하면 1, 강의 존재하는데 강의명이 다르면 2, 강의 존재 안하면 3
 
 				let open_courseParams = {
-					course_id : courseParams.course_id
-					, member_number : formContainer.find("select:eq(1)").val()
-					, open_semester : formContainer.find("input:eq(3)").val()
-					, open_date : firstDate
-					, open_time : openTimeString
-					, open_classroom : formContainer.find("input:eq(4)").val()
-					, open_total_days : totalCourseDays
-					, open_total_student : formContainer.find("input:eq(2)").val()
+					course_id : courseParams.course_id 
+					, member_number : formContainer.find("select:eq(1)").val()		
+					, open_semester : formContainer.find("input:eq(3)").val()		
+					, open_date : firstDate											
+					, open_time : openTimeString									
+					, open_classroom : formContainer.find("input:eq(4)").val()		
+					, open_total_days : totalCourseDays								
+					, open_total_student : formContainer.find("input:eq(2)").val() 
+				}
+
+				let courseOpenCourseParams = {
+					course_id : courseParams.course_id // course, open_course 데이터
+					
+					, major_id : courseParams.major_id  			// course 데이터
+					, course_name : courseParams.course_name		// course 데이터
+					, major_core : courseParams.major_core			// course 데이터
+					, course_credit : courseParams.course_credit	// course 데이터
+					
+					, member_number : open_courseParams.member_number		// open_course 데이터
+					, open_semester : open_courseParams.open_semester		// open_course 데이터
+					, open_date : firstDate									// open_course 데이터
+					, open_time : openTimeString							// open_course 데이터
+					, open_classroom : open_courseParams.open_classroom		// open_course 데이터
+					, open_total_days : totalCourseDays						// open_course 데이터
+					, open_total_student : open_courseParams.open_total_student  // open_course 데이터
 				}
 				
 
@@ -725,15 +777,11 @@ $(function() {
 					
 					if(confirm("새로운 강의코드입니다. 강의를 새로 추가하시겠습니까?")) {
 						
-						var params = {courseVO : courseParams, open_courseVO :open_courseParams}
-						console.log(params)
-						
 						// COURSE, OPEN_COURSE 테이블 모두에 insert
 						$.ajax({
-							type: "post"
+							type: "GET"
 							, url: "insertCourseAndOpenCourse"
-							, contentType: "application/json; charset=utf-8"// JSON 전송
-							, data: JSON.stringify(params)
+							, data: courseOpenCourseParams
 							, success: function(result) {
 								if(result === 2) {
 									alert("강의 개설이 완료되었습니다.");
@@ -801,10 +849,11 @@ function createBarChart(containerId, dataKey) {  // containerId : 'deptChat', 's
 		// 막대 div
 		const bar = document.createElement('div');
 		bar.className = 'bar-chart-bar';
-		bar.style.height = `${heightPercent}%`;
+		
+		bar.dataset.height = heightPercent + "%";
 
 		// 전체 툴팁 (호버시 정보)
-		bar.title = `${item.label}: ${item.value}명`;
+		bar.title = `${item.label}: ${item.value}`;
 
 		// 값 표시
 		const valueSpan = document.createElement('span');
@@ -820,7 +869,21 @@ function createBarChart(containerId, dataKey) {  // containerId : 'deptChat', 's
 		bar.appendChild(valueSpan);
 		bar.appendChild(labelSpan);
 		container.appendChild(bar);
+		
 	});
+}
+
+function animateBars(containerId) {
+	const bars = document.querySelectorAll(`#${containerId} .bar-chart-bar`);
+	
+	bars.forEach(bar => {
+		bar.style.height = "0%";
+
+		// 애니메이션
+		requestAnimationFrame(() => {
+			bar.style.height = bar.dataset.height;
+		});
+	})
 }
 
 
