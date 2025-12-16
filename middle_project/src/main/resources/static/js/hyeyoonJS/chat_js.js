@@ -65,6 +65,9 @@ function enterRoom(newRoomId) {
 	roomId = newRoomId;
 	
 	// 새 방 구독
+	/*
+		currentSubscription = stompClient.subscribe("/user/queue/chat", ...)
+	 */
 	currentSubscription = stompClient.subscribe("/topic/chat/"+roomId, function(msg) {
 		showMessage(JSON.parse(msg.body));
 	});
@@ -75,6 +78,26 @@ function enterRoom(newRoomId) {
 
 
 /////////////////////////////////////////////
+
+let lastMessageDate = null;
+
+// 메시지 날짜 YYYY-MM-DD 형태로 변환 함수
+function getDateKey(date) {
+	return date.getFullYear() + "-"
+			+ String(date.getMonth() + 1).padStart(2, '0') + "-"
+			+ String(date.getDate()).padStart(2, '0');
+}
+
+// 채팅방 날짜 구분선 함수
+function renderDateDivider(date) {
+	const year = date.getFullYear();
+	const month = date.getMonth() + 1;
+	const day = date.getDate();
+	
+	return `<div class="date-divider">
+				------------------ ${year}년 ${month}월 ${day}일 ------------------
+			</div>`;
+}
 
 // 메시지 저장(보내기)
 function sendMessage(receiver) {
@@ -101,11 +124,64 @@ function sendMessage(receiver) {
 function showMessage(msg) {
 	const box = $(".chat-main .chat-messages");
 	
-	// 내가 보낸 메시지일 때
+	const msgDate = new Date(msg.createdAt);
+	const currentDateKey = getDateKey(msgDate);
+
+	// 메세지 oo:oo 로 수정
+	const timeString = msgDate.getHours() + ":"+String(msgDate.getMinutes()).padStart(2,'0');
+	
+	
+	getNameByMemberNumber(msg.senderId, function(result) {
+
+		// 채팅 날짜가 바뀌었으면 구분선 출력
+		if(lastMessageDate != currentDateKey) {
+			box.append(renderDateDivider(msgDate));
+			lastMessageDate = currentDateKey;
+		}
+		
+		let fullName = result.MEMBER_NAME;
+					
+		let firstName = fullName.charAt(0);
+		
+		let div = "";
+		
+		// 내가 보낸 메시지일 때
+		if(Number(msg.senderId) === Number(sessionMemberNumber)) {
+			div = `<div class="message mine new">
+						<div class="message-avatar">${firstName}</div>
+						<div class="message-content">
+							<div class="message-author">나</div>
+							<div class="message-bubble">${msg.content}</div>
+							<div class="message-time">${timeString}</div>
+						</div>
+					</div>`;
+		}
+		else { // 상대방이 보낸 메시지일 때
+			div = `<div class="message new">
+						<div class="message-avatar">${firstName}</div>
+						<div class="message-content">
+							<div class="message-author">${fullName}</div>
+							<div class="message-bubble">${msg.content}</div>
+							<div class="message-time">${timeString}</div>
+						</div>
+					</div>`;
+		}
+		
+		// DOM 객체로 만들어야 애니메이션 제어 가능
+		let $newMsg = $(div);
+		box.append($newMsg);
+		
+		setTimeout(() => {
+			$newMsg.removeClass("new");
+		}, 400);
+		
+		box.scrollTop(box[0].scrollHeight);
+		
+	});
+	
+	
+	/*// 내가 보낸 메시지일 때
 	if(Number(msg.senderId) === Number(sessionMemberNumber)) {
-		// 메세지 oo:oo 로 수정
-		const date = new Date(msg.createdAt);
-		const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 		
 		// 학번으로 이름 가져오기
 		//let fullName = null;
@@ -131,9 +207,6 @@ function showMessage(msg) {
 		})
 	}
 	else { // 상대방이 보낸 메시지일 때
-		// 메세지 oo:oo 로 수정
-		const date = new Date(msg.createdAt);
-		const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
 
 		// 학번으로 이름 가져오기
 		//let fullName = null;
@@ -159,7 +232,7 @@ function showMessage(msg) {
 		})
 	}
 	
-	box.scrollTop = box.scrollHeight;
+	box.scrollTop(box[0].scrollHeight);*/
 }
 
 
@@ -177,9 +250,14 @@ function loadChatMessages(roomNum) {
 			let box = $(".chat-main .chat-messages");
 			box.empty();
 			
+			// 방 들어올 때 날짜 초기화
+			lastMessageDate = null;
+			
 			for(let msg of result) {
 				// 내가 보낸 메세지일 때
-				if(msg.senderId == sessionMemberNumber) {  
+				
+				showMessage(msg);
+				/*if(msg.senderId == sessionMemberNumber) {  
 					// 메세지 oo:oo 로 수정
 					const date = new Date(msg.createdAt);
 					const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
@@ -230,10 +308,10 @@ function loadChatMessages(roomNum) {
 									</div>`;
 						box.append(div);
 					})
-				}
+				}*/
 			}
 			
-			box.scrollTop(box[0].scrollHeight);
+			//box.scrollTop(box[0].scrollHeight);
 		}
 		, error: function(err) {
 			console.log("메세지를 조회하는 데 실패: "+err)
