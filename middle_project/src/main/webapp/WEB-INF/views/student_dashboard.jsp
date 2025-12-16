@@ -1,7 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix='c' uri='http://java.sun.com/jsp/jstl/core'%>
-<<<<<<< HEAD
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -11,20 +10,6 @@
 	<title>대시보드 - CampUS</title>
 	<link rel="stylesheet" href="css/dashboard_style.css">
 	<link rel="stylesheet" href="css/common.css">
-=======
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>대시보드 - CampUS</title>
-<link rel="stylesheet" href="css/dashboard_style.css">
-<link rel="stylesheet" href="css/common.css">
-<script
-	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="/js/minwoongJS/student_dashboard.js"></script>
->>>>>>> chattingTest2
 
 </head>
 <body>
@@ -93,7 +78,6 @@
 			<div class="card" style="grid-column: span 2;">
 				<div class="card-header">
 					<h3 class="card-title">커뮤니티 인기글</h3>
-<<<<<<< HEAD
 					<p class="card-description">실시간 인기 게시물</p>
 				</div>
 				<div style="max-height: 300px; overflow-y: auto;">
@@ -136,28 +120,6 @@
 				</div>
 				<a href="community.jsp" class="btn btn-outline"
 					style="width: 100%; margin-top: 16px;">커뮤니티 바로가기</a>
-=======
-					<p class="card-description">누적 조회수 TOP 5</p>
-				</div>
-				<div style="max-height: 300px; overflow-y: auto;">
-					<c:forEach var="mostViewedPost" items="${mostViewedPost }">
-						<div class="post-item">
-							<div class="post-header">
-								<span class="badge badge-primary post-category">${mostViewedPost.POST_CATEGORY}</span>
-							</div>
-							<div class="post-title">
-								<a href="/post_detail?post_id=${mostViewedPost.POST_ID}"
-									target="_blank">${mostViewedPost.POST_TITLE}</a>
-							</div>
-							<div class="post-meta">
-								<span>👍 ${mostViewedPost.POST_LIKE}</span> <span>💬
-									${mostViewedPost.COMMENT_NUMBER}</span> <span>👁
-									${mostViewedPost.POST_VIEW}</span>
-							</div>
-						</div>
-					</c:forEach>
-				</div>
->>>>>>> chattingTest2
 			</div>
 
 
@@ -167,7 +129,6 @@
 						<h3 class="card-title">오늘의 일정</h3>
 						<p class="card-description">오늘 수업 일정</p>
 					</div>
-<<<<<<< HEAD
 					<div>
 						<div class="schedule-item">
 							<div class="schedule-time">
@@ -193,19 +154,6 @@
 							<div class="schedule-name">웹프로그래밍</div>
 							<div class="schedule-room">📍 정보관 401</div>
 						</div>
-=======
-					<div class="schedule">
-						<c:forEach items="${todayClass}" var="todayClass">
-							<div class="schedule-item">
-								<div class="schedule-time">
-									<span>⏰</span> <span>${todayClass.CLASS_TIME}</span> <span
-										class="badge badge-primary major-core">${todayClass.MAJOR_CORE}</span>
-								</div>
-								<div class="schedule-name">${todayClass.COURSE_NAME}</div>
-								<div class="schedule-room">📍 ${todayClass.OPEN_CLASSROOM}</div>
-							</div>
-						</c:forEach>
->>>>>>> chattingTest2
 					</div>
 				</div>
 
@@ -214,7 +162,6 @@
 						<h3 class="card-title">출석 현황</h3>
 						<p class="card-description">이번 학기 출석률</p>
 					</div>
-<<<<<<< HEAD
 					
 					<div class="stat-card">
 					<c:set var="totalLate" value="0" />
@@ -225,32 +172,13 @@
 					    <c:set var="totalAbsence" value="${totalAbsence + item.absenceCount}" />
 					    <c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
 					</c:forEach>
-=======
-
-					<div class="stat-card">
-						<c:set var="totalLate" value="0" />
-						<c:set var="totalAbsence" value="0" />
-						<c:set var="totalDays" value="0" />
-						<c:forEach var="item" items="${AttendanceSummaryList}">
-							<c:set var="totalLate" value="${totalLate + item.lateCount}" />
-							<c:set var="totalAbsence"
-								value="${totalAbsence + item.absenceCount}" />
-							<c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
-						</c:forEach>
->>>>>>> chattingTest2
 						<div class="stat-icon success">✓</div>
 						<div>
 							<div class="stat-value">
 								<c:choose>
 									<c:when test="${totalDays > 0}">
-<<<<<<< HEAD
 										<fmt:formatNumber 
 										value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}" pattern="#.#" />%
-=======
-										<fmt:formatNumber
-											value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}"
-											pattern="#.#" />%
->>>>>>> chattingTest2
               						</c:when>
 									<c:otherwise>
 				              			0%
@@ -261,25 +189,13 @@
 						</div>
 					</div>
 					<div class="progress" style="margin: 16px 0;">
-<<<<<<< HEAD
 						<div class="progress-bar" style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
-=======
-						<div class="progress-bar"
-							style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
->>>>>>> chattingTest2
 					</div>
 					<div class="attendance-stats">
 						<div class="attendance-stat">
 							<div class="attendance-stat-label">출석</div>
 							<div class="attendance-stat-value" style="color: var(--success);">
-<<<<<<< HEAD
 							<fmt:formatNumber value="${totalDays-totalAbsence-(totalLate/2.0)}" maxFractionDigits="0" />일
-=======
-								<fmt:formatNumber
-									value="${totalDays-totalAbsence-(totalLate/2.0)}"
-									maxFractionDigits="0" />
-								일
->>>>>>> chattingTest2
 							</div>
 						</div>
 						<div class="attendance-stat">

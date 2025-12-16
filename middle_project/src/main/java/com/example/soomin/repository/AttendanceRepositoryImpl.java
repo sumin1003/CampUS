@@ -64,10 +64,7 @@ public class AttendanceRepositoryImpl implements AttendanceRepository{
 		log.info("[AttendanceRepositoryImpl-getAttendanceDetailsForNotification"+result);
 		return result;
 	}
-<<<<<<< HEAD
 	
 	
-=======
->>>>>>> chattingTest2
 }
 

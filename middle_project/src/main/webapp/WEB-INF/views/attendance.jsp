@@ -21,6 +21,7 @@
 
 	<main class="main-content">
 		<div class="container">
+		
 			<!-- 전체 지각,결석 계산에 대한 내용 ->> 시작 -->
 			<c:set var="totalLate" value="0" />
 			<c:set var="totalAbsence" value="0" />
@@ -51,13 +52,8 @@
 									<c:when test="${totalDays > 0}">
 										<fmt:formatNumber
 											value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}"
-<<<<<<< HEAD
 											pattern="#.#" />%
 				              		</c:when>
-=======
-											pattern="#.#" />%
-              		</c:when>
->>>>>>> chattingTest2
 									<c:otherwise>
 				              			0%
 				              		</c:otherwise>
@@ -147,11 +143,7 @@
                  							&& not fn:contains(printedIds, currentKey)}">
 									<c:set var="detaillist" value="true" />
 									<div class="attendance-date-item">
-<<<<<<< HEAD
 										<div class="attendance-date-info">
-=======
-										<div class="attendance-date-info">
->>>>>>> chattingTest2
 											<div class="attendance-date">${AttendDetailList.attendDate}</div>
 											<div class="attendance-status late">${AttendDetailList.attendCondition}</div>
 											<div style="color:red;font-size:14px;text-align:right;"><c:if test="${AttendDetailList.attendAccept == 'R'}">증빙서류가 반려되었습니다. 학사팀으로 문의해주세요. (☎️02-0000-0000)</c:if></div>
@@ -211,6 +203,7 @@
 						style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">PDF,
 						JPG, PNG 파일만 업로드 가능합니다.</p>
 				</div>
+				
 				<div class="modal-footer">
 					<!-- 빈칸발견 -->
 					<button type="button" class="btn btn-outline"
@@ -230,6 +223,7 @@
 			document.getElementById('course').value = course;
 			document.getElementById('date').value = date;
 			document.getElementById('reason').value = '';
+		
 			document.getElementById('attendanceModal').classList.add('active');
 			//hidden태그에 attendId 값 설정
 			document.getElementById('hiddenAttendId').value = attendId;
@@ -257,6 +251,7 @@
 				}
 			})
 		})
+		
 	</script>
 </body>
 </html>

@@ -4,11 +4,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-<<<<<<< HEAD
-=======
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestParam;
->>>>>>> chattingTest2
 
 import com.example.soomin.domain.CourseDetailVO;
 import com.example.soomin.repository.CourseDetailRepository;

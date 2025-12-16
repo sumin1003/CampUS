@@ -16,12 +16,6 @@ public interface ProfessorDashboardRepository {
 	//담당강의
 	//public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number);
 	public List<ProfessorDashboardVO> AssignedCoursesList(Integer memberNumber);
-<<<<<<< HEAD
-=======
-	
-	//교수가 담당하는 모든 학기 목록
-//	public List<String> getAllAssignedSemesters(Integer member_number);
->>>>>>> chattingTest2
 	
 	//출석체크학생리스트
 	public List<ProfessorDashboardVO> studentsList(Integer openId);
@@ -43,9 +37,5 @@ public interface ProfessorDashboardRepository {
 	
 	//지도학생 목록 총점리스트
 	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
-<<<<<<< HEAD
 
-=======
-	
->>>>>>> chattingTest2
 }

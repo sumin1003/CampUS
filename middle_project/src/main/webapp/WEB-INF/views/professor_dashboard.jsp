@@ -184,6 +184,7 @@
             onclick="openAttendanceCheckModal('${AssignedCoursesList.courseName}',this)">출석체크하기</button>
           </div>
           </c:forEach>
+
         </div>
       </div>
 
@@ -267,7 +268,6 @@
         </div>
       </div>
 
-<<<<<<< HEAD
       <!-- 지도학생 관리 탭 -->
     <div id="advisee-tab" class="tab-content">
     	<div class="card">
@@ -358,48 +358,44 @@
 <!--       <div id="advisee-tab" class="tab-content">
         <div class="card">
           <div class="card-header">
-=======
-      <!-- 지도학생 관리 탭 --><div id="advisee-tab" class="tab-content">
-    <div class="card">
-        <div class="card-header">
->>>>>>> chattingTest2
             <h3 class="card-title">지도학생 목록</h3>
+            <p class="card-description">컴퓨터공학과 지도학생 15명</p>
+          </div>
+          
+          <div class="student-item">
+            <div class="student-info">
+              <h4>홍길동</h4>
+              <div class="student-meta">20210001 · 3학년 · 재학</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline">상세보기</button>
+              <button class="btn btn-primary">휴학 승인 요청</button>
+            </div>
+          </div>
+
+          <div class="student-item">
+            <div class="student-info">
+              <h4>김철수</h4>
+              <div class="student-meta">20210002 · 3학년 · 휴학 신청 중</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary">휴학 승인</button>
+              <button class="btn btn-outline">반려</button>
+            </div>
+          </div>
+
+          <div class="student-item">
+            <div class="student-info">
+              <h4>이영희</h4>
+              <div class="student-meta">20210015 · 3학년 · 재학</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline">상세보기</button>
+              <button class="btn btn-primary">휴학 승인 요청</button>
+            </div>
+          </div>
         </div>
-<<<<<<< HEAD
       </div> -->
-=======
-       	<!-- Controller에서 그룹화한 학과별 학생 반복 -->
-        <c:forEach var="entry" items="${adviseeByMajor}">
-		    <c:set var="majorName" value="${entry.key}" />
-		    <c:set var="studentsInMajor" value="${entry.value}" />
-		    <p class="card-description">${majorName} 지도학생 ${studentsInMajor.size()}명</p>
-		
-		    <c:forEach var="student" items="${studentsInMajor}">
-		        <div class="student-item">
-		            <div class="student-info">
-		                <h4>${student.memberName}</h4>
-		                <div class="student-meta">
-		    				${student.memberNumber} · ${student.currentYear}학년 · 누적 ${student.memberCredit}학점 · ${student.memberCondition}
-						</div>
-						<div class="student-email-phone" style="font-size: 14px;">
-						    ${student.memberEmail} &nbsp; · &nbsp; ${student.memberPhone}
-						</div>
-		                <div class="student-courses" style="font-size: 14px;">
-		                    <c:forEach var="grade" items="${enrollGradeList}">
-		                        <c:if test="${grade.memberNumber == student.memberNumber}">
-		                            <span>강의명 : ${grade.courseName}(학점 : ${grade.enrollGrade})</span>
-		                        </c:if>
-		                    </c:forEach>
-		                </div>
-		            </div>
-		        </div>
-		    </c:forEach>
-		</c:forEach>
-		    </div>
-		</div>
-    </div>
-  </main>
->>>>>>> chattingTest2
 
   <!-- 출석체크 모달 -->
   <div id="attendanceCheckModal" class="modal">
@@ -465,30 +461,19 @@
     }
     
  	// SSE 코드 시작
-<<<<<<< HEAD
     let eventSource = null; // SSE 연결 객체
 	// 페이지 로드 시 실행
-=======
-    let eventSource = null;
-
->>>>>>> chattingTest2
     document.addEventListener('DOMContentLoaded', function() {
       const memberNumber = '${MEMBER_NUMBER}';
       
       if (memberNumber) {
-<<<<<<< HEAD
         connectSSE(memberNumber);	// SSE 연결 시작
      	// 브라우저 알림 권한 요청
-=======
-        connectSSE(memberNumber);
-        
->>>>>>> chattingTest2
         if (Notification.permission === "default") {
           Notification.requestPermission();
         }
       }
     });
-<<<<<<< HEAD
  	// SSE 서버 연결
     function connectSSE(memberNumber) {
       eventSource = new EventSource('/attendance/professor/connect/' + memberNumber);
@@ -504,51 +489,24 @@
         showBrowserNotification(document);	// 브라우저 알림
         showToast(document.memberName + '님이 증빙서류를 제출했습니다');	// 토스트 메시지
      	// 출석 탭이 활성화되어 있으면 UI 업데이트
-=======
-
-    function connectSSE(memberNumber) {
-      eventSource = new EventSource('/attendance/professor/connect/' + memberNumber);
-      
-      eventSource.addEventListener('connected', function(e) {
-        console.log('✅ SSE 연결 성공:', e.data);
-      });
-      
-      eventSource.addEventListener('newDocument', function(e) {
-        const document = JSON.parse(e.data);
-        console.log('📄 새 증빙서류:', document);
-        
-        showBrowserNotification(document);
-        showToast(document.memberName + '님이 증빙서류를 제출했습니다');
-        
->>>>>>> chattingTest2
         if (document.getElementById('attendance-tab').classList.contains('active')) {
           addNewDocumentToUI(document);
         }
       });
       
-<<<<<<< HEAD
    		// 연결 오류 처리 및 자동 재연결
-=======
->>>>>>> chattingTest2
       eventSource.onerror = function(error) {
         console.error('❌ SSE 연결 오류:', error);
         eventSource.close();
         
-<<<<<<< HEAD
      	// 5초 후 재연결 시도
-=======
->>>>>>> chattingTest2
         setTimeout(() => {
           console.log('🔄 SSE 재연결 시도...');
           connectSSE(memberNumber);
         }, 5000);
       };
     }
-<<<<<<< HEAD
  	// 브라우저 데스크톱 알림 표시
-=======
-
->>>>>>> chattingTest2
     function showBrowserNotification(document) {
       if (Notification.permission === "granted") {
         new Notification("새 증빙서류 제출", {
@@ -557,14 +515,9 @@
         });
       }
     }
-<<<<<<< HEAD
  	// 화면 우측 상단 토스트 메시지 표시
     function showToast(message) {
     	// 토스트 컨테이너 생성 또는 찾기
-=======
-
-    function showToast(message) {
->>>>>>> chattingTest2
       let toastContainer = document.querySelector('.toast-container');
       if (!toastContainer) {
         toastContainer = document.createElement('div');
@@ -572,40 +525,24 @@
         toastContainer.style.cssText = 'position:fixed; top:20px; right:20px; z-index:10000;';
         document.body.appendChild(toastContainer);
       }
-<<<<<<< HEAD
    		// 토스트 메시지 생성 토스트(Toast) = 알림 메시지 창 
-=======
-      
->>>>>>> chattingTest2
       const toast = document.createElement('div');
       toast.className = 'toast';
       toast.style.cssText = 'background:#323232; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
       toast.textContent = message;
       toastContainer.appendChild(toast);
-<<<<<<< HEAD
       // 3초 후 자동 제거
-=======
-      
->>>>>>> chattingTest2
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.3s';
         setTimeout(() => toast.remove(), 300);
       }, 3000);
     }
-<<<<<<< HEAD
  	// 새 증빙서류 항목을 UI에 추가
     function addNewDocumentToUI(document) {
       const container = document.querySelector('#attendance-tab .card');
       if (!container) return;
    		// 새 항목 HTML 생성 (노란색 하이라이트)
-=======
-
-    function addNewDocumentToUI(document) {
-      const container = document.querySelector('#attendance-tab .card');
-      if (!container) return;
-      
->>>>>>> chattingTest2
       const newItemHTML = 
         '<div class="attendance-request-item" style="animation: slideIn 0.5s ease; background:#fff3cd; border-left:4px solid #ffc107;">' +
           '<div class="request-header">' +
@@ -627,17 +564,10 @@
             '<button class="btn btn-outline">반려</button>' +
           '</div>' +
         '</div>';
-<<<<<<< HEAD
      // 목록 맨 위에 삽입
       const cardHeader = container.querySelector('.card-header');
       cardHeader.insertAdjacentHTML('afterend', newItemHTML);
    		// 3초 후 하이라이트 제거
-=======
-      
-      const cardHeader = container.querySelector('.card-header');
-      cardHeader.insertAdjacentHTML('afterend', newItemHTML);
-      
->>>>>>> chattingTest2
       setTimeout(() => {
         const newItem = cardHeader.nextElementSibling;
         if (newItem) {
@@ -647,10 +577,7 @@
       }, 3000);
     }// SSE 코드 종료
     
-<<<<<<< HEAD
     
-=======
->>>>>>> chattingTest2
     //증빙서류제출에 따른 처리시 제출 서류 화면 미리보기 (함수가 호출될 때 전달받은 attendId)
  	function attendFilePreview(attendId){	
 		//console.log("1. 받은 attendId:", attendId);

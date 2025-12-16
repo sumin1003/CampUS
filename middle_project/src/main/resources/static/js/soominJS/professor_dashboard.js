@@ -291,7 +291,4 @@ $(document).ready(function(){
 		}
 	})
 })
-<<<<<<< HEAD
 
-=======
->>>>>>> chattingTest2

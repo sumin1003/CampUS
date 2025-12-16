@@ -180,10 +180,7 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 		List<ProfessorDashboardVO> result = professorDashboardRepository.enrollGradeList(memberNumber);
 		return result;
 	}
-<<<<<<< HEAD
 	
 
-=======
->>>>>>> chattingTest2
 
 }
