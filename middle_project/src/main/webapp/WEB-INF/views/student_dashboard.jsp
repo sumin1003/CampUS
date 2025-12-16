@@ -91,7 +91,7 @@
 							</div>
 							<div class="post-title">
 								<a href="/post_detail?post_id=${mostViewedPost.POST_ID}"
-									target="_blank">${mostViewedPost.POST_TITLE}</a>
+									target="_self">${mostViewedPost.POST_TITLE}</a>
 							</div>
 							<div class="post-meta">
 								<span>👍 ${mostViewedPost.POST_LIKE}</span> <span>💬
@@ -181,7 +181,7 @@
 						</div>
 						<div class="stat-label">총 출석일 : ${totalDays}일</div>
 					</div>
-					<a href="attendance" class="btn btn-primary"
+					<a href="attendance" class="btn btn-outline"
 						style="width: 100%; margin-top: 16px;">상세보기</a>
 				</div>
 
@@ -193,36 +193,32 @@
 					<div>
 						<div class="requirement-item">
 							<div class="requirement-header">
-								<span class="requirement-label">전공필수</span> <span
-									class="requirement-value">36/42 학점</span>
+								<span class="requirement-label">전공</span> <span
+									class="requirement-value">${creditMajorGeneral.majorCredit}/100 학점</span>
 							</div>
 							<div class="progress">
-								<div class="progress-bar" style="width: 86%;"></div>
+								<div class="progress-bar" style="width: ${creditMajorGeneral.majorProgressBar}%;"></div>
 							</div>
 						</div>
-						<div class="requirement-item">
-							<div class="requirement-header">
-								<span class="requirement-label">전공선택</span> <span
-									class="requirement-value">24/30 학점</span>
-							</div>
-							<div class="progress">
-								<div class="progress-bar"
-									style="width: 80%; background: var(--secondary);"></div>
-							</div>
-						</div>
+						
 						<div class="requirement-item">
 							<div class="requirement-header">
 								<span class="requirement-label">교양</span> <span
-									class="requirement-value">18/24 학점</span>
+									class="requirement-value">${creditMajorGeneral.generalCredit}/30 학점</span>
 							</div>
 							<div class="progress">
 								<div class="progress-bar"
-									style="width: 75%; background: var(--tertiary);"></div>
+									style="width: ${creditMajorGeneral.generalProgressBar}%; background: var(--tertiary);"></div>
 							</div>
 						</div>
 						<div
-							style="padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
-							<span>총 이수학점</span> <span style="color: var(--primary);">90/114</span>
+							style="padding-top: 16px; padding-bottom: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
+							<span>총 이수학점</span> <span style="color: var(--primary);">${studentCredit }/130</span>
+						</div>
+						<div
+							style="padding-top: 0px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
+							<a href="/graduation" class="btn btn-outline"
+								style="width: 100%; margin-top: 16px;">상세보기</a>
 						</div>
 					</div>
 				</div>

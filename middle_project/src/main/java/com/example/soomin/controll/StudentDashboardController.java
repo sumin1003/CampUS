@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.joohyun.service.LoginService;
 import com.example.minwoong.service.MinwoongDashboardService;
+import com.example.minwoong.service.MinwoongGraduationService;
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.service.AttendanceService;
 
@@ -29,7 +30,10 @@ public class StudentDashboardController {
 	private LoginService loginService;
 	
 	@Autowired
-	private MinwoongDashboardService service;
+	private MinwoongDashboardService dashBoardService;
+	
+	@Autowired
+	private MinwoongGraduationService graduationService;
 
 	@GetMapping("/student_dashboard")
 	public String studentdashboard (HttpSession session, Model m) {
@@ -61,14 +65,26 @@ public class StudentDashboardController {
 		int sem = (today.getMonthValue() < 9)? 1:2;
 		String semester = year + "-" + sem;
 		
-		HashMap hm = new HashMap();
-		hm.put("member_number", memberNumber);
-		hm.put("semester", semester);
-		List<HashMap> todayClass = service.selectEnrollment(hm);
+		HashMap todaySemester = new HashMap();
+		todaySemester.put("member_number", memberNumber);
+		todaySemester.put("semester", semester);
+		
+		//오늘의 일정 수강 List 가져오기
+		List<HashMap> todayClass = dashBoardService.selectEnrollment(todaySemester);
 		m.addAttribute("todayClass", todayClass);
 		
-		List<HashMap> pList = service.selectMostViewedPost();
+		//조회수 TOP 5 게시물 가져오기
+		List<HashMap> pList = dashBoardService.selectMostViewedPost();
 		m.addAttribute("mostViewedPost", pList);
+		
+		//학생의 총 이수 학점 가져오기
+		int studentCredit = graduationService.getStudentCredit(memberNumber);
+		m.addAttribute("studentCredit", studentCredit);
+		
+		//학생의 전공,교양 학점이수 진행도 가져오기
+		HashMap creditMajorGeneral = dashBoardService.getStudentMajorCredit(memberNumber);
+		m.addAttribute("creditMajorGeneral", creditMajorGeneral);
+
 		return "student_dashboard";
 		}
 }
