@@ -156,6 +156,7 @@ public class AttendanceController {
 	private static final String UPLOAD_ROOT_DIR_LOCAL = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
 //	private static final String UPLOAD_ROOT_DIR_PRODUCTION = "C:\\SERVER_DATA\\attendance_files";
 	private static final String UPLOAD_ROOT_DIR_PRODUCTION = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+	
 	//private static String UPLOAD_ROOT_DIR = "D:\\springweb\\projectTest6";
 	private static String UPLOAD_ROOT_DIR = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
     static {
