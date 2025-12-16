@@ -82,7 +82,7 @@
 	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
 
-	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="AttendanceVO">
+	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="com.example.soomin.domain.AttendanceVO">
 	    SELECT 
 	        T1.ATTEND_ID as attendId,
 	        T1.ATTEND_DATE as attendDate,
