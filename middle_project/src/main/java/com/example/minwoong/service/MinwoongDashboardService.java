@@ -7,4 +7,5 @@ import java.util.TreeMap;
 public interface MinwoongDashboardService {
 	List<HashMap> selectEnrollment (HashMap hm);
 	List<HashMap> selectMostViewedPost();
+	HashMap getStudentMajorCredit(Integer memberNumber);
 }

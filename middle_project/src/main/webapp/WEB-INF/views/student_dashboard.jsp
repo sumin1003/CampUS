@@ -1,15 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix='c' uri='http://java.sun.com/jsp/jstl/core'%>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>대시보드 - CampUS</title>
-	<link rel="stylesheet" href="css/dashboard_style.css">
-	<link rel="stylesheet" href="css/common.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>대시보드 - CampUS</title>
+<link rel="stylesheet" href="css/dashboard_style.css">
+<link rel="stylesheet" href="css/common.css">
 
 </head>
 <body>
@@ -82,45 +82,24 @@
 					<p class="card-description">실시간 인기 게시물</p>
 				</div>
 				<div style="max-height: 300px; overflow-y: auto;">
-					<div class="post-item">
-						<div class="post-header">
-							<span class="badge badge-primary">스터디</span>
+					<c:forEach var="mostViewedPost" items="${mostViewedPost }">
+						<div class="post-item">
+							<div class="post-header">
+								<span class="badge badge-primary post-category">${mostViewedPost.POST_CATEGORY}</span>
+							</div>
+							<div class="post-title">
+								<a href="/post_detail?post_id=${mostViewedPost.POST_ID}"
+									target="_self">${mostViewedPost.POST_TITLE}</a>
+							</div>
+							<div class="post-meta">
+								<span>👍 ${mostViewedPost.POST_LIKE}</span> <span>💬
+									${mostViewedPost.COMMENT_NUMBER}</span> <span>👁
+									${mostViewedPost.POST_VIEW}</span>
+							</div>
+
 						</div>
-						<div class="post-title">중간고사 스터디 모집합니다</div>
-						<div class="post-meta">
-							<span>👍 24</span> <span>💬 8</span>
-						</div>
-					</div>
-					<div class="post-item">
-						<div class="post-header">
-							<span class="badge badge-warning">맛집</span>
-						</div>
-						<div class="post-title">공학관 카페 추천해주세요</div>
-						<div class="post-meta">
-							<span>👍 15</span> <span>💬 12</span>
-						</div>
-					</div>
-					<div class="post-item">
-						<div class="post-header">
-							<span class="badge badge-success">질문</span>
-						</div>
-						<div class="post-title">알고리즘 과제 질문있어요</div>
-						<div class="post-meta">
-							<span>👍 8</span> <span>💬 5</span>
-						</div>
-					</div>
-					<div class="post-item">
-						<div class="post-header">
-							<span class="badge badge-danger">동아리</span>
-						</div>
-						<div class="post-title">동아리 신입생 모집</div>
-						<div class="post-meta">
-							<span>👍 32</span> <span>💬 18</span>
-						</div>
-					</div>
+					</c:forEach>
 				</div>
-				<a href="community.jsp" class="btn btn-outline"
-					style="width: 100%; margin-top: 16px;">커뮤니티 바로가기</a>
 			</div>
 
 
@@ -163,24 +142,26 @@
 						<h3 class="card-title">출석 현황</h3>
 						<p class="card-description">이번 학기 출석률</p>
 					</div>
-					
+
 					<div class="stat-card">
-					<c:set var="totalLate" value="0" />
-					<c:set var="totalAbsence" value="0" />
-					<c:set var="totalDays" value="0" />
-					<c:forEach var="item" items="${AttendanceSummaryList}">
-					    <c:set var="totalLate" value="${totalLate + item.lateCount}" />
-					    <c:set var="totalAbsence" value="${totalAbsence + item.absenceCount}" />
-					    <c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
-					</c:forEach>
+						<c:set var="totalLate" value="0" />
+						<c:set var="totalAbsence" value="0" />
+						<c:set var="totalDays" value="0" />
+						<c:forEach var="item" items="${AttendanceSummaryList}">
+							<c:set var="totalLate" value="${totalLate + item.lateCount}" />
+							<c:set var="totalAbsence"
+								value="${totalAbsence + item.absenceCount}" />
+							<c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
+						</c:forEach>
 						<div class="stat-icon success">✓</div>
 						<div>
 							<div class="stat-value">
 								<c:choose>
 									<c:when test="${totalDays > 0}">
 
-										<fmt:formatNumber 
-										value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}" pattern="#.#" />%
+										<fmt:formatNumber
+											value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}"
+											pattern="#.#" />%
               						</c:when>
 									<c:otherwise>
 				              			0%
@@ -191,13 +172,17 @@
 						</div>
 					</div>
 					<div class="progress" style="margin: 16px 0;">
-						<div class="progress-bar" style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
+						<div class="progress-bar"
+							style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
 					</div>
 					<div class="attendance-stats">
 						<div class="attendance-stat">
 							<div class="attendance-stat-label">출석</div>
 							<div class="attendance-stat-value" style="color: var(--success);">
-							<fmt:formatNumber value="${totalDays-totalAbsence-(totalLate/2.0)}" maxFractionDigits="0" />일
+								<fmt:formatNumber
+									value="${totalDays-totalAbsence-(totalLate/2.0)}"
+									maxFractionDigits="0" />
+								일
 							</div>
 						</div>
 						<div class="attendance-stat">
@@ -210,7 +195,7 @@
 						</div>
 						<div class="stat-label">총 출석일 : ${totalDays}일</div>
 					</div>
-					<a href="attendance" class="btn btn-primary"
+					<a href="attendance" class="btn btn-outline"
 						style="width: 100%; margin-top: 16px;">상세보기</a>
 				</div>
 
@@ -222,73 +207,38 @@
 					<div>
 						<div class="requirement-item">
 							<div class="requirement-header">
-								<span class="requirement-label">전공필수</span> <span
-									class="requirement-value">36/42 학점</span>
-							</div>
-							<div class="progress">
-								<div class="progress-bar" style="width: 86%;"></div>
-							</div>
-						</div>
-						<div class="requirement-item">
-							<div class="requirement-header">
-								<span class="requirement-label">전공선택</span> <span
-									class="requirement-value">24/30 학점</span>
+								<span class="requirement-label">전공</span> <span
+									class="requirement-value">${creditMajorGeneral.majorCredit}/100
+									학점</span>
 							</div>
 							<div class="progress">
 								<div class="progress-bar"
-									style="width: 80%; background: var(--secondary);"></div>
+									style="width: ${creditMajorGeneral.majorProgressBar}%;"></div>
 							</div>
 						</div>
+
 						<div class="requirement-item">
 							<div class="requirement-header">
 								<span class="requirement-label">교양</span> <span
-									class="requirement-value">18/24 학점</span>
+									class="requirement-value">${creditMajorGeneral.generalCredit}/30
+									학점</span>
 							</div>
 							<div class="progress">
 								<div class="progress-bar"
-									style="width: 75%; background: var(--tertiary);"></div>
+									style="width: ${creditMajorGeneral.generalProgressBar}%; background: var(--tertiary);"></div>
 							</div>
 						</div>
 						<div
-							style="padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
-							<span>총 이수학점</span> <span style="color: var(--primary);">90/114</span>
+							style="padding-top: 16px; padding-bottom: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
+							<span>총 이수학점</span> <span style="color: var(--primary);">${studentCredit }/130</span>
+						</div>
+						<div
+							style="padding-top: 0px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-weight: 600;">
+							<a href="/graduation" class="btn btn-outline"
+								style="width: 100%; margin-top: 16px;">상세보기</a>
 						</div>
 					</div>
 				</div>
-
-				<!-- <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">학사 공지</h3>
-            <p class="card-description">최근 공지사항</p>
-          </div>
-          <div style="max-height: 300px; overflow-y: auto;">
-            <div class="notice-item">
-              <div class="notice-title">
-                <span class="notice-important">🔔</span>
-                2024-1학기 수강신청 안내
-              </div>
-              <div class="notice-date">2024.01.15</div>
-            </div>
-            <div class="notice-item">
-              <div class="notice-title">학사일정 변경 공지</div>
-              <div class="notice-date">2024.01.14</div>
-            </div>
-            <div class="notice-item">
-              <div class="notice-title">
-                <span class="notice-important">🔔</span>
-                장학금 신청 안내
-              </div>
-              <div class="notice-date">2024.01.13</div>
-            </div>
-            <div class="notice-item">
-              <div class="notice-title">도서관 이용시간 변경</div>
-              <div class="notice-date">2024.01.12</div>
-            </div>
-          </div>
-          <button class="btn btn-outline" style="width: 100%; margin-top: 16px;">전체보기</button>
-        </div> -->
-
-
 			</div>
 		</div>
 	</main>

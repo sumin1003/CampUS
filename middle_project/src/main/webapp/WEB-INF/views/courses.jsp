@@ -30,13 +30,15 @@
 						<option value="courseName">강의명</option>
 						<option value="profName">교수명</option>
 						<option value="courseId">강의코드</option>
-					</select> <select name="semester" class="form-select" style="width: 130px">
+					</select> 
+					<select name="semester" class="form-select" style="width: 130px; margin-left: 10px;">
 						<option value="default">전체</option>
 						<c:forEach var="semesterMap" items="${semesterMap}">
 							<option value="${semesterMap.key}">${semesterMap.value }</option>
 						</c:forEach>
-					</select><input type="text" name="searchKey" class="form-input search-input"
-						placeholder="강의명, 교수명, 강의코드로 검색" style="width: 70%">
+					</select>
+					<input type="text" name="searchKey" class="form-input search-input"
+						placeholder="강의명, 교수명, 강의코드로 검색" style="width: 70%; margin-left: 10px;">
 				</div>
 			</div>
 

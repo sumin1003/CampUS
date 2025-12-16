@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/css/attendance_style.css">
 <script
 	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="/js/minwoongJS/student_dashboard.js"></script>
 </head>
 <body>
 <jsp:include page="/WEB-INF/views/common/header.jsp" />	
@@ -25,17 +26,18 @@
 			<c:set var="totalLate" value="0" />
 			<c:set var="totalAbsence" value="0" />
 			<c:set var="totalDays" value="0" />
-			
+
 			<c:forEach var="item" items="${AttendanceSummaryList}">
-			    <c:set var="totalLate" value="${totalLate + item.lateCount}" />
-			    <c:set var="totalAbsence" value="${totalAbsence + item.absenceCount}" />
-			    <c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
+				<c:set var="totalLate" value="${totalLate + item.lateCount}" />
+				<c:set var="totalAbsence"
+					value="${totalAbsence + item.absenceCount}" />
+				<c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
 			</c:forEach>
 			<!-- 전체 지각,결석 계산에 대한 내용 ->> 끝 -->
-			
+
 			<div class="attendance-header">
 				<div class="page-header">
-				
+
 					<h1 class="page-title">출석관리</h1>
 					<p class="page-description">출석 현황 및 증빙서류 제출</p>
 				</div>
@@ -84,8 +86,8 @@
 					</div>
 				</div>
 			</div>
-		</div>	
-				<div class="card-header">
+		<!-- </div> -->
+		<div class="card-header">
 					<h3 class="card-title"> ▶ 과목별 출석 현황</h3>
 				</div>
 			
@@ -161,6 +163,7 @@
 					</div>
 			</div>
 			</c:forEach>
+		</div>
 	</main>
 
 	<div id="attendanceModal" class="modal">

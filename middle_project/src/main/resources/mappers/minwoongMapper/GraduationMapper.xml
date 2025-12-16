@@ -5,7 +5,7 @@
 
 <mapper namespace="mappers.minwoongMapper.GraduationMapper">
 	<select id="getStudentCredit" parameterType="int" resultType="hashmap">
-		select e.ENROLL_GRADE, c.COURSE_CREDIT 
+		select e.ENROLL_GRADE, c.COURSE_CREDIT, c.MAJOR_CORE
 		from ENROLLMENT e 
 		join OPEN_COURSE o on e.OPEN_ID = o.OPEN_ID 
 		join COURSE c on c.COURSE_ID = o.COURSE_ID  
