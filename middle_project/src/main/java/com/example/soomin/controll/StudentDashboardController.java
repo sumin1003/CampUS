@@ -5,9 +5,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.example.joohyun.service.LoginService;
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.service.AttendanceService;
-import com.example.soomin.service.LoginService;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +33,7 @@ public class StudentDashboardController {
 			return "redirect:/login";
 		}
 	
-		MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+		com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
 		
 		if (member == null) {
 			return "redirect:/login";

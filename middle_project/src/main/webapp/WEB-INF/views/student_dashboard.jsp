@@ -54,24 +54,6 @@
 
 			<!-- 빠른 메뉴 -->
 			<div class="quick-nav">
-<<<<<<< HEAD
-				<a href="timetable.jsp" class="quick-nav-item">
-					<div class="quick-nav-icon">📅</div>
-					<div class="quick-nav-label">시간표</div>
-				</a> <a href="courses.jsp" class="quick-nav-item">
-					<div class="quick-nav-icon">📚</div>
-					<div class="quick-nav-label">강의조회</div>
-				</a> <a href="community.jsp" class="quick-nav-item">
-					<div class="quick-nav-icon">👥</div>
-					<div class="quick-nav-label">커뮤니티</div>
-				</a> <a href="attendance.jsp" class="quick-nav-item">
-					<div class="quick-nav-icon">✓</div>
-					<div class="quick-nav-label">출석관리</div>
-				</a> <a href="graduation.jsp" class="quick-nav-item">
-					<div class="quick-nav-icon">🎓</div>
-					<div class="quick-nav-label">졸업관리</div>
-				</a> <a href="chat.jsp" class="quick-nav-item">
-=======
 				<a href="timetable" class="quick-nav-item">
 					<div class="quick-nav-icon">📅</div>
 					<div class="quick-nav-label">시간표</div>
@@ -88,7 +70,6 @@
 					<div class="quick-nav-icon">🎓</div>
 					<div class="quick-nav-label">졸업관리</div>
 				</a> <a href="chat" class="quick-nav-item">
->>>>>>> soomin
 					<div class="quick-nav-icon">💬</div>
 					<div class="quick-nav-label">채팅</div>
 				</a>

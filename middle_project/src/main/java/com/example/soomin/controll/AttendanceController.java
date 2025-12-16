@@ -152,9 +152,12 @@ public class AttendanceController {
 	
 	//증빙서류 파일 경로
 	//private static final String FileStorageRoot="\\soomin_files\\attendance";
-	private static final String UPLOAD_ROOT_DIR_LOCAL = "D:\\springweb_DATA\\attendance_files";
-	private static final String UPLOAD_ROOT_DIR_PRODUCTION = "C:\\SERVER_DATA\\attendance_files";
-	private static String UPLOAD_ROOT_DIR = "D:\\springweb\\projectTest6";
+//	private static final String UPLOAD_ROOT_DIR_LOCAL = "D:\\springweb_DATA\\attendance_files";
+	private static final String UPLOAD_ROOT_DIR_LOCAL = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+//	private static final String UPLOAD_ROOT_DIR_PRODUCTION = "C:\\SERVER_DATA\\attendance_files";
+	private static final String UPLOAD_ROOT_DIR_PRODUCTION = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+	//private static String UPLOAD_ROOT_DIR = "D:\\springweb\\projectTest6";
+	private static String UPLOAD_ROOT_DIR = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
     static {
         // 로컬 PC의 사용자 이름이 'ict'이거나, 로컬 경로가 실제로 존재하면 로컬 경로 사용
         if (System.getProperty("user.name").equals("ict") || new File(UPLOAD_ROOT_DIR_LOCAL).exists()) { 
