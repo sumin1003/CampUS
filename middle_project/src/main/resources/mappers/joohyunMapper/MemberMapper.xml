@@ -288,5 +288,47 @@
 		</foreach>
 	</delete>
 
+	<!-- 비밀번호 찾기 12/16 -->
+
+	<!-- 아이디 + 이메일 동시에 일치하는 회원만 조회 -->
+	<select id="findByIdAndEmail"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT *
+		FROM MEMBER
+		WHERE MEMBER_ID = #{memberId}
+		AND MEMBER_EMAIL = #{email}
+	</select>
+
+	<!-- 인증번호 생성 -->
+	<insert id="insertCode">
+		INSERT INTO PASSWORD_RESET
+		VALUES (#{memberId},
+		#{code}, SYSDATE + (10/1440))
+	</insert>
+
+	<!-- 기존 인증번호 제거 -->
+	<delete id="deleteOld">
+		DELETE FROM PASSWORD_RESET WHERE MEMBER_ID =
+		#{memberId}
+	</delete>
+
+	<!-- 인증번호 검증 -->
+	<select id="checkCode" resultType="Integer">
+		SELECT COUNT(*)
+		FROM
+		PASSWORD_RESET
+		WHERE MEMBER_ID = #{memberId}
+		AND AUTH_CODE = #{code}
+		AND
+		EXPIRE_TIME > SYSDATE
+	</select>
+
+	<!-- 비밀번호 변경 -->
+	<update id="updatePasswordByMemberId">
+		UPDATE MEMBER
+		SET MEMBER_PASSWORD = #{password}
+		WHERE MEMBER_ID = #{memberId}
+	</update>
+
 
 </mapper>

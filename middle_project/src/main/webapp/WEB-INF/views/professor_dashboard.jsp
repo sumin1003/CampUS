@@ -21,7 +21,7 @@
     <div class="container">
       <div class="page-header">
         <h1 class="page-title">교수 대시보드</h1>
-        <p class="page-description">담당 강의 및 지도학생 관리</p>
+        <p class="page-description">담당 강의 및 학생 관리</p>
       </div>
 		
       <div class="grid grid-3"><!-- 빈칸발견 -->
@@ -66,7 +66,6 @@
       </div>
 
       <!-- 담당 강의 탭 -->
-      
       <div id="courses-tab" class="tab-content active">
         <div class="grid grid-3">
         
@@ -118,8 +117,8 @@
               <div class="request-info">
                 <h4>${attendStuList.memberName} - ${attendStuList.courseName}</h4>
                 <div class="request-meta">
-                  <span>${attendStuList.memberNumber} · ${attendStuList.majorName}</span>
-                  <span style="margin-left: 12px;">${attendStuList.attendDate} ${attendStuList.attendCondition}</span>
+                  <span>학번:${attendStuList.memberNumber} - 학과:${attendStuList.majorName}</span>
+                  <span style="margin-left: 12px;">날짜:${attendStuList.attendDate}  [${attendStuList.attendCondition}]</span>
                 </div>
               </div>
             </div>
@@ -128,13 +127,17 @@
             </div>
             <div class="document-preview">
             	📄
-	            <a href="/downloadAttendFile?attendId=${attendStuList.attendId}">
-	             ${attendStuList.fileOriginName} 
+	            <a href="#" 
+					       data-attend-id="${attendStuList.attendId}" 
+					       onclick="attendFilePreview(this.getAttribute('data-attend-id')); return false;">
+	             ${attendStuList.fileOriginName}
 	            </a>
             </div>
             <div class="request-actions" style="margin-top: 16px;">
-              <button class="btn btn-primary">출석 처리</button>
-              <button class="btn btn-outline">반려</button>
+              <button class="btn btn-primary attend-action" id="attendAcceptWH" 
+              		data-student-name="${attendStuList.memberName}" data-attend-id="${attendStuList.attendId}">출석 처리</button>
+              <button class="btn btn-outline attend-action" id="attendAcceptR" 
+              		data-student-name="${attendStuList.memberName}" data-attend-id="${attendStuList.attendId}">반려</button>
             </div>
           </div>
           </c:forEach>
@@ -181,48 +184,40 @@
         </div>
       </div>
 
-      <!-- 지도학생 관리 탭 -->
-      <div id="advisee-tab" class="tab-content">
-        <div class="card">
-          <div class="card-header">
+      <!-- 지도학생 관리 탭 --><div id="advisee-tab" class="tab-content">
+    <div class="card">
+        <div class="card-header">
             <h3 class="card-title">지도학생 목록</h3>
-            <p class="card-description">컴퓨터공학과 지도학생 15명</p>
-          </div>
-          
-          <div class="student-item">
-            <div class="student-info">
-              <h4>홍길동</h4>
-              <div class="student-meta">20210001 · 3학년 · 재학</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline">상세보기</button>
-              <button class="btn btn-primary">휴학 승인 요청</button>
-            </div>
-          </div>
-
-          <div class="student-item">
-            <div class="student-info">
-              <h4>김철수</h4>
-              <div class="student-meta">20210002 · 3학년 · 휴학 신청 중</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-primary">휴학 승인</button>
-              <button class="btn btn-outline">반려</button>
-            </div>
-          </div>
-
-          <div class="student-item">
-            <div class="student-info">
-              <h4>이영희</h4>
-              <div class="student-meta">20210015 · 3학년 · 재학</div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline">상세보기</button>
-              <button class="btn btn-primary">휴학 승인 요청</button>
-            </div>
-          </div>
         </div>
-      </div>
+       	<!-- Controller에서 그룹화한 학과별 학생 반복 -->
+        <c:forEach var="entry" items="${adviseeByMajor}">
+		    <c:set var="majorName" value="${entry.key}" />
+		    <c:set var="studentsInMajor" value="${entry.value}" />
+		    <p class="card-description">${majorName} 지도학생 ${studentsInMajor.size()}명</p>
+		
+		    <c:forEach var="student" items="${studentsInMajor}">
+		        <div class="student-item">
+		            <div class="student-info">
+		                <h4>${student.memberName}</h4>
+		                <div class="student-meta">
+		    				${student.memberNumber} · ${student.currentYear}학년 · 누적 ${student.memberCredit}학점 · ${student.memberCondition}
+						</div>
+						<div class="student-email-phone" style="font-size: 14px;">
+						    ${student.memberEmail} &nbsp; · &nbsp; ${student.memberPhone}
+						</div>
+		                <div class="student-courses" style="font-size: 14px;">
+		                    <c:forEach var="grade" items="${enrollGradeList}">
+		                        <c:if test="${grade.memberNumber == student.memberNumber}">
+		                            <span>강의명 : ${grade.courseName}(학점 : ${grade.enrollGrade})</span>
+		                        </c:if>
+		                    </c:forEach>
+		                </div>
+		            </div>
+		        </div>
+		    </c:forEach>
+		</c:forEach>
+		    </div>
+		</div>
     </div>
   </main>
 
@@ -288,6 +283,134 @@
       openAttendanceCheckList(openId);
       classDates(openDate);
     }
+    
+ 	// SSE 코드 시작
+    let eventSource = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const memberNumber = '${MEMBER_NUMBER}';
+      
+      if (memberNumber) {
+        connectSSE(memberNumber);
+        
+        if (Notification.permission === "default") {
+          Notification.requestPermission();
+        }
+      }
+    });
+
+    function connectSSE(memberNumber) {
+      eventSource = new EventSource('/attendance/professor/connect/' + memberNumber);
+      
+      eventSource.addEventListener('connected', function(e) {
+        console.log('✅ SSE 연결 성공:', e.data);
+      });
+      
+      eventSource.addEventListener('newDocument', function(e) {
+        const document = JSON.parse(e.data);
+        console.log('📄 새 증빙서류:', document);
+        
+        showBrowserNotification(document);
+        showToast(document.memberName + '님이 증빙서류를 제출했습니다');
+        
+        if (document.getElementById('attendance-tab').classList.contains('active')) {
+          addNewDocumentToUI(document);
+        }
+      });
+      
+      eventSource.onerror = function(error) {
+        console.error('❌ SSE 연결 오류:', error);
+        eventSource.close();
+        
+        setTimeout(() => {
+          console.log('🔄 SSE 재연결 시도...');
+          connectSSE(memberNumber);
+        }, 5000);
+      };
+    }
+
+    function showBrowserNotification(document) {
+      if (Notification.permission === "granted") {
+        new Notification("새 증빙서류 제출", {
+          body: document.memberName + '님이 ' + document.courseName + ' 증빙서류를 제출했습니다.',
+          icon: '/images/notification-icon.png'
+        });
+      }
+    }
+
+    function showToast(message) {
+      let toastContainer = document.querySelector('.toast-container');
+      if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.className = 'toast-container';
+        toastContainer.style.cssText = 'position:fixed; top:20px; right:20px; z-index:10000;';
+        document.body.appendChild(toastContainer);
+      }
+      
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.style.cssText = 'background:#323232; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function addNewDocumentToUI(document) {
+      const container = document.querySelector('#attendance-tab .card');
+      if (!container) return;
+      
+      const newItemHTML = 
+        '<div class="attendance-request-item" style="animation: slideIn 0.5s ease; background:#fff3cd; border-left:4px solid #ffc107;">' +
+          '<div class="request-header">' +
+            '<div class="request-info">' +
+              '<h4>' + document.memberName + ' - ' + document.courseName + '</h4>' +
+              '<div class="request-meta">' +
+                '<span>' + document.attendDate + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="request-reason">' +
+            '<strong>사유:</strong> ' + (document.attendFileReason || '증빙서류 제출') +
+          '</div>' +
+          '<div class="document-preview">' +
+            '📄 <a href="/downloadAttendFile?attendId=' + document.attendId + '">증빙서류</a>' +
+          '</div>' +
+          '<div class="request-actions" style="margin-top: 16px;">' +
+            '<button class="btn btn-primary">출석 처리</button>' +
+            '<button class="btn btn-outline">반려</button>' +
+          '</div>' +
+        '</div>';
+      
+      const cardHeader = container.querySelector('.card-header');
+      cardHeader.insertAdjacentHTML('afterend', newItemHTML);
+      
+      setTimeout(() => {
+        const newItem = cardHeader.nextElementSibling;
+        if (newItem) {
+          newItem.style.background = '';
+          newItem.style.borderLeft = '';
+        }
+      }, 3000);
+    }// SSE 코드 종료
+    
+    //증빙서류제출에 따른 처리시 제출 서류 화면 미리보기 (함수가 호출될 때 전달받은 attendId)
+ 	function attendFilePreview(attendId){	
+		//console.log("1. 받은 attendId:", attendId);
+		 		    
+		// JSP가 파싱 못하게 이스케이프
+		const url = "/previewAttendFile?attendId=" + attendId;  // 
+		console.log("2. 만들어진 URL:", url);
+		
+		//화면 크기
+		window.open(url, 'AttendFilePreview', 
+		`width=1200,height=800,left=300,top=300,resizable=yes,scrollbars=yes`);
+    }		
+
   </script>
 </body>
 </html>

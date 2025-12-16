@@ -79,13 +79,13 @@
 				<ul class="tab-list">
 					<li><button class="tab-button active"
 							onclick="showTab('approval')">승인 관리</button></li>
-					<li><button class="tab-button" onclick="showTab('student')">학생정보
+					<li><button class="tab-button" onclick="showTab('student', event)">학생정보
 							수정</button></li>
-					<li><button class="tab-button" onclick="showTab('semester')">개설강의
+					<li><button class="tab-button" onclick="showTab('semester', event)">개설강의
 							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('board')">커뮤니티
+					<li><button class="tab-button" onclick="showTab('board', event)">커뮤니티
 							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('stats')">통계
+					<li><button class="tab-button" onclick="showTab('stats', event)">통계
 							대시보드</button></li>
 				</ul>
 			</div>
@@ -409,21 +409,7 @@
 						</div>
 						<div class="modal-body">
 							<form class="course-form">
-								<div class="form-row">
-									<div class="form-group">
-										<label>강의코드 <span class="required">*</span></label> 
-										<input
-											type="text" class="form-input" placeholder="예: CS301"
-											required>
-									</div>
-									<div class="form-group">
-										<label>강의명 <span class="required">*</span></label> 
-										<input
-											type="text" class="form-input" placeholder="강의명을 입력하세요"
-											required>
-									</div>
-								</div>
-
+								
 								<div class="form-row">
 									<div class="form-group">
 										<label>학과 <span class="required">*</span></label> 
@@ -437,6 +423,15 @@
 										</select>
 									</div>
 									<div class="form-group">
+										<label>강의코드 <span class="required">*</span></label> 
+										<input
+											type="text" class="form-input" placeholder="예: CS301"
+											required>
+									</div>
+								</div>
+								
+								<div class="form-row">
+									<div class="form-group">
 										<label>담당교수 <span class="required">*</span></label> 
 										<select
 											class="form-select" name="prof_id" required>
@@ -446,6 +441,12 @@
 											<option value="park">박교수</option>
 											<option value="choi">최교수</option> -->
 										</select>
+									</div>
+									<div class="form-group">
+										<label>강의명 <span class="required">*</span></label> 
+										<input
+											type="text" class="form-input" placeholder="강의명을 입력하세요"
+											required>
 									</div>
 								</div>
 

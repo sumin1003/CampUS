@@ -240,7 +240,45 @@ function calculateTotalScore(){
 }
 
 
-//성적관리 탭에서 입력한 점수 저장
-
-
-
+//출석관리 출석 증빙서류 처리 (출석처리, 반려)
+$(document).ready(function(){
+	$('.attend-action').click(function(){
+		const clickedButton = $(this); // 클릭된 버튼 요소 저장
+		const attendId = $(this).data('attend-id'); //data-attend-id="${attendStuList.attendId}" 값
+		const studentName = $(this).data('student-name'); //data-student-name="${attendStuList.memberName}" 값
+		let attendAccept='';
+		if($(this).is('#attendAcceptWH')) {
+			attendAccept='WH';
+		} else if($(this).is('#attendAcceptR')){
+			attendAccept='R';
+		}
+		const actionText = attendAccept == 'WH' ? '출석처리' : '반려';
+		if (confirm(`${studentName}의 처리를 [${actionText}]로 진행하시겠습니까?`)) {
+		            
+            // 2. AJAX 요청
+            $.ajax({
+                url: '/updateAttendanceAccept', 
+                type: 'POST',
+                data: {
+                    attendId: attendId, 
+                    attendAccept: attendAccept // JS에서 결정된 상태 값 전송
+                },
+                success: function(result) {
+					if(result=='SUCCESS'){
+						alert(`${actionText} 처리 완료!`);
+						//새로고침 대신 해당 카드 요소 제거
+						clickedButton.closest('.attendance-request-item').fadeOut(400, function() {
+							$(this).remove(); 
+						});
+					} else {
+						alert("처리실패:서버 오류");
+					}
+                    
+                },
+                error: function(xhr, status, error) {
+                    alert('처리 중 오류가 발생했습니다.');
+                }
+            });
+		}
+	})
+})

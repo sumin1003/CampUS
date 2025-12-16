@@ -26,13 +26,13 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 	private ProfessorDashboardRepository professorDashboardRepository;
 	
 	//교수대시보드 헤더
-	public List<ProfessorDashboardVO> ProfDashboardList(Integer member_number) {
-		return professorDashboardRepository.ProfDashboardList(member_number);
+	public List<ProfessorDashboardVO> ProfDashboardList(Integer memberNumber) {
+		return professorDashboardRepository.ProfDashboardList(memberNumber);
 	}
 	
 	//담당강의
-	public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number){
-		List<ProfessorDashboardVO> result = professorDashboardRepository.AssignedCoursesList(member_number);
+	public List<ProfessorDashboardVO> AssignedCoursesList(Integer memberNumber){
+		List<ProfessorDashboardVO> result = professorDashboardRepository.AssignedCoursesList(memberNumber);
 		return result; 
 	}
 	
@@ -162,8 +162,27 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 	}
 	
 	//출석관리 탭 'WP' 내역 가져오기
-	public List<ProfessorDashboardVO> attendStudentList(Integer member_number) {
-		List<ProfessorDashboardVO> result = professorDashboardRepository.attendStudentList(member_number);
+	public List<ProfessorDashboardVO> attendStudentList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = professorDashboardRepository.attendStudentList(memberNumber);
 		return result; 
 	}
+	
+	//출석관리 출석 증빙서류 처리(출석처리 및 반려)
+	public String attendAccept(Integer attendId, String attendAccept) {
+		String result =professorDashboardRepository.attendAccept(attendId,attendAccept);
+		return result;
+	}
+	
+	//지도학생 목록 리스트
+	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = professorDashboardRepository.mentorStuList(memberNumber);
+		return result;
+	}
+	
+	//지도학생 목록 총점리스트
+	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber) {
+		List<ProfessorDashboardVO> result = professorDashboardRepository.enrollGradeList(memberNumber);
+		return result;
+	}
+
 }

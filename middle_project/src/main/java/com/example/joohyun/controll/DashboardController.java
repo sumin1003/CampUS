@@ -60,33 +60,33 @@ public class DashboardController {
      * 📌 권한: STUDENT
      * 📌 View: student_dashboard.jsp
      */
-    @GetMapping("/student_dashboard")
-    public String studentDashboard(Model m, HttpSession session) {
-        log.info("=== 학생 대시보드 접근 ===");
-
-        // 1. 세션에서 회원 정보 조회
-        MemberVO member = getSessionMember(session);
-        
-        // 2. 회원 정보가 없으면 로그인 페이지로 리다이렉트
-        if (member == null) {
-            log.warn("세션 정보 없음 → 로그인 페이지로 리다이렉트");
-            return "redirect:/login";
-        }
-
-        // 3. 권한 확인 (추가 보안)
-        if (!"STUDENT".equalsIgnoreCase(member.getMember_role())) {
-            log.warn("권한 불일치: {} → 접근 거부", member.getMember_role());
-            return "redirect:/login?error=unauthorized";
-        }
-
-        // 4. 모델에 데이터 추가
-        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
-        m.addAttribute("MEMBER_ROLE", member.getMember_role());
-        m.addAttribute("SNS_TYPE", session.getAttribute("SNS_TYPE"));
-        m.addAttribute("member_name", member.getMember_name());
-
-        log.info("학생 대시보드 렌더링: {}", member.getMember_name());
-        return "student_dashboard";
-    }
+//    @GetMapping("/student_dashboard")
+//    public String studentDashboard(Model m, HttpSession session) {
+//        log.info("=== 학생 대시보드 접근 ===");
+//
+//        // 1. 세션에서 회원 정보 조회
+//        MemberVO member = getSessionMember(session);
+//        
+//        // 2. 회원 정보가 없으면 로그인 페이지로 리다이렉트
+//        if (member == null) {
+//            log.warn("세션 정보 없음 → 로그인 페이지로 리다이렉트");
+//            return "redirect:/login";
+//        }
+//
+//        // 3. 권한 확인 (추가 보안)
+//        if (!"STUDENT".equalsIgnoreCase(member.getMember_role())) {
+//            log.warn("권한 불일치: {} → 접근 거부", member.getMember_role());
+//            return "redirect:/login?error=unauthorized";
+//        }
+//
+//        // 4. 모델에 데이터 추가
+//        m.addAttribute("MEMBER_NUMBER", member.getMember_number());
+//        m.addAttribute("MEMBER_ROLE", member.getMember_role());
+//        m.addAttribute("SNS_TYPE", session.getAttribute("SNS_TYPE"));
+//        m.addAttribute("member_name", member.getMember_name());
+//
+//        log.info("학생 대시보드 렌더링: {}", member.getMember_name());
+//        return "student_dashboard";
+//    }
 
 }

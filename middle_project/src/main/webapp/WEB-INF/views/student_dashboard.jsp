@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
-
+<%@ taglib prefix='c' uri='http://java.sun.com/jsp/jstl/core'%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -53,22 +54,22 @@
 
 			<!-- 빠른 메뉴 -->
 			<div class="quick-nav">
-				<a href="timetable.jsp" class="quick-nav-item">
+				<a href="timetable" class="quick-nav-item">
 					<div class="quick-nav-icon">📅</div>
 					<div class="quick-nav-label">시간표</div>
-				</a> <a href="courses.jsp" class="quick-nav-item">
+				</a> <a href="courses" class="quick-nav-item">
 					<div class="quick-nav-icon">📚</div>
 					<div class="quick-nav-label">강의조회</div>
-				</a> <a href="community.jsp" class="quick-nav-item">
+				</a> <a href="community" class="quick-nav-item">
 					<div class="quick-nav-icon">👥</div>
 					<div class="quick-nav-label">커뮤니티</div>
-				</a> <a href="attendance.jsp" class="quick-nav-item">
+				</a> <a href="attendance" class="quick-nav-item">
 					<div class="quick-nav-icon">✓</div>
 					<div class="quick-nav-label">출석관리</div>
-				</a> <a href="graduation.jsp" class="quick-nav-item">
+				</a> <a href="graduation" class="quick-nav-item">
 					<div class="quick-nav-icon">🎓</div>
 					<div class="quick-nav-label">졸업관리</div>
-				</a> <a href="chat.jsp" class="quick-nav-item">
+				</a> <a href="chat" class="quick-nav-item">
 					<div class="quick-nav-icon">💬</div>
 					<div class="quick-nav-label">채팅</div>
 				</a>
@@ -161,31 +162,53 @@
 						<h3 class="card-title">출석 현황</h3>
 						<p class="card-description">이번 학기 출석률</p>
 					</div>
+					
 					<div class="stat-card">
+					<c:set var="totalLate" value="0" />
+					<c:set var="totalAbsence" value="0" />
+					<c:set var="totalDays" value="0" />
+					<c:forEach var="item" items="${AttendanceSummaryList}">
+					    <c:set var="totalLate" value="${totalLate + item.lateCount}" />
+					    <c:set var="totalAbsence" value="${totalAbsence + item.absenceCount}" />
+					    <c:set var="totalDays" value="${totalDays + item.openTotalDays}" />
+					</c:forEach>
 						<div class="stat-icon success">✓</div>
 						<div>
-							<div class="stat-value">92%</div>
+							<div class="stat-value">
+								<c:choose>
+									<c:when test="${totalDays > 0}">
+										<fmt:formatNumber 
+										value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}" pattern="#.#" />%
+              						</c:when>
+									<c:otherwise>
+				              			0%
+				              		</c:otherwise>
+								</c:choose>
+							</div>
 							<div class="stat-label">출석률</div>
 						</div>
 					</div>
 					<div class="progress" style="margin: 16px 0;">
-						<div class="progress-bar" style="width: 92%;"></div>
+						<div class="progress-bar" style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
 					</div>
 					<div class="attendance-stats">
 						<div class="attendance-stat">
 							<div class="attendance-stat-label">출석</div>
-							<div class="attendance-stat-value" style="color: var(--success);">45</div>
+							<div class="attendance-stat-value" style="color: var(--success);">
+							<fmt:formatNumber value="${totalDays-totalAbsence-(totalLate/2.0)}" maxFractionDigits="0" />일
+							</div>
 						</div>
 						<div class="attendance-stat">
 							<div class="attendance-stat-label">지각</div>
-							<div class="attendance-stat-value" style="color: var(--warning);">2</div>
+							<div class="attendance-stat-value" style="color: var(--warning);">${totalLate}</div>
 						</div>
 						<div class="attendance-stat">
 							<div class="attendance-stat-label">결석</div>
-							<div class="attendance-stat-value" style="color: var(--danger);">1</div>
+							<div class="attendance-stat-value" style="color: var(--danger);">${totalAbsence}</div>
 						</div>
+						<div class="stat-label">총 출석일 : ${totalDays}일</div>
 					</div>
-					<a href="attendance.jsp" class="btn btn-primary"
+					<a href="attendance" class="btn btn-primary"
 						style="width: 100%; margin-top: 16px;">상세보기</a>
 				</div>
 
