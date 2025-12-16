@@ -41,11 +41,7 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 	    log.info("[Service - studentsList={} 호출] ", openId);
 	    //학생리스트
 	    List<ProfessorDashboardVO> result = professorDashboardRepository.studentsList(openId);
-	    
-	    //강좌정보
-	   // ProfessorDashboardVO courseName = professorDashboardRepository.get
-	    
-	    
+	    	    
 	    log.info("불러온 studentsList "+result.toString());
 		return result;
 		
@@ -184,5 +180,7 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 		List<ProfessorDashboardVO> result = professorDashboardRepository.enrollGradeList(memberNumber);
 		return result;
 	}
+	
+
 
 }

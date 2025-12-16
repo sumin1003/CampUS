@@ -1,9 +1,6 @@
 package com.example.soomin.service;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -36,5 +33,13 @@ public interface AttendanceService {
 	
 	//출석 증빙서류파일 교수,학사팀 화면 미리보기
 	public AttendanceFileVO getAttendFile(Integer attendId);
+	
+	// 학사팀 SSE 연결 생성 메소드 추가
+	public SseEmitter createEmitterForAdmin(Integer memberNumber);
+	
+	// 학사팀 알림 전송 메소드 추가
+	public void notifyAttendanceApprovalToAdmin(AttendanceVO vo);
+	
+	AttendanceVO getAttendanceDetailsForNotification(Integer attendId);
 }
 

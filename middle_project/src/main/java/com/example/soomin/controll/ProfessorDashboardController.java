@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.soomin.domain.AttendanceVO;
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.domain.ProfAttendCheckListWrapper;
 import com.example.soomin.domain.ProfessorDashboardVO;
@@ -97,7 +98,6 @@ public class ProfessorDashboardController {
 	    adviseeList = new ArrayList<>();
 	}
 
-	//지도학생 목록 리스트
 	// 학과별로 그룹화
 	Map<String, List<ProfessorDashboardVO>> adviseeByMajor = adviseeList.stream()
 	        .filter(Objects::nonNull)
@@ -160,6 +160,19 @@ public class ProfessorDashboardController {
 
 		try {
 			String result = professorDashboardService.attendAccept(attendId,attendAccept);
+			
+			// ⭐ 학사팀 알림 추가
+            if ("WH".equals(attendAccept)) {
+                try {
+                    AttendanceVO vo = attendanceService.getAttendanceDetailsForNotification(attendId);
+                    if (vo != null) {
+                        attendanceService.notifyAttendanceApprovalToAdmin(vo);
+                        log.info("📢 학사팀에게 출석 처리 알림 전송 완료");
+                    }
+                } catch (Exception e) {
+                    log.error("학사팀 알림 전송 실패", e);
+                }
+            }
 			//성공시 응답
 			return "SUCCESS";
 		} catch(Exception e) {

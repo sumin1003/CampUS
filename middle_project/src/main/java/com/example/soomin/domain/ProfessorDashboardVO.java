@@ -48,4 +48,5 @@ public class ProfessorDashboardVO {
 	private String memberPhone;
 	private String currentYear;
 	private String memberCondition;
+	private String totalGradePoint;
 }

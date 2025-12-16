@@ -53,10 +53,10 @@
 										<fmt:formatNumber
 											value="${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}"
 											pattern="#.#" />%
-              		</c:when>
+				              		</c:when>
 									<c:otherwise>
-              			0%
-              		</c:otherwise>
+				              			0%
+				              		</c:otherwise>
 								</c:choose>
 							</div>
 							<div class="stat-label">전체 출석률</div>
@@ -144,18 +144,16 @@
 									<c:set var="detaillist" value="true" />
 									<div class="attendance-date-item">
 										<div class="attendance-date-info">
-										
-										
-										
-										
 											<div class="attendance-date">${AttendDetailList.attendDate}</div>
 											<div class="attendance-status late">${AttendDetailList.attendCondition}</div>
+											<div style="color:red;font-size:14px;text-align:right;"><c:if test="${AttendDetailList.attendAccept == 'R'}">증빙서류가 반려되었습니다. 학사팀으로 문의해주세요. (☎️02-0000-0000)</c:if></div>
 										</div>
+										<c:if test="${AttendDetailList.attendAccept != 'R'}">
 										<button class="btn btn-tertiary"
 											onclick="openAttendanceModal('${SummaryList.courseName}','${AttendDetailList.attendDate}','${AttendDetailList.attendId}')">
 											증빙서류 제출</button>
+										</c:if>
 									</div>
-
 									<c:set var="printedIds" value="${printedIds},${currentKey}" />
 								</c:if>
 							</c:forEach>
@@ -231,9 +229,13 @@
 			document.getElementById('hiddenAttendId').value = attendId;
 		}
 				
-		//////////////////////
 		//증빙서류제출 관련 오류 내용
 		$(function() {
+			let message = "${message}";
+			if (message && message !== '') {
+				alert(message);
+			} 
+
 			$("#attendanceSubmit").click(function() {
 				
 				// 만약 input 값(파일) 이 비어 있으면

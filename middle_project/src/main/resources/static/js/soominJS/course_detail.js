@@ -13,11 +13,15 @@ $(function(){
 	let openId=$('#reviewOpenId').val();
 	    console.log("Open ID from Hidden Input:", openId);
 	if(submitBtn.length) {
+		
+		//$(document).on("click","#reviewModal .modal-footer button:eq(1)" , function(e) {
 		submitBtn.on('click', function(e){	
 			e.preventDefault();
 			console.log('작성 완료 버튼 클릭 감지. AJAX 시작.');
 			
 			//데이터정보수집
+
+			//let enrollId=$('#reviewEnrollId').val();
 			let reviewContent=$('#reviewContent').val();
 			//'reviewScore'인 라디오 버튼들 중에서 현재 체크된 버튼이 가진 점수(값)
 			let selectedScore=$('input[name="rating"]:checked').val();
@@ -33,7 +37,7 @@ $(function(){
                  alert('수강 정보가 유효하지 않아 리뷰를 작성할 수 없습니다. 관리자에게 문의하세요.');
                  return;
             }
-
+			
 			//ajax 요청
 			$.ajax({
 				url : '/enrollReview'
@@ -57,6 +61,5 @@ $(function(){
 				
 			})
 		})
-	}
+	}	
 })
-
