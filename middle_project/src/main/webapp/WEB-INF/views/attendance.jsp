@@ -13,9 +13,7 @@
 <title>출석관리 - CampUS</title>
 <link rel="stylesheet" href="/css/common.css">
 <link rel="stylesheet" href="/css/attendance_style.css">
-<script
-	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="/js/minwoongJS/student_dashboard.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 <body>
 <jsp:include page="/WEB-INF/views/common/header.jsp" />	
