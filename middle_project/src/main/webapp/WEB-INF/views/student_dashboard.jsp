@@ -245,7 +245,7 @@
 		</div>
 	</main>
 
-	<script>
+	<!-- <script>
     // 슬라이더 기능
     let currentSlide = 0;
     const slides = document.querySelectorAll('.slide');
@@ -275,7 +275,7 @@
     }
 
     // 자동 슬라이드
-    setInterval(nextSlide, 5000);
-  </script>
+    setInterval(nextSlide, 3000);
+  </script> -->
 </body>
 </html>
