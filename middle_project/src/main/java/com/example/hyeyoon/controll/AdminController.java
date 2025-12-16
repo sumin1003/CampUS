@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.hyeyoon.domain.CourseOpenCourseVO;
+import com.example.hyeyoon.domain.CourseVO;
 import com.example.hyeyoon.domain.MajorVO;
 import com.example.hyeyoon.domain.MemberVO;
+import com.example.hyeyoon.domain.Open_courseVO;
 import com.example.hyeyoon.service.AdminServiceImpl;
 import com.example.joohyun.service.LoginService;
 
@@ -270,12 +273,76 @@ public class AdminController {
 		
 	}
 	
+	// 강의코드 course 에 존재하는지 확인
+	@GetMapping("checkCourseId")
+	@ResponseBody
+	public int checkCourseId(CourseVO vo) {
+		
+		//System.out.println(vo.toString());
+		
+		CourseVO result = adminService.checkCourseId(vo);
+		//System.out.println(result.toString());
+		
+		if(result == null) {
+			return 3;
+		}
+		else if(result.getCourse_name().equals(vo.getCourse_name()) && 
+				result.getCourse_credit() == vo.getCourse_credit() &&
+				result.getMajor_id().equals(vo.getMajor_id()) &&
+				result.getMajor_core().equals(vo.getMajor_core())) {
+			return 1;
+		}
+		else {
+			return 2;
+		}
+		
+	}
+	
+	// 강의코드 course 에 존재하는지 확인 후 CourseVO get
+	@GetMapping("checkCourseIdAndGetCourseVO")
+	@ResponseBody
+	public CourseVO checkCourseIdAndGetCourseVO(CourseVO vo) {
+		CourseVO result = adminService.checkCourseId(vo);
+		
+		return result;
+	}
+	
+	// 강의코드 존재할 경우 open_course 테이블에만 insert
+	@GetMapping("insertOpenCourse")
+	@ResponseBody
+	public int insertOpenCourse(Open_courseVO vo) {
+		int result = adminService.insertOpenCourse(vo);
+		
+		return result;
+	}
+	
+	// 강의코드 존재하지 않을 경우 course, open_course 테이블 모두에 insert
+	@GetMapping("insertCourseAndOpenCourse")
+	@ResponseBody
+	public int insertCourseAndOpenCourse(CourseOpenCourseVO cocVO) {
+		
+		System.out.println("cocVO: "+cocVO.toString());
+		
+		CourseVO cVO = cocVO.getCourseVO();
+		Open_courseVO opVO = cocVO.getOpen_courseVO();
+		
+		System.out.println("cVO: "+cVO.toString());
+		System.out.println("opVO: "+opVO.toString());
+		
+		int cResult = adminService.insertCourse(cVO);
+		System.out.println("cResult 완료: "+cResult);
+		int opResult = adminService.insertOpenCourse(opVO);
+		System.out.println("opResult 완료: "+opResult);
+		
+		return cResult+opResult;
+	}
 	
 	
+
+	// 관리자 통계 대시보드 - 전체 학과 조회
 	@GetMapping("getMajorList")
 	@ResponseBody
 	public List<MajorVO> getMajorList() {
-		// 관리자 통계 대시보드 - 전체 학과 조회
 		List<MajorVO> result = adminService.getMajorList();
 		
 		System.out.println(result.toString());
@@ -284,23 +351,23 @@ public class AdminController {
 	}
 	
 	
-	
+
+	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	@GetMapping("getDepartmentStatisticsBar")
 	@ResponseBody
 	public List<HashMap> getDepartmentStatisticsBar() {
 		
-		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		List<HashMap> result = adminService.getMajorTotalStudent();
 
 		return result;
 		
 	}
-	
+
+	// 관리자 통계 대시보드 - 학과별 학생 총 수
 	@GetMapping("getSemesterStaticsBar")
 	@ResponseBody
 	public List<HashMap> getSemesterStaticsBar() {
 		
-		// 관리자 통계 대시보드 - 학과별 학생 총 수
 		List<HashMap> result = adminService.getSemestarTotalCourse();
 		
 		if(result == null) {
@@ -311,12 +378,12 @@ public class AdminController {
 		
 	}
 	
-	
+
+	// 관리자 통계 대시보드 - 전공별 학생 평균 성적
 	@GetMapping("getMajorGradeScoreAvg")
 	@ResponseBody
 	public List<HashMap> getMajorGradeScoreAvg() {
 		
-		// 관리자 통계 대시보드 - 전공별 학생 평균 성적
 		List<HashMap> result = adminService.getMajorGradeScoreAvg();
 		
 		return result;
