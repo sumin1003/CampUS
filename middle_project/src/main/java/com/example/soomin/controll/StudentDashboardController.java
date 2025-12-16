@@ -1,5 +1,9 @@
 package com.example.soomin.controll;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -48,6 +52,19 @@ public class StudentDashboardController {
 		//개설강의 별 총 수업 일수 
 		m.addAttribute("TotalDays", attendanceService.AttendanceTotalDays(member.getMember_number()));
 		
+		LocalDate today = LocalDate.now();
+		int year = today.getYear();
+		int sem = (today.getMonthValue() < 9)? 1:2;
+		String semester = year + "-" + sem;
+		
+		HashMap hm = new HashMap();
+		hm.put("member_number", memberNumber);
+		hm.put("semester", semester);
+		List<HashMap> todayClass = service.selectEnrollment(hm);
+		m.addAttribute("todayClass", todayClass);
+		
+		List<HashMap> pList = service.selectMostViewedPost();
+		m.addAttribute("mostViewedPost", pList);
 		return "student_dashboard";
 		}
 }
