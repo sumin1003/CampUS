@@ -27,6 +27,16 @@
 	margin-bottom: 16px;
 }
 
+
+
+.date-divider {
+	text-align: center;
+	margin: 16px 0;
+	color: #888;
+	font-size: 13px;
+}
+
+
 .friend-item {
 	padding: 16px;
 	border-radius: 8px;
