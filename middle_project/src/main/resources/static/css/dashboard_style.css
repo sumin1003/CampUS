@@ -167,3 +167,14 @@
 .user-menu .btn-mypage:hover {
     background-color: #3f5ed1; /* 호버 시 진한 파랑 */
 }
+.post-title a {
+	color: black;
+	text-decoration: none;
+}
+.post-title a:hover {
+	text-decoration: underline;
+}
+.schedule {
+	max-height: 400px;
+	overflow-y: auto;
+}
