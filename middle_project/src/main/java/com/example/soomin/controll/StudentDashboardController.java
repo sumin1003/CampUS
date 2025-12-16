@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.example.joohyun.service.LoginService;
+import com.example.minwoong.service.MinwoongDashboardService;
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.service.AttendanceService;
 
@@ -26,6 +27,9 @@ public class StudentDashboardController {
 	// (메뉴)
 	@Autowired
 	private LoginService loginService;
+	
+	@Autowired
+	private MinwoongDashboardService service;
 
 	@GetMapping("/student_dashboard")
 	public String studentdashboard (HttpSession session, Model m) {
