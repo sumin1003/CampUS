@@ -13,6 +13,88 @@
   <link rel="stylesheet" href="/css/professor_dashboard_style.css">
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="/js/soominJS/professor_dashboard.js"></script>
+  <style type="text/css">
+  /* 지도학생 탭 전체 */
+#advisee-tab {
+    padding: 16px;
+}
+
+/* 학과 제목 */
+#advisee-tab .card-description {
+    margin: 20px 0 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #333;
+}
+
+/* 학생 한 명 카드 */
+.student-item {
+    border: 1px solid #e3e6ea;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background-color: #fff;
+    transition: box-shadow 0.2s ease;
+}
+
+.student-item:hover {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+/* 학생 정보 전체 */
+.student-info h4 {
+    margin: 0 0 6px 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #222;
+}
+
+/* 학번 / 학년 / 학점 */
+.student-meta {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+/* 이메일 / 전화번호 */
+.student-email-phone {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 6px;
+}
+
+/* 수강 과목 */
+.student-courses {
+    font-size: 13px;
+    color: #444;
+}
+
+.student-courses span {
+    display: block;
+    padding-left: 6px;
+    margin-top: 2px;
+}
+/* 학생 카드 영역 */
+.student-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 무조건 2열 */
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* 학생 카드 */
+.student-item {
+    border: 1px solid #e3e6ea;
+    border-radius: 8px;
+    background: #fff;
+    padding: 16px;
+}
+.course-grade.f {
+    color: #d63333;      /* F = 빨간색 */
+    font-weight: 600;
+}
+
+  </style>
 </head>
 <body>
 <jsp:include page="/WEB-INF/views/common/header.jsp" />	
@@ -61,9 +143,10 @@
           <li><button class="tab-button active" onclick="showTab('courses')">담당 강의</button></li><!-- 빈칸발견 -->
           <li><button class="tab-button" onclick="showTab('attendance')">출석 관리</button></li>
           <li><button class="tab-button" onclick="showTab('grades')">성적 관리</button></li>
-          <li><button class="tab-button" onclick="showTab('advisee')">지도학생 관리</button></li>
+          <li><button class="tab-button" onclick="showTab('advisee')">지도학생 조회</button></li>
         </ul>
       </div>
+
 
       <!-- 담당 강의 탭 -->
       <div id="courses-tab" class="tab-content active">
@@ -184,42 +267,100 @@
         </div>
       </div>
 
-      <!-- 지도학생 관리 탭 --><div id="advisee-tab" class="tab-content">
-    <div class="card">
+      <!-- 지도학생 관리 탭 -->
+    <div id="advisee-tab" class="tab-content">
+    	<div class="card">
         <div class="card-header">
             <h3 class="card-title">지도학생 목록</h3>
         </div>
-       	<!-- Controller에서 그룹화한 학과별 학생 반복 -->
-        <c:forEach var="entry" items="${adviseeByMajor}">
-		    <c:set var="majorName" value="${entry.key}" />
-		    <c:set var="studentsInMajor" value="${entry.value}" />
-		    <p class="card-description">${majorName} 지도학생 ${studentsInMajor.size()}명</p>
-		
-		    <c:forEach var="student" items="${studentsInMajor}">
-		        <div class="student-item">
-		            <div class="student-info">
-		                <h4>${student.memberName}</h4>
-		                <div class="student-meta">
-		    				${student.memberNumber} · ${student.currentYear}학년 · 누적 ${student.memberCredit}학점 · ${student.memberCondition}
-						</div>
-						<div class="student-email-phone" style="font-size: 14px;">
-						    ${student.memberEmail} &nbsp; · &nbsp; ${student.memberPhone}
-						</div>
-		                <div class="student-courses" style="font-size: 14px;">
-		                    <c:forEach var="grade" items="${enrollGradeList}">
-		                        <c:if test="${grade.memberNumber == student.memberNumber}">
-		                            <span>강의명 : ${grade.courseName}(학점 : ${grade.enrollGrade})</span>
-		                        </c:if>
-		                    </c:forEach>
-		                </div>
-		            </div>
-		        </div>
-		    </c:forEach>
-		</c:forEach>
-		    </div>
+			
+            <!-- Controller에서 그룹화한 학과별 학생 반복 -->
+	        <c:forEach var="entry" items="${adviseeByMajor}">
+			    <c:set var="majorName" value="${entry.key}" />
+			    <c:set var="studentsInMajor" value="${entry.value}" />
+			    <p class="card-description">${majorName} 지도학생 ${studentsInMajor.size()}명</p>
+				
+				<div class="student-grid">
+			    <c:forEach var="student" items="${studentsInMajor}">
+			        <div class="student-item">
+			            <div class="student-info">
+			                <h4>🌱 ${student.memberName}</h4>
+			                <div class="student-email-phone" style="font-size: 14px;">
+				               <c:choose>
+	        						<c:when test="${empty fn:trim(student.memberEmail) and empty fn:trim(student.memberPhone)}">
+				                	미가입 회원입니다.
+				                	</c:when>
+				                	<c:otherwise>
+								    	${student.memberEmail}  |  ${student.memberPhone}
+							    	</c:otherwise>
+				                </c:choose>
+							</div>
+							<c:set var="gpa" value="${1.0 * student.totalGradePoint / student.memberCredit}" />
+			                <div class="student-meta">
+			    				${student.memberNumber} &nbsp;|&nbsp; ${student.currentYear}학년 &nbsp;|&nbsp; 총평균학점:
+							        <c:choose>
+								        <c:when test="${student.memberCredit > 0}">
+								            <c:set var="gpa" value="${student.totalGradePoint / student.memberCredit}" />
+								            <c:choose>
+								                <c:when test="${gpa >= 4.5}">A+</c:when>
+								                <c:when test="${gpa >= 4.0}">A0</c:when>
+								                <c:when test="${gpa >= 3.5}">B+</c:when>
+								                <c:when test="${gpa >= 3.0}">B0</c:when>
+								                <c:when test="${gpa >= 2.5}">C+</c:when>
+								                <c:when test="${gpa >= 2.0}">C0</c:when>
+								                <c:when test="${gpa >= 1.5}">D+</c:when>
+								                <c:when test="${gpa >= 1.0}">D0</c:when>
+								                <c:otherwise>F</c:otherwise>
+								            </c:choose>
+								        </c:when>
+								        <c:otherwise>N/A</c:otherwise>
+								    </c:choose> 학점 &nbsp;|&nbsp;
+			    				<c:choose>
+			    					<c:when test="${student.memberCondition == 'J'}">
+			    					🏫 재학
+			    					</c:when>
+			    					<c:when test="${student.memberCondition == 'H'}">
+			    					⏸ 휴학
+			    					</c:when>
+			    					<c:when test="${student.memberCondition == 'G'}">
+			    					🎓 졸업
+			    					</c:when>
+			    				</c:choose>
+							</div>
+			                <div class="student-courses" style="font-size: 14px;">
+			                <p class="course-title">📋 수강 중인 강의 </p>
+			                    <c:set var="hasCourse" value="false"/>
+								    <c:forEach var="grade" items="${enrollGradeList}">
+								        <c:if test="${grade.memberNumber == student.memberNumber}">
+								            <span class="${grade.enrollGrade == 'F' ? 'course-grade f' : ''}">
+								                ㆍ강의명 : ${grade.courseName} (학점:${grade.enrollGrade})
+								            </span>
+								            <c:set var="hasCourse" value="true"/>
+								        </c:if>
+								    </c:forEach>
+								
+								    <c:if test="${!hasCourse}">
+								        ㆍ 이번 학기 수강 중인 강의가 없습니다.
+								    </c:if>
+			                </div>
+			            </div>
+			        </div>
+			    </c:forEach>
+			    </div>
+			</c:forEach>
+
+		  </div>
 		</div>
     </div>
   </main>
+
+<!--       <div id="advisee-tab" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">지도학생 목록</h3>
+        </div>
+
+      </div> -->
 
   <!-- 출석체크 모달 -->
   <div id="attendanceCheckModal" class="modal">
@@ -285,43 +426,46 @@
     }
     
  	// SSE 코드 시작
-    let eventSource = null;
-
+    let eventSource = null; // SSE 연결 객체
+	// 페이지 로드 시 실행
     document.addEventListener('DOMContentLoaded', function() {
       const memberNumber = '${MEMBER_NUMBER}';
       
       if (memberNumber) {
-        connectSSE(memberNumber);
-        
+        connectSSE(memberNumber);	// SSE 연결 시작
+     	// 브라우저 알림 권한 요청
         if (Notification.permission === "default") {
           Notification.requestPermission();
         }
       }
     });
 
+ 	// SSE 서버 연결
     function connectSSE(memberNumber) {
       eventSource = new EventSource('/attendance/professor/connect/' + memberNumber);
-      
+		// 연결 성공 이벤트      
       eventSource.addEventListener('connected', function(e) {
-        console.log('✅ SSE 연결 성공:', e.data);
+        console.log('✅ SSE 연결 성공:', e.data);	
       });
-      
+   		// 새 증빙서류 제출 이벤트
       eventSource.addEventListener('newDocument', function(e) {
-        const document = JSON.parse(e.data);
+        const document = JSON.parse(e.data);	// JSON 파싱
         console.log('📄 새 증빙서류:', document);
         
-        showBrowserNotification(document);
-        showToast(document.memberName + '님이 증빙서류를 제출했습니다');
-        
+        showBrowserNotification(document);	// 브라우저 알림
+        showToast(document.memberName + '님이 증빙서류를 제출했습니다');	// 토스트 메시지
+     	// 출석 탭이 활성화되어 있으면 UI 업데이트
         if (document.getElementById('attendance-tab').classList.contains('active')) {
           addNewDocumentToUI(document);
         }
       });
-      
+
+   		// 연결 오류 처리 및 자동 재연결
       eventSource.onerror = function(error) {
         console.error('❌ SSE 연결 오류:', error);
         eventSource.close();
-        
+
+     	// 5초 후 재연결 시도
         setTimeout(() => {
           console.log('🔄 SSE 재연결 시도...');
           connectSSE(memberNumber);
@@ -329,6 +473,7 @@
       };
     }
 
+ 	// 브라우저 데스크톱 알림 표시
     function showBrowserNotification(document) {
       if (Notification.permission === "granted") {
         new Notification("새 증빙서류 제출", {
@@ -338,7 +483,9 @@
       }
     }
 
+ 	// 화면 우측 상단 토스트 메시지 표시
     function showToast(message) {
+    	// 토스트 컨테이너 생성 또는 찾기
       let toastContainer = document.querySelector('.toast-container');
       if (!toastContainer) {
         toastContainer = document.createElement('div');
@@ -346,13 +493,14 @@
         toastContainer.style.cssText = 'position:fixed; top:20px; right:20px; z-index:10000;';
         document.body.appendChild(toastContainer);
       }
-      
+
+   		// 토스트 메시지 생성 토스트(Toast) = 알림 메시지 창 
       const toast = document.createElement('div');
       toast.className = 'toast';
       toast.style.cssText = 'background:#323232; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
       toast.textContent = message;
       toastContainer.appendChild(toast);
-      
+      // 3초 후 자동 제거
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.3s';
@@ -360,10 +508,11 @@
       }, 3000);
     }
 
+ 	// 새 증빙서류 항목을 UI에 추가
     function addNewDocumentToUI(document) {
       const container = document.querySelector('#attendance-tab .card');
       if (!container) return;
-      
+   		// 새 항목 HTML 생성 (노란색 하이라이트)
       const newItemHTML = 
         '<div class="attendance-request-item" style="animation: slideIn 0.5s ease; background:#fff3cd; border-left:4px solid #ffc107;">' +
           '<div class="request-header">' +
@@ -385,10 +534,11 @@
             '<button class="btn btn-outline">반려</button>' +
           '</div>' +
         '</div>';
-      
+
+     // 목록 맨 위에 삽입
       const cardHeader = container.querySelector('.card-header');
       cardHeader.insertAdjacentHTML('afterend', newItemHTML);
-      
+   		// 3초 후 하이라이트 제거
       setTimeout(() => {
         const newItem = cardHeader.nextElementSibling;
         if (newItem) {

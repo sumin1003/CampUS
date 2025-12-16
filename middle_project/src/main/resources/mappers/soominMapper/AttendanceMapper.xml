@@ -22,7 +22,7 @@
 	    LEFT JOIN ATTENDANCE a 
 	        ON e.ENROLL_ID = a.ENROLL_ID
 	        AND a.ATTEND_ACCEPT != 'Y'
-	    WHERE m.MEMBER_NUMBER = #{memberNumber}
+	    WHERE m.MEMBER_NUMBER = #{memberNumber} AND oc.OPEN_SEMESTER = '2025-2'
 	    GROUP BY c.COURSE_NAME, oc.OPEN_TOTAL_DAYS, oc.OPEN_ID, m.MEMBER_NUMBER
 	    ORDER BY c.COURSE_NAME
 	</select>
@@ -33,6 +33,7 @@
 		    a.ATTEND_ID AS attendId,
 		    a.ATTEND_DATE AS attendDate,
 		    a.ATTEND_CONDITION AS attendCondition,
+		    a.ATTEND_ACCEPT AS attendAccept,
 		    m.MEMBER_NUMBER AS memberNumber
 		FROM MEMBER m
 		JOIN ENROLLMENT e ON m.MEMBER_NUMBER = e.MEMBER_NUMBER
@@ -50,7 +51,7 @@
 		    SELECT oc.OPEN_ID, oc.OPEN_TOTAL_DAYS
 		    FROM ENROLLMENT e
 		    JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
-		    WHERE e.MEMBER_NUMBER = #{memberNumber}
+		    WHERE e.MEMBER_NUMBER = #{memberNumber} AND oc.OPEN_SEMESTER = '2025-2'
 		    GROUP BY oc.OPEN_ID, oc.OPEN_TOTAL_DAYS
 			) sub
 		
@@ -80,16 +81,23 @@
 	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
 	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
-	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="com.example.soomin.domain.AttendanceVO">
+
+	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="AttendanceVO">
 	    SELECT 
-		    T1.ATTEND_DATE AS attendDate, 
-		    T4.MEMBER_NAME AS memberName, 
-		    T5.COURSE_NAME AS courseName
-		FROM ATTENDANCE T1
-		JOIN ENROLLMENT T2 ON T1.ENROLL_ID = T2.ENROLL_ID
-		JOIN OPEN_COURSE T3 ON T2.OPEN_ID = T3.OPEN_ID
-		JOIN MEMBER T4 ON T2.MEMBER_NUMBER = T4.MEMBER_NUMBER
-		JOIN COURSE T5 ON T3.COURSE_ID = T5.COURSE_ID
-		WHERE T1.ATTEND_ID = #{attendId}
+	        T1.ATTEND_ID as attendId,
+	        T1.ATTEND_DATE as attendDate,
+	        T1.ATTEND_CONDITION as attendCondition,
+	        T1.ATTEND_ACCEPT as attendAccept,
+	        T4.MEMBER_NAME as memberName,
+	        T3.MEMBER_NUMBER as memberNumber,
+	        T5.COURSE_NAME as courseName,
+	        T6.MEMBER_NAME as professorName
+	    FROM ATTENDANCE T1
+	    JOIN ENROLLMENT T3 ON T1.ENROLL_ID = T3.ENROLL_ID
+	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
+	    JOIN MEMBER T4 ON T3.MEMBER_NUMBER = T4.MEMBER_NUMBER  -- ⭐ T3!
+	    JOIN COURSE T5 ON T2.COURSE_ID = T5.COURSE_ID
+	    JOIN MEMBER T6 ON T2.MEMBER_NUMBER = T6.MEMBER_NUMBER
+	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
 </mapper>

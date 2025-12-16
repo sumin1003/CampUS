@@ -1,3 +1,4 @@
+
 package com.example.soomin.domain;
 
 import lombok.Data;

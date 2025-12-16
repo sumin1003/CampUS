@@ -22,7 +22,7 @@
 	        SELECT COUNT(M.MEMBER_NUMBER)
 	        FROM MEMBER M
 	        WHERE M.MEMBER_MENTOR = #{memberNumber,jdbcType=NUMERIC}
-	          AND LOWER(M.MEMBER_ROLE) = 'student' AND M.MEMBER_CONDITION ='J'
+	          AND LOWER(M.MEMBER_ROLE) = 'student' 
 	    ) AS totalAdvisees
 		FROM DUAL
 	</select>
@@ -160,15 +160,44 @@
 		    ma.MAJOR_NAME		majorName,
 		    m.MEMBER_AY			memberAY,
 		    (EXTRACT(YEAR FROM SYSDATE) - TO_NUMBER(m.MEMBER_AY) + 1) AS currentYear,
-		    m.MEMBER_CREDIT		memberCredit,
 		    m.MEMBER_EMAIL		memberEmail,
 		    m.MEMBER_PHONE		memberPhone,
-		    m.MEMBER_CONDITION	memberCondition
+		    m.MEMBER_CONDITION	memberCondition,
+		    NVL((
+	            SELECT SUM(c.COURSE_CREDIT)
+	            FROM ENROLLMENT e
+	            JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+	            JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+	            WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
+	              AND e.ENROLL_GRADE IS NOT NULL
+	              AND oc.OPEN_SEMESTER = '2025-2'
+	        		), 0)	memberCredit,
+
+       	 	NVL((
+            SELECT SUM(
+                CASE e.ENROLL_GRADE
+                    WHEN 'A+' THEN 4.5
+                    WHEN 'A0' THEN 4.0
+                    WHEN 'B+' THEN 3.5
+                    WHEN 'B0' THEN 3.0
+                    WHEN 'C+' THEN 2.5
+                    WHEN 'C0' THEN 2.0
+                    WHEN 'D+' THEN 1.5
+                    WHEN 'D0' THEN 1.0
+                    ELSE 0
+                END * c.COURSE_CREDIT
+            )
+            FROM ENROLLMENT e
+            JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+            JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+            WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
+            		AND oc.OPEN_SEMESTER = '2025-2'
+        	), 0) AS totalGradePoint
+
 		FROM MEMBER m
 		JOIN MAJOR ma ON m.MAJOR_ID = ma.MAJOR_ID
 		WHERE m.MEMBER_MENTOR = #{memberNumber}
 		  AND LOWER(m.MEMBER_ROLE) = 'student'
-		  AND m.MEMBER_CONDITION = 'J'
 		ORDER BY m.MEMBER_NUMBER
 	</select>
 	<select id='enrollGradeList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
@@ -188,5 +217,23 @@
 		)
 		AND oc.OPEN_SEMESTER = '2025-2'
 		ORDER BY e.MEMBER_NUMBER, c.COURSE_NAME
+	</select>
+	<select id="getAttendanceDetailsForAdmin"
+        parameterType="int"
+        resultType="com.example.soomin.domain.AttendanceVO">
+
+	   SELECT
+	       T1.ATTEND_ID        AS attendId,
+	       T1.ATTEND_DATE      AS attendDate,
+	       T4.MEMBER_NAME      AS memberName,
+	       T5.COURSE_NAME      AS courseName,
+	       T1.ATTEND_ACCEPT    AS attendAccept
+	   FROM ATTENDANCE T1
+	   JOIN ENROLLMENT T2 ON T1.ENROLL_ID = T2.ENROLL_ID
+	   JOIN OPEN_COURSE T3 ON T2.OPEN_ID = T3.OPEN_ID
+	   JOIN MEMBER T4 ON T2.MEMBER_NUMBER = T4.MEMBER_NUMBER
+	   JOIN COURSE T5 ON T3.COURSE_ID = T5.COURSE_ID
+	   WHERE T1.ATTEND_ID = #{attendId}
+
 	</select>
 </mapper>

@@ -80,8 +80,9 @@ $(function(){
         }*/
 
         // 출석 데이터 수집 (Spring List 자동 매핑을 위한 배열 구성)
-        const attendanceData = [];
-
+        const attendanceData = {};
+		let dataIndex = 0; // 실제 저장할 데이터의 인덱스
+		
         $('#studentsTbody tr').each(function(index) {
             const $row = $(this);
             const memberNumber = $row.find('td:eq(0)').text(); 
@@ -89,16 +90,14 @@ $(function(){
 			const isLate = $row.find("input[name='late']").is(':checked');
 			const isAbsent = $row.find("input[name='absent']").is(':checked');
 			
-            let attendCondition = '출석'; 
-            if (isLate) {
-                attendCondition = '지각';
-            } 
-             else if (isAbsent) {
-                attendCondition = '결석';
-            }
+			// 지각이나 결석이 체크되지 않은 경우 건너뛰기 (출석은 저장하지 않음)
+           if (!isLate && !isAbsent) {
+               return; // continue와 같은 역할
+           }
+		   let attendCondition = isLate ? '지각' : '결석';
 
             // Spring이 List로 인식할 수 있도록 키 이름에 인덱스를 부여하여 배열에 저장
-            attendanceData.push({
+            /*attendanceData.push({
                 name: `attendanceDataList[${index}].openId`, 
                 value: openId
             });
@@ -118,9 +117,18 @@ $(function(){
                 name: `attendanceDataList[${index}].attendCondition`, 
                 value: attendCondition
             });
-        });
+			dataIndex++; // 다음 데이터 인덱스 증가
+        });*/
+			attendanceData[`attendanceDataList[${dataIndex}].openId`] = openId;
+			attendanceData[`attendanceDataList[${dataIndex}].enrollId`] = enrollId;
+			attendanceData[`attendanceDataList[${dataIndex}].memberNumber`] = memberNumber;
+			attendanceData[`attendanceDataList[${dataIndex}].attendDate`] = selectedDate;
+			attendanceData[`attendanceDataList[${dataIndex}].attendCondition`] = attendCondition;
+   
+  			dataIndex++;
+		});
 		
-		if (attendanceData.length === 0) {
+		if (dataIndex == 0) {
             alert("처리할 출석 데이터가 없습니다. (학생 리스트 확인 필요)");
             return;
         }
@@ -128,10 +136,11 @@ $(function(){
 		
 		$.ajax({
 			type : 'post'
-			, data : $.param(attendanceData)
+			, data : attendanceData
 			, url : '/saveAttendance'
 			, contentType: 'application/x-www-form-urlencoded; charset=UTF-8' 
 			, success : function(result){
+				alert('출석 체크가 저장되었습니다.');
 				$('#attendanceCheckModal').removeClass('active');
 			}
 			, error : function(err) {
@@ -282,3 +291,4 @@ $(document).ready(function(){
 		}
 	})
 })
+
