@@ -14,7 +14,7 @@ import com.example.joohyun.service.PasswordService;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 비밀번호 찾기 컨트롤러
+ * 비밀번호 찾기 컨트롤러 12/16
  * 
  * 주요 기능:
  * 1. 비밀번호 찾기 페이지 표시
@@ -27,10 +27,7 @@ public class PasswordController {
     
     @Autowired
     private PasswordService passwordService;
-    
-    @Autowired
-    private MemberRepository memberRepository;
-    
+        
     @Autowired
     private PasswordEncoder passwordEncoder;
     
@@ -129,22 +126,20 @@ public class PasswordController {
                 return "redirect:/find_password";
             }
 
-            // 2. 비밀번호 암호화 (BCrypt)
-            String encodedPassword = passwordEncoder.encode(newPassword);
-            log.info("비밀번호 암호화 완료");
-
-            // 3. DB에 새 비밀번호 저장
-            memberRepository.updatePasswordByMemberId(memberId, encodedPassword);
+            // ⭐ 평문 그대로 넘김 (Service에서 처리)
+            passwordService.updatePasswordByMemberId(memberId, newPassword, passwordEncoder);
             log.info("비밀번호 업데이트 완료 - 아이디: {}", memberId);
 
-            // 4. 사용된 인증번호 삭제 (재사용 방지)
-            memberRepository.deleteOld(memberId);
-            log.info("인증번호 삭제 완료 - 아이디: {}", memberId);
-
-            // 5. 성공 메시지와 함께 로그인 페이지로 리다이렉트
+            // 4. 성공 메시지와 함께 로그인 페이지로 리다이렉트
             ra.addFlashAttribute("msg", "비밀번호가 성공적으로 변경되었습니다. 새 비밀번호로 로그인해주세요.");
             return "redirect:/login";
             
+        } catch (IllegalStateException e) {
+            // 기존 비밀번호일 때
+            ra.addFlashAttribute("msg", e.getMessage());
+            ra.addFlashAttribute("memberId", memberId);
+            return "redirect:/find_password";
+                      
         } catch (Exception e) {
             // 비밀번호 변경 중 오류 발생
             log.error("비밀번호 변경 중 오류 발생: {}", e.getMessage(), e);

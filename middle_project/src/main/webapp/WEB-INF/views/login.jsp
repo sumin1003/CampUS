@@ -67,7 +67,7 @@
       <div class="auth-links">
         <a href="/signup_step1">회원가입</a>
         <span class="divider">|</span>
-        <a href="/find_password">비밀번호 찾기</a>
+        <a href="/find_password">비밀번호 찾기</a><!-- 12/16 -->
       </div>
 
       <div class="divider">

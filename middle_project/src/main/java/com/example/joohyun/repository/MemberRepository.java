@@ -105,7 +105,7 @@ public interface MemberRepository {
 	// 내가 쓴 댓글 다중 삭제
 	void deleteSelectedComments(List<Integer> commentsId);
 
-	// 비밀번호 찾기
+	// 비밀번호 찾기 12/16
 
 	//아이디 + 이메일 동시에 일치하는 회원만 조회
 	MemberVO findByIdAndEmail(@Param("memberId") String memberId, @Param("email") String email);

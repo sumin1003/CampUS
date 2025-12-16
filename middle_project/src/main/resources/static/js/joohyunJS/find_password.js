@@ -1,4 +1,4 @@
-// 비밀번호 확인 검증
+// 비밀번호 확인 검증 12/16
 document.querySelector('#step2-form form')?.addEventListener('submit', function(e) {
 	const password = document.getElementById('newPassword').value;
 	const confirmPassword = document.getElementById('confirmPassword').value;

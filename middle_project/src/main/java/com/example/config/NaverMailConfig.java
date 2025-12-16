@@ -10,7 +10,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import java.util.Properties;
 
 /**
- * 네이버 SMTP 설정
+ * 네이버 SMTP 설정 12/16
  */
 @Configuration
 public class NaverMailConfig {

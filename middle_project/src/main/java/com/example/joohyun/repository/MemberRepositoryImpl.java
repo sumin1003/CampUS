@@ -159,7 +159,7 @@ public class MemberRepositoryImpl implements MemberRepository {
 		sqlSession.delete(NAMESPACE + "deleteSelectedComments", commentsId);
 	}
 
-	// 비밀번호 찾기
+	// 비밀번호 찾기 12/16
 
 	// 아이디 + 이메일 동시에 일치하는 회원만 조회
 	@Override

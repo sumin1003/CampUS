@@ -19,6 +19,7 @@
                 <div class="login-subtitle">비밀번호 찾기</div>
             </div>
 
+
             <!-- 메시지 표시 영역 -->
             <c:if test="${msg != null}">
                 <div class="alert ${msg.contains('전송') ? 'alert-success' : (msg.contains('변경') ? 'alert-success' : 'alert-error')}">
