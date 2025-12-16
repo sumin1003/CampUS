@@ -17,6 +17,9 @@ public interface ProfessorDashboardRepository {
 	//public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number);
 	public List<ProfessorDashboardVO> AssignedCoursesList(Integer memberNumber);
 	
+	//교수가 담당하는 모든 학기 목록
+//	public List<String> getAllAssignedSemesters(Integer member_number);
+	
 	//출석체크학생리스트
 	public List<ProfessorDashboardVO> studentsList(Integer openId);
 	

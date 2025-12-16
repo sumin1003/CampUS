@@ -311,7 +311,8 @@
 								                <c:when test="${gpa >= 2.0}">C0</c:when>
 								                <c:when test="${gpa >= 1.5}">D+</c:when>
 								                <c:when test="${gpa >= 1.0}">D0</c:when>
-								                <c:otherwise>F</c:otherwise>
+								                <c:when test="${gpa == 0}">F</c:when>
+								                <c:otherwise>N/A</c:otherwise>
 								            </c:choose>
 								        </c:when>
 								        <c:otherwise>N/A</c:otherwise>

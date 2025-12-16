@@ -111,7 +111,16 @@ public class ProfessorDashboardController {
 	    enrollGradeList = new ArrayList<>();
 	}
 	m.addAttribute("enrollGradeList", enrollGradeList);
-
+//	//지도학생 목록 리스트
+//	List<ProfessorDashboardVO> adviseeList = professorDashboardService.mentorStuList(memberNumber);
+//
+//	Map<String, List<ProfessorDashboardVO>> adviseeByMajor = adviseeList.stream()
+//		    .collect(Collectors.groupingBy(ProfessorDashboardVO::getMajorName));	
+//	m.addAttribute("adviseeList", adviseeList);
+//	//지도학생 목록 총점리스트
+//	List<ProfessorDashboardVO> enrollGradeList = professorDashboardService.enrollGradeList(memberNumber);
+//	m.addAttribute("enrollGradeList", enrollGradeList);
+	
 	return "professor_dashboard";
 	}
 

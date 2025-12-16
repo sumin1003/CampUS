@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +41,8 @@ public class AttendanceServiceImpl implements AttendanceService{
     = new ConcurrentHashMap<>();
 	
 	// shutdown() 메소드 수정 (기존 메소드에 추가)
-	@PreDestroy  //서버 종료 시 자동 실행
+	// ========================================
+	@PreDestroy
 	public void shutdown() {
 	    log.info("=== SSE 서비스 종료 시작 ===");
 	    
@@ -145,7 +148,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 	
 	//교수용 SSE 연결 생성
 	public SseEmitter createEmitterForProfessor(Integer memberNumber) {
-		SseEmitter emitter = new SseEmitter(60_000L); // 1분
+		SseEmitter emitter = new SseEmitter(300_000L); // 1분
         
         // 교수 학번별 emitter 리스트 가져오기
         emittersByProfessor.putIfAbsent(memberNumber, new CopyOnWriteArrayList<>());
@@ -264,7 +267,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 	// 학사팀 SSE 연결 생성 메소드 추가
 	// ========================================
 	public SseEmitter createEmitterForAdmin(Integer memberNumber) {
-	    SseEmitter emitter = new SseEmitter(30_000L);
+	    SseEmitter emitter = new SseEmitter(300_000L);
 	    
 	    emittersByAdmin.putIfAbsent(memberNumber, new CopyOnWriteArrayList<>());
 	    CopyOnWriteArrayList<SseEmitter> emitters = emittersByAdmin.get(memberNumber);
@@ -278,11 +281,14 @@ public class AttendanceServiceImpl implements AttendanceService{
 	    emitter.onTimeout(() -> {
 	        emitter.complete();
 	        emitters.remove(emitter);
+	        log.info("학사팀 SSE 연결 타임아웃: {}", memberNumber);
 	    });
 	    
 	    emitter.onError(e -> {
 	        emitter.complete();
 	        emitters.remove(emitter);
+	        log.error("학사팀 SSE 연결 에러: {}", memberNumber, e);
+
 	    });
 	    
 	    try {
@@ -301,6 +307,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 	// 학사팀 알림 전송 메소드 추가
 	// ========================================
 	public void notifyAttendanceApprovalToAdmin(AttendanceVO vo) {
+		
 	    log.info("📢 학사팀 알림 전송 시작");
 	    
 	    // 모든 학사팀 직원에게 알림
@@ -319,6 +326,8 @@ public class AttendanceServiceImpl implements AttendanceService{
 	                    .data(vo));
 	                log.info("✅ 학사팀 {}에게 알림 전송 성공", adminNumber);
 	            } catch (Exception e) {
+	            	// 실패하면 종료 후 제거
+	                emitter.complete();
 	                deadEmitters.add(emitter);
 	                log.error("학사팀 알림 전송 실패", e);
 	            }

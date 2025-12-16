@@ -170,11 +170,12 @@ public class AttendanceController {
 	}
 	// 학사팀 SSE 연결 엔드포인트 추가
 	// ========================================
-	@GetMapping("/admin/connect/{memberNumber}")
+	@GetMapping(value ="/attendance/admin/connect/{memberNumber}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 	public SseEmitter connectAdmin(@PathVariable Integer memberNumber) {
 	    log.info("학사팀 SSE 연결 요청: {}", memberNumber);
 	    return attendanceService.createEmitterForAdmin(memberNumber);
 	}
+	
 	
 	//클래스 로딩 시 딱 1번 생성,모든 메소드에서 공유해서 사용	//현재 프로젝트의 실행 경로를 가져옴		//프로젝트 경로 뒤에 폴더 경로를 붙임
 	private static String UPLOAD_ROOT_DIR = System.getProperty("user.dir") + "\\src\\main\\resources\\static\\soomin_files";
