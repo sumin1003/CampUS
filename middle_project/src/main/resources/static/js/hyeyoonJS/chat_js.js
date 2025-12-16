@@ -65,6 +65,9 @@ function enterRoom(newRoomId) {
 	roomId = newRoomId;
 	
 	// 새 방 구독
+	/*
+		currentSubscription = stompClient.subscribe("/user/queue/chat", ...)
+	 */
 	currentSubscription = stompClient.subscribe("/topic/chat/"+roomId, function(msg) {
 		showMessage(JSON.parse(msg.body));
 	});

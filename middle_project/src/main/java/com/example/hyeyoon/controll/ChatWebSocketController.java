@@ -33,6 +33,14 @@ public class ChatWebSocketController {
 				saved
 		);
 		
+		/*
+			template.convertAndSendToUser(
+				receiverId,
+				"/queue/chat", 
+				saved
+			)
+		*/
+		
 	}
 	
 }
