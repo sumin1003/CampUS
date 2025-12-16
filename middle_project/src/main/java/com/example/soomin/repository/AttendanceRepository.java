@@ -27,7 +27,10 @@ public interface AttendanceRepository {
 	
 	// SSE 기능 - 알림에 필요한 학생 이름, 강의명, 출석일 등의 정보를 조회
 	public AttendanceVO getAttendanceDetailsForNotification (Integer attendId);
+<<<<<<< HEAD
 	
 	
+=======
+>>>>>>> chattingTest2
 
 }

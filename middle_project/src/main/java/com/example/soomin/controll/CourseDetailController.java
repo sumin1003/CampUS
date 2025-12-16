@@ -39,8 +39,13 @@ public class CourseDetailController {
 	    m.addAttribute("openId", openId);
 	    //enrollId값
 	    m.addAttribute("enrollId", enrollId); // JSP에서 hidden input으로 받음
+<<<<<<< HEAD
 	    System.out.println("🔥 openId = " + openId);
 	    System.out.println("🔥 enrollId from service = " + enrollId);
+=======
+//	    System.out.println("🔥 openId = " + openId);
+//	    System.out.println("🔥 enrollId from service = " + enrollId);
+>>>>>>> chattingTest2
 	    return "course_detail";
 	}
 	

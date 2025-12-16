@@ -1,0 +1,566 @@
+@charset "UTF-8";
+
+ .approval-item {
+   background: var(--background);
+   padding: 20px;
+   border-radius: 8px;
+   margin-bottom: 12px;
+ }
+
+ .approval-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: start;
+   margin-bottom: 12px;
+ }
+
+ .approval-info h4 {
+   font-weight: 600;
+   margin-bottom: 4px;
+ }
+
+ .approval-meta {
+   color: var(--text-secondary);
+   font-size: 14px;
+ }
+
+ .approval-reason {
+   background: white;
+   padding: 12px;
+   border-radius: 6px;
+   margin: 12px 0;
+   font-size: 14px;
+ }
+
+ .approval-actions {
+   display: flex;
+   gap: 8px;
+ }
+
+ .document-preview {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   padding: 8px 12px;
+   background: white;
+   border-radius: 6px;
+   font-size: 14px;
+   color: var(--primary);
+   cursor: pointer;
+   margin-top: 8px;
+   text-decoration: none;
+ }
+
+ .chart-container {
+   height: 300px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   background: var(--background);
+   border-radius: 8px;
+ }
+ 
+ /* 페이지 쪽수 버튼 */
+ #coursePaging {
+ 	display: flex;
+ 	justify-content: center;
+ 	align-items: center; /* 세로축 기준으로 가운데 정렬 */
+ }
+ .pageBtn{
+ 	padding: 8px 10px 8px 10px;
+ 	border-radius: 5px;
+ 	background: transparent;
+ 	border: 1px solid var(--border);
+ 	margin: 5px;
+ 	color:var(--foreground);
+ 	
+ }
+ 
+ 
+ /* 강의 개설 - 강의 시간 추가 버튼 */
+ .addTime {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+ }
+ 
+ .addTime:hover {
+   background: var(--background);
+ }
+ 
+ 
+ /* Bar Chart - 가로 스크롤 버전 */
+.bar-chart-container {
+  height: 300px;
+  overflow-x: auto;           /* 가로 스크롤 */
+  overflow-y: hidden;
+  background: var(--background);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+}
+
+.bar-chart-container::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 1px;
+  background: var(--border);
+  z-index: 10;
+}
+
+.bar-chart-container::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  height: 1px;
+  background: var(--border);
+  z-index: 10;
+}
+
+.bar-chart-bar-wrapper {
+  display: flex;
+  flex-direction: row;        /* 가로 배열 */
+  gap: 30px;
+  width: max-content;         /* 내용만큼 넓어짐 */
+  height: 100%;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 1px;
+  align-items: flex-end;      /* 아래 정렬 */
+}
+
+.bar-chart-bar {
+/*   width: 30px;
+  min-height: 20px;
+  max-height: 250px;
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease-out;
+  position: relative;
+  flex-shrink: 0;    */          /* 크기 유지 */
+  width: 30px;
+  height: 0%;
+  background: var(--primary);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease-out, transform 0.2s ease;  /* transform 추가 */
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* .bar-chart-bar:hover {
+  transform: scale(1.1);
+  z-index: 20;
+} */
+
+.bar-chart-bar-label {
+  /* position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 500; */
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  max-width: 60px;           /* 2-1. 평소 축약 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+
+/* 호버시: 전체 학과명 표시 */
+.bar-chart-bar:hover .bar-chart-bar-label {
+  min-width: 100px;
+  overflow: visible;
+  text-overflow: clip;
+  opacity: 1;
+  font-size: 13px;
+  bottom: 10px;
+  background: var(--background);
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.bar-chart-bar-value {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 700;
+  background: var(--background);
+  padding: 2px 6px;
+  border-radius: 4px;
+  /* box-shadow: 0 1px 3px rgba(0,0,0,0.1); */
+}
+
+
+/* 개설강의 관리 - 강의 목록 스타일 수정 */
+.data-table th, .data-table td {
+    padding: 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+/* 강의목록 - 구분 - 교양 스타일 */
+.badge-tertiary {
+    background: #6bbf94;
+    color: white;
+}
+    
+    
+    /* 학기 헤더 */
+.semester-header {
+  margin-bottom: 2rem;
+}
+
+.semester-selector {
+  margin-bottom: 1.5rem;
+}
+
+.semester-selector label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.semester-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.stat-course-card {
+  background: var(--muted);
+  padding: 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: hsl(220, 8%, 42%);
+  margin-bottom: 0.5rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* 헤더 액션 */
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* 필터 섹션 */
+.filter-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background: var(--muted);
+  border-radius: 12px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* 테이블 래퍼 */
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+
+
+
+
+/* 상태 배지 */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background: hsl(155, 60%, 90%);
+  color: var(--success);
+}
+
+.status-pending {
+  background: hsl(40, 90%, 90%);
+  color: var(--warning);
+}
+
+.status-full {
+  background: hsl(0, 84%, 90%);
+  color: var(--danger);
+}
+
+/* 일괄 작업 */
+.bulk-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* 폼 행 */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.course-form .form-group {
+  margin-bottom: 0;
+}
+
+
+/* 시간 선택기 */
+.time-selector {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.time-selector .form-select,
+.time-selector .form-input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.time-selector span {
+  color: hsl(220, 8%, 42%);
+}
+
+.selected-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.time-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--primary);
+  color: white;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.time-tag button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-tag button:hover {
+  opacity: 0.8;
+}
+
+
+/* 파일 업로드 */
+.file-upload {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.file-upload input[type="file"] {
+  display: none;
+}
+
+.file-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.file-upload-label:hover {
+  background: hsl(235, 80%, 55%);
+}
+
+.file-name {
+  font-size: 0.875rem;
+  color: hsl(220, 8%, 42%);
+}
+
+/* 파일 업로드 영역 */
+.file-upload-area {
+  margin-top: 1.5rem;
+}
+
+.file-upload-area input[type="file"] {
+  display: none;
+}
+
+.file-upload-area-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.file-upload-area-label:hover {
+  border-color: var(--primary);
+  background: hsl(235, 80%, 98%);
+}
+
+.file-upload-area-label svg {
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+
+.file-upload-area-label p {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--foreground);
+  margin-bottom: 0.5rem;
+}
+
+.file-types {
+  font-size: 0.875rem;
+  color: hsl(220, 8%, 42%);
+}
+
+/* 가져오기 안내 */
+.import-guide {
+  padding: 1.5rem;
+  background: hsl(235, 80%, 98%);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.import-guide h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--foreground);
+}
+
+.import-guide ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+
+.import-guide li {
+  padding: 0.5rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+  font-size: 0.875rem;
+  color: hsl(220, 8%, 42%);
+}
+
+.import-guide li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .semester-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-section {
+    grid-template-columns: 1fr;
+  }
+
+  .header-actions {
+    flex-direction: column;
+  }
+
+  .header-actions .btn {
+    width: 100%;
+  }
+
+  .bulk-actions {
+    flex-direction: column;
+  }
+
+  .bulk-actions .btn {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .time-selector {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .time-selector .form-select,
+  .time-selector .form-input {
+    width: 100%;
+  }
+  
+  
+}

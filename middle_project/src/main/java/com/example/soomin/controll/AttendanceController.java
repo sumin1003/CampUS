@@ -1,5 +1,9 @@
 package com.example.soomin.controll;
 
+<<<<<<< HEAD
+=======
+//import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.log;
+>>>>>>> chattingTest2
 
 import java.io.File;
 import java.io.IOException;
@@ -7,12 +11,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Date;
+<<<<<<< HEAD
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+=======
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+>>>>>>> chattingTest2
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -20,20 +30,26 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+<<<<<<< HEAD
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.config.OAuth2LogoutHandler;
+=======
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.example.config.OAuth2LogoutHandler;
+import com.example.joohyun.domain.MemberVO;
+import com.example.joohyun.service.LoginService;
+>>>>>>> chattingTest2
 import com.example.soomin.domain.AttendanceFileVO;
-import com.example.soomin.domain.AttendanceVO;
-import com.example.soomin.domain.MemberVO;
 import com.example.soomin.service.AttendanceService;
-import com.example.soomin.service.LoginService;
-import com.example.util.MD5Generator;
+import com.example.soomin.util.MD5Generator;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -97,6 +113,7 @@ public class AttendanceController {
 	        RedirectAttributes redirectAttributes, Model m) {
 
 	    log.info("[AttendanceController-insertAttendanceReason] 요청" + attendId);
+<<<<<<< HEAD
 	    
 	    //파일 정보를 담을 VO 객체 생성 및 기본 정보 설정
 	    AttendanceFileVO fileVO = new AttendanceFileVO();
@@ -151,6 +168,47 @@ public class AttendanceController {
 	        e.printStackTrace();
 	        redirectAttributes.addFlashAttribute("message", "저장 중 오류가 발생했습니다.");
 
+=======
+
+	    AttendanceFileVO fileVO = new AttendanceFileVO();
+	    fileVO.setAttendId(attendId);
+	    fileVO.setAttendFileReason(attendFileReason);
+
+	    try {
+	        if (files != null && !files.isEmpty()) {
+	            String originFilename = files.getOriginalFilename();
+	            log.info("원본파일명:" + originFilename);
+
+	            String filename = new MD5Generator(originFilename).toString();
+	            String ext = originFilename.substring(originFilename.lastIndexOf("."));
+	            String filename1 = filename + ext;
+	            log.info("변경파일명:" + filename1);
+
+	            // 1️⃣ 실제 서버에 저장할 경로
+	            String savepath = UPLOAD_ROOT_DIR + File.separator + "attendance";  
+	            new File(savepath).mkdirs();
+
+	            String filepath = savepath + File.separator + filename1;
+	            files.transferTo(new File(filepath));
+	            log.info(filepath + " 저장 됨");
+
+	            // 2️⃣ DB에 저장할 값 (상대 경로 포함)
+	            String dbPath = "\\soomin_files\\attendance\\" + filename1;
+
+	            fileVO.setAttendFileOrigin(originFilename);
+	            fileVO.setAttendFileMD5(filename1);
+	            fileVO.setAttendFileSavepath(dbPath); // DB에는 경로 포함
+
+	            // 파일 정보와 사유서를 DB에 저장
+	            attendanceService.insertAttendaceReason(fileVO);
+
+	        } else {
+	            attendanceService.insertAttendaceReason(null);
+	        }
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+>>>>>>> chattingTest2
 	    }
 
 	    return "redirect:attendance";
@@ -168,6 +226,7 @@ public class AttendanceController {
 	    // Service에서 SseEmitter 객체를 생성하고, 교수별 Map에 저장
 	    return attendanceService.createEmitterForProfessor(memberNumber);
 	}
+<<<<<<< HEAD
 	// 학사팀 SSE 연결 엔드포인트 추가
 	// ========================================
 	@GetMapping("/admin/connect/{memberNumber}")
@@ -198,6 +257,29 @@ public class AttendanceController {
 	 * 3. 서버 시작할 때 딱 1번만 폴더를 만들어두면 편함
 	 * 4. static 블록은 이런 "초기 설정"을 할 때 사용
 	 */
+=======
+	
+	//증빙서류 파일 경로
+	//private static final String FileStorageRoot="\\soomin_files\\attendance";
+//	private static final String UPLOAD_ROOT_DIR_LOCAL = "D:\\springweb_DATA\\attendance_files";
+	private static final String UPLOAD_ROOT_DIR_LOCAL = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+//	private static final String UPLOAD_ROOT_DIR_PRODUCTION = "C:\\SERVER_DATA\\attendance_files";
+	private static final String UPLOAD_ROOT_DIR_PRODUCTION = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+	
+	//private static String UPLOAD_ROOT_DIR = "D:\\springweb\\projectTest6";
+	private static String UPLOAD_ROOT_DIR = System.getProperty("user.dir")+"\\src\\main\\resources\\static\\soomin_files\\attendance";
+    static {
+        // 로컬 PC의 사용자 이름이 'ict'이거나, 로컬 경로가 실제로 존재하면 로컬 경로 사용
+        if (System.getProperty("user.name").equals("ict") || new File(UPLOAD_ROOT_DIR_LOCAL).exists()) { 
+            UPLOAD_ROOT_DIR = UPLOAD_ROOT_DIR_LOCAL;
+            System.out.println("✅ 파일 루트 경로 (로컬 PC): " + UPLOAD_ROOT_DIR);
+        } else {
+            // 그 외의 경우 (Git 배포된 서버 등)에는 운영 경로 사용
+            UPLOAD_ROOT_DIR = UPLOAD_ROOT_DIR_PRODUCTION;
+            System.out.println("✅ 파일 루트 경로 (운영 서버): " + UPLOAD_ROOT_DIR);
+        }
+    }
+>>>>>>> chattingTest2
 
 	/*
 	 * 원래 스프링의 기본
@@ -212,6 +294,7 @@ public class AttendanceController {
 	 *  나를 호출한 화면에서 서버가 주는 데이타르 받아서 처리
 	 *  
 	 */
+<<<<<<< HEAD
 	//증빙서류제출 후 교수에서 화면 미리보기
 	//파일 데이터처리 <byte[]> 기본형 바이트 배열 사용
     @GetMapping("/previewAttendFile")
@@ -235,11 +318,27 @@ public class AttendanceController {
         Path filePath = Paths.get(UPLOAD_ROOT_DIR, "attendance", filename);
 
         // 4️. 파일이 실제로 존재하는지 체크
+=======
+	//증빙서류제출 후 교수,학사팀에서 화면 미리보기
+	//파일 데이터처리 <byte[]> 기본형 바이트 배열 사용
+    @GetMapping("/previewAttendFile")
+    public ResponseEntity<byte[]> previewAttendFile(@RequestParam("attendId") Integer attendId) throws IOException {
+
+        AttendanceFileVO fileInfo = attendanceService.getAttendFile(attendId);
+        String dbPath = fileInfo.getAttendFileSavepath(); // "\soomin_files\attendance\파일.png"
+        String attendFileOrigin = fileInfo.getAttendFileOrigin();
+
+        // DB 경로에서 "\soomin_files\attendance\" 제거 → 실제 서버 경로와 결합
+        String filename = dbPath.replaceFirst("^\\\\soomin_files\\\\attendance\\\\", "");
+        Path filePath = Paths.get(UPLOAD_ROOT_DIR, "attendance", filename);
+
+>>>>>>> chattingTest2
         if (!Files.exists(filePath)) {
             System.out.println("❌ 파일이 존재하지 않습니다: " + filePath);
             return ResponseEntity.notFound().build();
         }
 
+<<<<<<< HEAD
         // 5️. 파일을 byte 배열로 읽기		// (이미지, PDF 등 어떤 파일이든 처리 가능)
         byte[] fileData = Files.readAllBytes(filePath);
         
@@ -256,6 +355,15 @@ public class AttendanceController {
                         "inline; filename*=UTF-8''" + attendFileOrigin)
                 
                 // 실제 파일 데이터 전송
+=======
+        byte[] fileData = Files.readAllBytes(filePath);
+        String mimeType = getMimeType(filename);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(mimeType))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename*=UTF-8''" + attendFileOrigin)
+>>>>>>> chattingTest2
                 .body(fileData);
     }
 

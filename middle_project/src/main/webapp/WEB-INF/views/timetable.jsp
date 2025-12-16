@@ -1,0 +1,236 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시간표 - CampUS</title>
+<link rel="stylesheet" href="<c:url value='/css/common.css'/>">
+<link rel="stylesheet" href="/css/timetable_style.css">
+<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.js"></script>
+<script src="/js/minwoongJS/timetable.js"></script>
+</head>
+<body>
+	<jsp:include page="/WEB-INF/views/common/header.jsp" />
+
+	<main class="main-content">
+		<div class="container">
+			<div class="timetable-header">
+				<div class="page-header">
+					<h1 class="page-title">시간표</h1>
+					<p class="page-description">나의 시간표 관리</p>
+				</div>
+				<div class="timetable-actions">
+					<button class="btn btn-outline" id="downloadTimetable">시간표
+						다운로드</button>
+					<button class="btn btn-outline"
+						onclick="document.getElementById('newTimetableModal').classList.add('active')">+
+						새 시간표</button>
+					<button class="btn btn-primary"
+						onclick="document.getElementById('addCourseModal').classList.add('active')">강의
+						추가</button>
+				</div>
+			</div>
+
+			<div class="timetable-tabs">
+				<div class="timetable-tab active">2025-2학기</div>
+			</div>
+
+			<div class="timetable-container" data-timetableTitle="2025-2학기">
+				<div class="timetable-wrapper">
+					<table class="timetable">
+						<thead>
+							<tr>
+								<th style="width: 80px;">시간</th>
+								<th>월</th>
+								<th>화</th>
+								<th>수</th>
+								<th>목</th>
+								<th>금</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="time-cell">09:00</td>
+								<td class="월"></td>
+								<td class="화"></td>
+								<td class="수"></td>
+								<td class="목"></td>
+								<td class="금"></td>
+							</tr>
+							<tr>
+								<td class="time-cell">10:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">11:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">12:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">13:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">14:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">15:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">16:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="time-cell">17:00</td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="course_list card mb-4 card-body">
+					<div class="category-list"></div>
+				</div>
+				<div class="time_conflict_check" style="display: none"></div>
+			</div>
+
+		</div>
+	</main>
+
+	<!-- 새 시간표 생성 모달 -->
+	<div id="newTimetableModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">새 시간표 만들기</h3>
+			</div>
+			<form>
+				<div class="form-group">
+					<label class="form-label" for="timetableName">시간표 이름</label> <input
+						type="text" id="timetableName" class="form-input"
+						placeholder="예: 1안, 2안">
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline"
+						onclick="document.getElementById('newTimetableModal').classList.remove('active')">취소</button>
+					<button type="submit" class="btn btn-primary">생성</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- 강의 추가 모달 -->
+	<div id="addCourseModal" class="modal">
+		<div class="modal-content" style="max-width: 800px;">
+			<div class="modal-header">
+				<h3 class="modal-title">강의 추가</h3>
+			</div>
+
+			<div style="margin-bottom: 20px;">
+				<div style="display: flex; gap: 12px; margin-top: 12px;">
+					<select class="form-select" style="flex: 1;">
+						<option value="default">전체</option>
+						<option value="major">전공</option>
+						<option value="general">교양</option>
+					</select> <select class="form-select" style="flex: 1;">
+						<option value="default">학과 전체</option>
+						<c:forEach var="major" items="${major}">
+							<option value="${major.MAJOR_ID}">${major.MAJOR_NAME}</option>
+						</c:forEach>
+					</select>
+				</div>
+
+				<div class="form-group" style="margin-top: 7px">
+					<input type="text" class="form-input" placeholder="강의명으로 검색">
+				</div>
+
+
+			</div>
+
+			<div style="max-height: 400px; overflow-y: auto;" class="classList">
+				<!-- 과목 List -->
+
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline"
+					onclick="document.getElementById('addCourseModal').classList.remove('active')">닫기</button>
+			</div>
+		</div>
+	</div>
+
+
+
+	<!-- 시간 중복 알림 모달 -->
+	<div id="timeConflictModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">⚠️ 시간표 중복</h3>
+			</div>
+			<p style="margin: 20px 0;">기존 강의와 시간이 겹쳐 추가할 수 없습니다.</p>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary"
+					onclick="document.getElementById('timeConflictModal').classList.remove('active')">확인</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- 시간 추가 알림 모달 -->
+	<div id="timeAddModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">
+					<span style="color: green;">&#10003;</span> 시간표 추가
+				</h3>
+			</div>
+			<p style="margin: 20px 0;">시간표에 추가되었습니다</p>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary"
+					onclick="document.getElementById('timeAddModal').classList.remove('active')">확인</button>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

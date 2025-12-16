@@ -81,6 +81,7 @@
 	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
 	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
+<<<<<<< HEAD
 	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="AttendanceVO">
 	    SELECT 
 	        T1.ATTEND_ID as attendId,
@@ -98,5 +99,18 @@
 	    JOIN COURSE T5 ON T2.COURSE_ID = T5.COURSE_ID
 	    JOIN MEMBER T6 ON T2.MEMBER_NUMBER = T6.MEMBER_NUMBER
 	    WHERE T1.ATTEND_ID = #{attendId}
+=======
+	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="com.example.soomin.domain.AttendanceVO">
+	    SELECT 
+		    T1.ATTEND_DATE AS attendDate, 
+		    T4.MEMBER_NAME AS memberName, 
+		    T5.COURSE_NAME AS courseName
+		FROM ATTENDANCE T1
+		JOIN ENROLLMENT T2 ON T1.ENROLL_ID = T2.ENROLL_ID
+		JOIN OPEN_COURSE T3 ON T2.OPEN_ID = T3.OPEN_ID
+		JOIN MEMBER T4 ON T2.MEMBER_NUMBER = T4.MEMBER_NUMBER
+		JOIN COURSE T5 ON T3.COURSE_ID = T5.COURSE_ID
+		WHERE T1.ATTEND_ID = #{attendId}
+>>>>>>> chattingTest2
 	</select>
 </mapper>

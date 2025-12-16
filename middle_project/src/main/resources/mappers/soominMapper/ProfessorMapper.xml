@@ -160,6 +160,7 @@
 		    ma.MAJOR_NAME		majorName,
 		    m.MEMBER_AY			memberAY,
 		    (EXTRACT(YEAR FROM SYSDATE) - TO_NUMBER(m.MEMBER_AY) + 1) AS currentYear,
+<<<<<<< HEAD
 		    m.MEMBER_EMAIL		memberEmail,
 		    m.MEMBER_PHONE		memberPhone,
 		    m.MEMBER_CONDITION	memberCondition,
@@ -194,11 +195,21 @@
             		AND oc.OPEN_SEMESTER = '2025-2'
         	), 0) AS totalGradePoint
 
+=======
+		    m.MEMBER_CREDIT		memberCredit,
+		    m.MEMBER_EMAIL		memberEmail,
+		    m.MEMBER_PHONE		memberPhone,
+		    m.MEMBER_CONDITION	memberCondition
+>>>>>>> chattingTest2
 		FROM MEMBER m
 		JOIN MAJOR ma ON m.MAJOR_ID = ma.MAJOR_ID
 		WHERE m.MEMBER_MENTOR = #{memberNumber}
 		  AND LOWER(m.MEMBER_ROLE) = 'student'
+<<<<<<< HEAD
 
+=======
+		  AND m.MEMBER_CONDITION = 'J'
+>>>>>>> chattingTest2
 		ORDER BY m.MEMBER_NUMBER
 	</select>
 	<select id='enrollGradeList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
@@ -219,6 +230,7 @@
 		AND oc.OPEN_SEMESTER = '2025-2'
 		ORDER BY e.MEMBER_NUMBER, c.COURSE_NAME
 	</select>
+<<<<<<< HEAD
 	<select id="getAttendanceDetailsForAdmin"
         parameterType="int"
         resultType="com.example.soomin.domain.AttendanceVO">
@@ -237,4 +249,6 @@
 	   WHERE T1.ATTEND_ID = #{attendId}
 
 	</select>
+=======
+>>>>>>> chattingTest2
 </mapper>

@@ -25,5 +25,8 @@ public class AttendanceVO {
 	private String attendFileReason;
 	
 	private String memberName; //학생이름
+<<<<<<< HEAD
 	private String professorName; //교수이름
+=======
+>>>>>>> chattingTest2
 }

@@ -5,6 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+<<<<<<< HEAD
+=======
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+>>>>>>> chattingTest2
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,6 +39,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 	private final Map<Integer, CopyOnWriteArrayList<SseEmitter>> emittersByProfessor 
     = new ConcurrentHashMap<>();
 	
+<<<<<<< HEAD
 	// 클래스 맨 위에 학사팀용 맵 추가
 	private final Map<Integer, CopyOnWriteArrayList<SseEmitter>> emittersByAdmin 
     = new ConcurrentHashMap<>();
@@ -75,6 +81,41 @@ public class AttendanceServiceImpl implements AttendanceService{
 	    
 	    emittersByProfessor.clear();
 	    emittersByAdmin.clear();
+=======
+	//SSE . 서버 종료 시 자동 실행
+	@PreDestroy
+	public void shutdown() {
+	    log.info("=== SSE 서비스 종료 시작 ===");
+	    log.info("현재 연결된 교수 수: {}", emittersByProfessor.size());
+	    
+	    // 모든 emitter에게 즉시 종료 신호 전송 및 complete 처리
+	    emittersByProfessor.forEach((professorNumber, emitters) -> {
+	        log.info("교수 번호 {} - {} 개 연결 종료 중", professorNumber, emitters.size());
+	        
+	        // CopyOnWriteArrayList이므로 안전하게 순회 가능
+	        emitters.forEach(emitter -> {
+	            try {
+	                // 종료 이벤트 전송 (선택사항)
+	                emitter.send(SseEmitter.event()
+	                    .name("serverShutdown")
+	                    .data("서버 종료"));
+	            } catch (Exception e) {
+	                log.debug("종료 이벤트 전송 실패 (무시): {}", e.getMessage());
+	            }
+	            
+	            try {
+	                emitter.complete();
+	            } catch (Exception e) {
+	                log.debug("Emitter complete 실패 (무시): {}", e.getMessage());
+	            }
+	        });
+	        
+	        emitters.clear();
+	    });
+	    
+	    // 맵 전체 클리어
+	    emittersByProfessor.clear();
+>>>>>>> chattingTest2
 	    
 	    log.info("=== SSE 서비스 종료 완료 ===");
 	}
@@ -145,7 +186,11 @@ public class AttendanceServiceImpl implements AttendanceService{
 	
 	//교수용 SSE 연결 생성
 	public SseEmitter createEmitterForProfessor(Integer memberNumber) {
+<<<<<<< HEAD
 		SseEmitter emitter = new SseEmitter(60_000L); // 1분
+=======
+		SseEmitter emitter = new SseEmitter(30_000L); // 5초
+>>>>>>> chattingTest2
         
         // 교수 학번별 emitter 리스트 가져오기
         emittersByProfessor.putIfAbsent(memberNumber, new CopyOnWriteArrayList<>());
@@ -260,6 +305,7 @@ public class AttendanceServiceImpl implements AttendanceService{
         emitters.removeAll(deadEmitters);
     }
 	
+<<<<<<< HEAD
 	// ========================================
 	// 학사팀 SSE 연결 생성 메소드 추가
 	// ========================================
@@ -332,6 +378,8 @@ public class AttendanceServiceImpl implements AttendanceService{
 	    return attendanceRepository.getAttendanceDetailsForNotification(attendId);
 	}
 	
+=======
+>>>>>>> chattingTest2
 	//출석 증빙서류파일 교수,학사팀 화면 미리보기
 	//DB에서 savedFileName (서버 저장 이름)과 originalFileName (원본 이름) 두 가지를 조회하여 Map<String, String> 형태로 반환
 	public AttendanceFileVO getAttendFile(Integer attendId) {

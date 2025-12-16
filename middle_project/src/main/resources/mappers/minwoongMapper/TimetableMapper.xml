@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.minwoongMapper.TimetableMapper">
+	<select id="selectCourseList" parameterType="hashmap" resultType="hashmap">
+		select c.COURSE_NAME, c.COURSE_ID, m.MEMBER_NAME, c.COURSE_CREDIT, o.OPEN_TIME, o.OPEN_CLASSROOM, c.MAJOR_CORE, j.MAJOR_NAME, o.OPEN_ID 
+		from member m
+		join OPEN_COURSE o on o.MEMBER_NUMBER = m.MEMBER_NUMBER
+		join COURSE c on c.COURSE_ID = o.COURSE_ID
+		join MAJOR j on c.MAJOR_ID = j.MAJOR_ID
+		where o.OPEN_SEMESTER = #{semester}
+		<if test="searchType != null">
+			and c.MAJOR_CORE like '${searchType}%'
+		</if>
+		<if test="searchMajor != null">
+			and c.COURSE_ID like '${searchMajor}%'
+		</if>
+		<if test="searchKey != null">
+			and c.COURSE_NAME like '%${searchKey}%'
+		</if>
+	</select>
+	
+	<select id="selectMajor" resultType="hashmap">
+		select * from MAJOR where MAJOR_ID != 'HASS'
+	</select>
+</mapper>

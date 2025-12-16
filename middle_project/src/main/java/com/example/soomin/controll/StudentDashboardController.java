@@ -1,13 +1,27 @@
 package com.example.soomin.controll;
 
+<<<<<<< HEAD
+=======
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+
+>>>>>>> chattingTest2
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+<<<<<<< HEAD
 import com.example.soomin.domain.MemberVO;
 import com.example.soomin.service.AttendanceService;
 import com.example.soomin.service.LoginService;
+=======
+import com.example.joohyun.service.LoginService;
+import com.example.minwoong.service.MinwoongDashboardService;
+import com.example.soomin.domain.MemberVO;
+import com.example.soomin.service.AttendanceService;
+>>>>>>> chattingTest2
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +36,12 @@ public class StudentDashboardController {
 	// (메뉴)
 	@Autowired
 	private LoginService loginService;
+<<<<<<< HEAD
+=======
+	
+	@Autowired
+	private MinwoongDashboardService service;
+>>>>>>> chattingTest2
 
 	@GetMapping("/student_dashboard")
 	public String studentdashboard (HttpSession session, Model m) {
@@ -33,7 +53,11 @@ public class StudentDashboardController {
 			return "redirect:/login";
 		}
 	
+<<<<<<< HEAD
 		MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+=======
+		com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+>>>>>>> chattingTest2
 		
 		if (member == null) {
 			return "redirect:/login";
@@ -48,6 +72,22 @@ public class StudentDashboardController {
 		//개설강의 별 총 수업 일수 
 		m.addAttribute("TotalDays", attendanceService.AttendanceTotalDays(member.getMember_number()));
 		
+<<<<<<< HEAD
+=======
+		LocalDate today = LocalDate.now();
+		int year = today.getYear();
+		int sem = (today.getMonthValue() < 9)? 1:2;
+		String semester = year + "-" + sem;
+		
+		HashMap hm = new HashMap();
+		hm.put("member_number", memberNumber);
+		hm.put("semester", semester);
+		List<HashMap> todayClass = service.selectEnrollment(hm);
+		m.addAttribute("todayClass", todayClass);
+		
+		List<HashMap> pList = service.selectMostViewedPost();
+		m.addAttribute("mostViewedPost", pList);
+>>>>>>> chattingTest2
 		return "student_dashboard";
 		}
 }
