@@ -49,7 +49,6 @@ $(function(){
 					        reviewScore: reviewScore,
 					        reviewContent: reviewContent
 				}
-
 				, success : function(result) {
 					alert('강의평이 성공적으로 작성되었습니다.');
 					modal.removeClass('active'); 

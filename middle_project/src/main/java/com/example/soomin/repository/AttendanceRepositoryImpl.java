@@ -24,7 +24,7 @@ public class AttendanceRepositoryImpl implements AttendanceRepository{
 		log.info("[AttendanceRepositoryImpl-AttendanceList"+result);
 		return result;
 	}
-	
+	  
 	//학생 출석관리 과목별 조회
 	public List<AttendanceVO> AttendanceDetailList(Integer memberNumber) {
 		List<AttendanceVO> result = sess.selectList("com.example.soomin.repository.AttendanceRepository.AttendanceDetailList",memberNumber);
@@ -58,7 +58,7 @@ public class AttendanceRepositoryImpl implements AttendanceRepository{
 		return result;
 		
 	}
-	// SSE 기능 - 알림에 필요한 학생 이름, 강의명, 출석일 등의 정보를 조회
+	// SSE 기능 - 알림에 필요한 학생 이름, 강의명, 출석일 등의 정보를 조회 추가
 	public AttendanceVO getAttendanceDetailsForNotification (Integer attendId) {
 		AttendanceVO result = sess.selectOne("com.example.soomin.repository.AttendanceRepository.getAttendanceDetailsForNotification",attendId);
 		log.info("[AttendanceRepositoryImpl-getAttendanceDetailsForNotification"+result);

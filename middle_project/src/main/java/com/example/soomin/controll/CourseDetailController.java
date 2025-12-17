@@ -21,7 +21,7 @@ public class CourseDetailController {
 	
 	@Autowired
 	private CourseDetailService courseDetailService;
-	
+	  
 	//뷰페이지
 	@GetMapping("/courseDetail")
 	public String showCourseDetail(@RequestParam("openId")Integer openId, HttpSession session, Model m) {

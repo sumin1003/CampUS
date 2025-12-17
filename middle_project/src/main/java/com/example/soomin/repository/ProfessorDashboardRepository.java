@@ -14,7 +14,6 @@ public interface ProfessorDashboardRepository {
 	public List<ProfessorDashboardVO> ProfDashboardList(Integer memberNumber);
 	
 	//담당강의
-	//public List<ProfessorDashboardVO> AssignedCoursesList(Integer member_number);
 	public List<ProfessorDashboardVO> AssignedCoursesList(Integer memberNumber);
 	
 	//출석체크학생리스트
@@ -35,7 +34,7 @@ public interface ProfessorDashboardRepository {
 	//지도학생 목록 리스트
 	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber);
 	
-	//지도학생 목록 총점리스트
+	//지도학생 목록 총점리스트 
 	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
 
 }

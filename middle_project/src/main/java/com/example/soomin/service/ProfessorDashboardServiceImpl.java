@@ -1,5 +1,5 @@
 package com.example.soomin.service;
-
+	
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -41,7 +41,11 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 	    log.info("[Service - studentsList={} 호출] ", openId);
 	    //학생리스트
 	    List<ProfessorDashboardVO> result = professorDashboardRepository.studentsList(openId);
-	    	    
+	    
+	    //강좌정보
+	   // ProfessorDashboardVO courseName = professorDashboardRepository.get
+	    
+	    
 	    log.info("불러온 studentsList "+result.toString());
 		return result;
 		
@@ -73,6 +77,7 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 				log.info("날짜 가져오기 실패: "+dateStr,e);
 				continue;
 			}
+
 			// 첫 시작일부터 16주 동안 매주 수업일 계산
 			LocalDate date = StartDate;
 			for (int i=0; i<16;i++) { //16주로 계산

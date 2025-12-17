@@ -2,24 +2,25 @@
 	pageEncoding="UTF-8"%>
 
 <!-- JSTL core 라이브러리 설정 -->
-<%@ taglib prefix='c' uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix='c' uri="http://java.sun.com/jsp/jstl/core"%>
 
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	
-	<title>관리자 대시보드 - CampUS</title>
-	
-	<link rel="stylesheet" href="/css/common.css">
-	<link rel="stylesheet" href="/css/styles.css">
-	<link rel="stylesheet" href="/css/admin_dashboard_style.css">
-	
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-	<script type="text/javascript" src="/js/hyeyoonJS/admin_dashboard_js.js"></script>
-	<!-- 민정님 커뮤니티 js 파일 -->
-	<script type="text/javascript" src="/js/hyeyoonJS/admin_community_js.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>관리자 대시보드 - CampUS</title>
+
+<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/admin_dashboard_style.css">
+
+<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script type="text/javascript" src="/js/hyeyoonJS/admin_dashboard_js.js"></script>
+<!-- 민정님 커뮤니티 js 파일 -->
+<script type="text/javascript" src="/js/hyeyoonJS/admin_community_js.js"></script>
 </head>
 
 
@@ -79,14 +80,14 @@
 				<ul class="tab-list">
 					<li><button class="tab-button active"
 							onclick="showTab('approval')">승인 관리</button></li>
-					<li><button class="tab-button" onclick="showTab('student', event)">학생정보
-							수정</button></li>
-					<li><button class="tab-button" onclick="showTab('semester', event)">개설강의
-							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('board', event)">커뮤니티
-							관리</button></li>
-					<li><button class="tab-button" onclick="showTab('stats', event)">통계
-							대시보드</button></li>
+					<li><button class="tab-button"
+							onclick="showTab('student', event)">학생정보 수정</button></li>
+					<li><button class="tab-button"
+							onclick="showTab('semester', event)">개설강의 관리</button></li>
+					<li><button class="tab-button"
+							onclick="showTab('board', event)">커뮤니티 관리</button></li>
+					<li><button class="tab-button"
+							onclick="showTab('stats', event)">통계 대시보드</button></li>
 				</ul>
 			</div>
 
@@ -158,26 +159,22 @@
 					<form>
 						<div class="grid grid-2">
 							<div class="form-group">
-								<label class="form-label">학번</label> 
-								<input type="text"
-									class="form-input" name="student_num" readonly
-								>
+								<label class="form-label">학번</label> <input type="text"
+									class="form-input" name="student_num" readonly>
 							</div>
 							<div class="form-group">
-								<label class="form-label">이름</label> 
-								<input type="text"
-									class="form-input" name="student_name"
-								>
+								<label class="form-label">이름</label> <input type="text"
+									class="form-input" name="student_name">
 							</div>
 							<div class="form-group">
-								<label class="form-label">학과</label> 
-								<select class="form-select" name="major_id">
+								<label class="form-label">학과</label> <select class="form-select"
+									name="major_id">
 									<!-- 동적 생성 -->
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">학년</label> 
-								<select class="form-select" name="student_ay">
+								<label class="form-label">학년</label> <select class="form-select"
+									name="student_ay">
 									<option value="">전체</option>
 									<option value="2025">1학년</option>
 									<option value="2024">2학년</option>
@@ -188,8 +185,8 @@
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">재학 상태</label> 
-								<select class="form-select" name="student_condition">
+								<label class="form-label">재학 상태</label> <select
+									class="form-select" name="student_condition">
 									<option value="" selected>전체</option>
 									<option value="J">재학</option>
 									<option value="H">휴학</option>
@@ -198,9 +195,9 @@
 								</select>
 							</div>
 							<div class="form-group">
-								<label class="form-label">전화번호</label> 
-								<input type="tel"
-									class="form-input" name="student_phone" placeholder="010-0000-0000">
+								<label class="form-label">전화번호</label> <input type="tel"
+									class="form-input" name="student_phone"
+									placeholder="010-0000-0000">
 							</div>
 						</div>
 						<button type="submit" class="btn btn-primary">저장하기</button>
@@ -216,8 +213,7 @@
 			<div id="semester-tab" class="tab-content">
 				<div class="semester-header">
 					<div class="semester-selector">
-						<label for="semesterSelect">학기 선택</label> 
-						<select
+						<label for="semesterSelect">학기 선택</label> <select
 							id="semesterSelect" class="form-select">
 							<c:forEach var="s" items="${semesterOption}">
 								<c:choose>
@@ -258,7 +254,8 @@
 							<button class="btn btn-outline" id="importCourseBtn">
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 									stroke="currentColor" stroke-width="2">
-				                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+				                  <path
+										d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
 				                  <polyline points="7 10 12 15 17 10"></polyline>
 				                  <line x1="12" y1="15" x2="12" y2="3"></line>
 				                </svg>
@@ -278,8 +275,7 @@
 						<!-- 필터 영역 -->
 						<div class="filter-section">
 							<div class="filter-group">
-								<label>학과</label> 
-								<select class="form-select">
+								<label>학과</label> <select class="form-select">
 									<!-- <option value="">전체</option>
 									<option value="computer">컴퓨터공학과</option>
 									<option value="electric">전자공학과</option>
@@ -288,8 +284,7 @@
 								</select>
 							</div>
 							<div class="filter-group">
-								<label>구분</label> 
-								<select class="form-select">
+								<label>구분</label> <select class="form-select">
 									<option value="">전체</option>
 									<option value="전공">전공</option>
 									<option value="교양">교양</option>
@@ -306,15 +301,14 @@
 								</select>
 							</div> -->
 							<div class="filter-group">
-								<label>검색</label> 
-								<input type="text" class="form-input"
+								<label>검색</label> <input type="text" class="form-input"
 									placeholder="강의명, 교수명, 강의코드">
 							</div>
 							<div class="filter-group">
 								<button class="btn btn-primary">검색</button>
 								<button class="btn btn-outline">초기화</button>
 							</div>
-							
+
 						</div>
 
 						<!-- 강의 목록 테이블 -->
@@ -344,7 +338,7 @@
 											<td>${c.COURSE_NAME}</td>
 											<td>${c.PROFESSOR_NAME}</td>
 											<td>${c.MAJOR_NAME}</td>
-											
+
 											<c:choose>
 												<c:when test="${c.MAJOR_CORE == '전공'}">
 													<td><span class="badge badge-primary">${c.MAJOR_CORE}</span></td>
@@ -353,7 +347,7 @@
 													<td><span class="badge badge-tertiary">${c.MAJOR_CORE}</span></td>
 												</c:otherwise>
 											</c:choose>
-											
+
 											<td>${c.COURSE_CREDIT}</td>
 											<td>${c.TOTAL_STUDENT}/50</td>
 											<td>${c.OPEN_TIME}</td>
@@ -385,11 +379,9 @@
 								</tbody>
 							</table>
 						</div>
-						
+
 						<!-- 페이징 버튼 동적 생성 -->
-						<div id="coursePaging">
-						
-						</div>
+						<div id="coursePaging"></div>
 
 						<!-- 일괄 작업 버튼 -->
 						<div class="bulk-actions">
@@ -409,11 +401,10 @@
 						</div>
 						<div class="modal-body">
 							<form class="course-form">
-								
+
 								<div class="form-row">
 									<div class="form-group">
-										<label>학과 <span class="required">*</span></label> 
-										<select
+										<label>학과 <span class="required">*</span></label> <select
 											class="form-select" name="major_id" required>
 											<option value="">선택하세요</option>
 											<!-- <option value="computer">컴퓨터공학과</option>
@@ -423,17 +414,15 @@
 										</select>
 									</div>
 									<div class="form-group">
-										<label>강의코드 <span class="required">*</span></label> 
-										<input
+										<label>강의코드 <span class="required">*</span></label> <input
 											type="text" class="form-input" placeholder="예: CS301"
 											required>
 									</div>
 								</div>
-								
+
 								<div class="form-row">
 									<div class="form-group">
-										<label>담당교수 <span class="required">*</span></label> 
-										<select
+										<label>담당교수 <span class="required">*</span></label> <select
 											class="form-select" name="prof_id" required>
 											<option value="">선택하세요</option>
 											<!-- <option value="kim">김교수</option>
@@ -443,8 +432,7 @@
 										</select>
 									</div>
 									<div class="form-group">
-										<label>강의명 <span class="required">*</span></label> 
-										<input
+										<label>강의명 <span class="required">*</span></label> <input
 											type="text" class="form-input" placeholder="강의명을 입력하세요"
 											required>
 									</div>
@@ -452,8 +440,7 @@
 
 								<div class="form-row">
 									<div class="form-group">
-										<label>구분 <span class="required">*</span></label> 
-										<select
+										<label>구분 <span class="required">*</span></label> <select
 											class="form-select" name="major_credit" required>
 											<option value="">선택하세요</option>
 											<option value="전공">전공</option>
@@ -461,8 +448,7 @@
 										</select>
 									</div>
 									<div class="form-group">
-										<label>학점 <span class="required">*</span></label> 
-										<select
+										<label>학점 <span class="required">*</span></label> <select
 											class="form-select" name="major_credit" required>
 											<option value="">선택하세요</option>
 											<option value="1">1학점</option>
@@ -472,20 +458,19 @@
 										</select>
 									</div>
 								</div>
-									
-									<div class="form-row">
-										<div class="form-group">
-											<label>정원 <span class="required">*</span></label> 
-											<input
-												type="number" class="form-input" placeholder="예: 50" min="1"
-												required>
-										</div>
-										<div class="form-group">
-											<label>개설학기 <span class="required">*</span></label> 
-											<input class="form-input" value="${nextSemester}" readonly>
-										</div>
+
+								<div class="form-row">
+									<div class="form-group">
+										<label>정원 <span class="required">*</span></label> <input
+											type="number" class="form-input" placeholder="예: 50" min="1"
+											required>
 									</div>
-									
+									<div class="form-group">
+										<label>개설학기 <span class="required">*</span></label> <input
+											class="form-input" value="${nextSemester}" readonly>
+									</div>
+								</div>
+
 
 								<div class="form-row">
 									<!-- <div class="form-group">
@@ -500,8 +485,7 @@
 										</select>
 									</div> -->
 									<div class="form-group">
-										<label>강의실 <span class="required">*</span></label> 
-										<input
+										<label>강의실 <span class="required">*</span></label> <input
 											type="text" class="form-input" placeholder="예: 공학관 301"
 											required>
 									</div>
@@ -517,10 +501,8 @@
 											<option value="수">수요일</option>
 											<option value="목">목요일</option>
 											<option value="금">금요일</option>
-										</select> 
-										<input type="time" class="form-input" placeholder="시작시간">
-										<span>~</span> 
-										<input type="time" class="form-input"
+										</select> <input type="time" class="form-input" placeholder="시작시간">
+										<span>~</span> <input type="time" class="form-input"
 											placeholder="종료시간">
 										<button type="button" class="btn btn-sm addTime">추가</button>
 									</div>
@@ -535,8 +517,7 @@
 								</div>
 
 								<div class="form-group">
-									<label>강의 첫수업 날짜</label>
-									<input type="date" class="form-input">
+									<label>강의 첫수업 날짜</label> <input type="date" class="form-input">
 								</div>
 
 								<!-- <div class="form-group">
@@ -681,8 +662,8 @@
 								</div>
 								<div class="category-item">
 									<div class="category-info">
-										<span class="category-name" name="cate_anonymous">익명게시판</span> <span
-											class="category-count">게시글 89개</span>
+										<span class="category-name" name="cate_anonymous">익명게시판</span>
+										<span class="category-count">게시글 89개</span>
 									</div>
 									<div class="category-actions">
 										<button class="btn btn-sm btn-outline">수정</button>
@@ -798,46 +779,46 @@
 				</div>
 			</div>
 
-			
+
 			<div id="stats-tab" class="tab-content">
-				  <div class="grid grid-2">
-				    
-				    <!-- 1. 학과별 학생 분포 (가로 스크롤) -->
-				    <div class="card">
-				      <div class="card-header">
-				        <h3 class="card-title">학과별 학생 분포</h3>
-				      </div>
-				      <div class="bar-chart-container" data-chart-type="department">
-				        <div class="bar-chart-bar-wrapper" id="deptChart">
-				        
-				        	<!-- JS로 동적 생성 -->
-				        	
-				        </div>
-				      </div>
-				    </div>
-				
-				    <!-- 2. 학기 개설 강의 수 (가로 스크롤) -->
-				    <div class="card">
-				      <div class="card-header">
-				        <h3 class="card-title">학기 개설 강의 수</h3>
-				      </div>
-				      <div class="bar-chart-container" data-chart-type="semester">
-				        <div class="bar-chart-bar-wrapper" id="semesterChart">
-				        
-				          <!-- JS로 동적 생성 -->
-				          
-				        </div>
-				      </div>
-				    </div>
-				
-				    <!-- 3. 전공별 학생 평균 성적 (테이블은 그대로) -->
-				    <div class="card" style="grid-column: span 2;">
-				      <div class="card-header">
-				        <h3 class="card-title">전공별 학생 평균 성적 (학년별)</h3>
-				      </div>
-				      <table class="table" id="gradeTable">
-				        <!-- JS로 동적 생성 또는 JSP 데이터 바인딩 -->
-				        <thead>
+				<div class="grid grid-2">
+
+					<!-- 1. 학과별 학생 분포 (가로 스크롤) -->
+					<div class="card">
+						<div class="card-header">
+							<h3 class="card-title">학과별 학생 분포</h3>
+						</div>
+						<div class="bar-chart-container" data-chart-type="department">
+							<div class="bar-chart-bar-wrapper" id="deptChart">
+
+								<!-- JS로 동적 생성 -->
+
+							</div>
+						</div>
+					</div>
+
+					<!-- 2. 학기 개설 강의 수 (가로 스크롤) -->
+					<div class="card">
+						<div class="card-header">
+							<h3 class="card-title">학기 개설 강의 수</h3>
+						</div>
+						<div class="bar-chart-container" data-chart-type="semester">
+							<div class="bar-chart-bar-wrapper" id="semesterChart">
+
+								<!-- JS로 동적 생성 -->
+
+							</div>
+						</div>
+					</div>
+
+					<!-- 3. 전공별 학생 평균 성적 (테이블은 그대로) -->
+					<div class="card" style="grid-column: span 2;">
+						<div class="card-header">
+							<h3 class="card-title">전공별 학생 평균 성적 (학년별)</h3>
+						</div>
+						<table class="table" id="gradeTable">
+							<!-- JS로 동적 생성 또는 JSP 데이터 바인딩 -->
+							<thead>
 								<tr>
 									<th>학과</th>
 									<th>1학년</th>
@@ -849,13 +830,130 @@
 							<tbody>
 								<!-- 동적으로 추가 -->
 							</tbody>
-				      </table>
-				    </div>
-				  </div>
+						</table>
+					</div>
 				</div>
-							
+			</div>
+
 		</div>
 	</main>
+
+
+	<script>
+	    // SSE 관련 변수
+	    let eventSource = null;
+	
+	    document.addEventListener('DOMContentLoaded', function() {
+	        const memberNumber = '${MEMBER_NUMBER}'; // 학사팀 직원 번호
+	        if (memberNumber) {
+	            connectAdminSSE(memberNumber); // SSE 연결 시작
+	
+	            // 브라우저 알림 권한 요청
+	            if (Notification.permission === "default") {
+	                Notification.requestPermission();
+	            }
+	        }
+	    });
+	
+	    // SSE 서버 연결 (학사팀용)
+	    function connectAdminSSE(memberNumber) {
+	        eventSource = new EventSource('/attendance/admin/connect/' + memberNumber);
+	
+	        // 연결 성공 이벤트
+	        eventSource.addEventListener('connected', function(e) {
+	            console.log('✅ SSE 연결 성공:', e.data);
+	        });
+	
+	        // 교수 승인 완료 알림 수신
+	        eventSource.addEventListener('attendanceApproved', function(e) {
+	            const data = JSON.parse(e.data); // AttendanceVO JSON 파싱
+	            console.log('📢 승인 알림 수신:', data);
+	
+	            //showBrowserNotification(data); // 데스크톱 알림
+	            showToast(`새로운 승인 요청이 있습니다.`);
+	            addNewDocumentToUI(data); // UI 업데이트
+	        });
+	
+	        // 연결 오류 처리 및 자동 재연결
+	        eventSource.onerror = function(error) {
+	            console.error('❌ SSE 연결 오류:', error);
+	            eventSource.close();
+	            setTimeout(() => connectAdminSSE(memberNumber), 5000);
+	        };
+	    }
+	
+	    // 브라우저 데스크톱 알림
+	     function showBrowserNotification(document) {
+	        if (Notification.permission === "granted") {
+	
+	        	new Notification("새 증빙서류 제출", {
+	                body: document.memberName + '교수님의 ' + document.courseName + '새로운 승인 요청이 있습니다.',
+	                icon: '/images/notification-icon.png'
+	              });
+	        }
+	    } 
+	
+	    // 화면 우측 상단 토스트 메시지
+	    function showToast(message) {
+	        let toastContainer = document.querySelector('.toast-container');
+	        if (!toastContainer) {
+	            toastContainer = document.createElement('div');
+	            toastContainer.className = 'toast-container';
+	            toastContainer.style.cssText = 'position:fixed; top:50px; right:20px; z-index:10000;';
+	            document.body.appendChild(toastContainer);
+	        }
+	
+	        const toast = document.createElement('div');
+	        toast.className = 'toast';
+	        toast.style.cssText = 'background:#007bff; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); font-size:14px;';
+	        toast.textContent = message;
+	        toastContainer.appendChild(toast);
+	
+	        setTimeout(() => {
+	            toast.style.opacity = '0';
+	            toast.style.transition = 'opacity 0.3s';
+	            setTimeout(() => toast.remove(), 300);
+	        }, 3000);
+	    }
+	
+	    // UI에 새 알림 항목 추가 (교수용 스타일 통일)
+	    function addNewDocumentToUI(data) {
+	        const container = document.querySelector('#admin-attendance-list'); // 학사팀 리스트 컨테이너
+	        if (!container) return;
+	
+	        const newItemHTML = `
+	            <div class="attendance-request-item" style="animation: slideIn 0.5s ease; background:#fff3cd; border-left:4px solid #ffc107; padding:15px; margin-bottom:10px; border-radius:4px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+	                <div style="display:flex; justify-content:space-between; align-items:center;">
+	                    <div>
+	                        <h4 style="margin:0; color:#333;">${data.memberName} (${data.memberNumber})</h4>
+	                        <div style="font-size:13px; color:#666; margin-top:5px;">
+	                            <strong>강의명:</strong> ${data.courseName} | <strong>승인교수:</strong> ${data.professorName}
+	                        </div>
+	                    </div>
+	                    <div style="text-align:right;">
+	                        <span style="font-size:12px; color:#888;">${data.attendDate}</span>
+	                        <div style="margin-top:5px;"><span class="badge" style="background:#ffc107; color:#000;">학사대기(WH)</span></div>
+	                    </div>
+	                </div>
+	                <div style="margin-top:10px; border-top:1px solid #eee; padding-top:10px; display:flex; justify-content:flex-end;">
+	                    <button class="btn btn-sm" onclick="location.href='/admin/attendance/detail?attendId=${data.attendId}'" style="background:#007bff; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer;">상세검토</button>
+	                </div>
+	            </div>
+	        `;
+	        container.insertAdjacentHTML('afterbegin', newItemHTML);
+	
+	        // 3초 후 하이라이트 제거
+	        setTimeout(() => {
+	            const newItem = container.firstElementChild;
+	            if (newItem) {
+	                newItem.style.transition = 'all 1s ease';
+	                newItem.style.background = '#ffffff';
+	                newItem.style.borderLeft = '4px solid #dee2e6';
+	            }
+	        }, 3000);
+	    }
+	</script>
+
 
 </body>
 </html>

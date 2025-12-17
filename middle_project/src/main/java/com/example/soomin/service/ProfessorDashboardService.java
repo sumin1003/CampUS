@@ -3,7 +3,7 @@ package com.example.soomin.service;
 import java.util.List;
 
 import com.example.soomin.domain.ProfessorDashboardVO;
-
+	
 public interface ProfessorDashboardService {
 	
 	//교수대시보드 헤더
@@ -33,6 +33,6 @@ public interface ProfessorDashboardService {
 	//지도학생 목록 리스트
 	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber);
 	
-	//지도학생 목록 총점리스트
+	//지도학생 목록 총점리스트   
 	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
 }

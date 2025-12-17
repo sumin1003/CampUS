@@ -17,7 +17,6 @@
 </head>
 <body>
 <jsp:include page="/WEB-INF/views/common/header.jsp" />	
-
 	<main class="main-content">
 		<div class="container">
 			<!-- 전체 지각,결석 계산에 대한 내용 ->> 시작 -->

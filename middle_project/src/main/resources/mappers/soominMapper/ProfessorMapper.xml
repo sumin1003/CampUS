@@ -20,7 +20,7 @@
 	    ) AS totalStudents,
 	    (
 	        SELECT COUNT(M.MEMBER_NUMBER)
-	        FROM MEMBER M
+	        FROM MEMBER M 
 	        WHERE M.MEMBER_MENTOR = #{memberNumber,jdbcType=NUMERIC}
 	          AND LOWER(M.MEMBER_ROLE) = 'student' 
 	    ) AS totalAdvisees
@@ -169,7 +169,6 @@
 	            JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
 	            JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
 	            WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
-	              AND e.ENROLL_GRADE IS NOT NULL
 	              AND oc.OPEN_SEMESTER = '2025-2'
 	        		), 0)	memberCredit,
 
@@ -184,16 +183,16 @@
                     WHEN 'C0' THEN 2.0
                     WHEN 'D+' THEN 1.5
                     WHEN 'D0' THEN 1.0
-                    ELSE 0
+                    WHEN 'F'  THEN 0
                 END * c.COURSE_CREDIT
             )
             FROM ENROLLMENT e
-            JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
-            JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
-            WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
-            		AND oc.OPEN_SEMESTER = '2025-2'
-        	), 0) AS totalGradePoint
-
+		    JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		    JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+		    WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
+		        AND oc.OPEN_SEMESTER = '2025-2'
+		        AND e.ENROLL_GRADE IS NOT NULL
+		), 0) totalGradePoint
 		FROM MEMBER m
 		JOIN MAJOR ma ON m.MAJOR_ID = ma.MAJOR_ID
 		WHERE m.MEMBER_MENTOR = #{memberNumber}
@@ -213,7 +212,6 @@
 		    FROM MEMBER
 		    WHERE MEMBER_MENTOR =	#{memberNumber}
 		      AND LOWER(MEMBER_ROLE) = 'student'
-		      AND MEMBER_CONDITION = 'J'
 		)
 		AND oc.OPEN_SEMESTER = '2025-2'
 		ORDER BY e.MEMBER_NUMBER, c.COURSE_NAME
@@ -236,4 +234,5 @@
 	   WHERE T1.ATTEND_ID = #{attendId}
 
 	</select>
+	
 </mapper>

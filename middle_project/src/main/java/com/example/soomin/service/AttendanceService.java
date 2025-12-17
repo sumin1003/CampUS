@@ -11,7 +11,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.example.soomin.domain.AttendanceFileVO;
 import com.example.soomin.domain.AttendanceVO;
-
+	
 public interface AttendanceService {
 
 	//학생 출석관리 전체 조회
@@ -45,6 +45,7 @@ public interface AttendanceService {
 	// 학사팀 알림 전송 메소드 추가
 	public void notifyAttendanceApprovalToAdmin(AttendanceVO vo);
 	
+	// 학사팀 알림 전송 메소드 추가
 	AttendanceVO getAttendanceDetailsForNotification(Integer attendId);
 
 }
