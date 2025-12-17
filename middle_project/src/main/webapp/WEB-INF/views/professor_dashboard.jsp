@@ -461,7 +461,7 @@
       classDates(openDate);
     }
     
- 	// SSE 코드 시작
+ // SSE 코드 시작
     let eventSource = null; // SSE 연결 객체
 	// 페이지 로드 시 실행
     document.addEventListener('DOMContentLoaded', function() {
@@ -475,6 +475,7 @@
         }
       }
     });
+
  	// SSE 서버 연결
     function connectSSE(memberNumber) {
       eventSource = new EventSource('/attendance/professor/connect/' + memberNumber);
@@ -487,19 +488,19 @@
         const document = JSON.parse(e.data);	// JSON 파싱
         console.log('📄 새 증빙서류:', document);
         
-        showBrowserNotification(document);	// 브라우저 알림
-        showToast(document.memberName + '님이 증빙서류를 제출했습니다');	// 토스트 메시지
+        //showBrowserNotification(document);	// 브라우저 알림
+        showToast(document.memberName + '님이 ' + document.courseName +' 증빙서류를 제출했습니다');	// 토스트 메시지
      	// 출석 탭이 활성화되어 있으면 UI 업데이트
         if (document.getElementById('attendance-tab').classList.contains('active')) {
           addNewDocumentToUI(document);
         }
       });
-      
+
    		// 연결 오류 처리 및 자동 재연결
       eventSource.onerror = function(error) {
         console.error('❌ SSE 연결 오류:', error);
         eventSource.close();
-        
+
      	// 5초 후 재연결 시도
         setTimeout(() => {
           console.log('🔄 SSE 재연결 시도...');
@@ -507,15 +508,21 @@
         }, 5000);
       };
     }
+
  	// 브라우저 데스크톱 알림 표시
-    function showBrowserNotification(document) {
+     function showBrowserNotification(document) {
       if (Notification.permission === "granted") {
-        new Notification("새 증빙서류 제출", {
+    	// 교수 SSE 알림
+    	  new Notification(`${document.memberName}님 증빙서류 제출`, {
+    	      body: document.memberName + '님이 ' + document.courseName + ' 증빙서류를 제출했습니다.',
+    	  });
+		  new Notification("새 증빙서류 제출", {
           body: document.memberName + '님이 ' + document.courseName + ' 증빙서류를 제출했습니다.',
           icon: '/images/notification-icon.png'
         });
       }
-    }
+    } 
+
  	// 화면 우측 상단 토스트 메시지 표시
     function showToast(message) {
     	// 토스트 컨테이너 생성 또는 찾기
@@ -523,13 +530,14 @@
       if (!toastContainer) {
         toastContainer = document.createElement('div');
         toastContainer.className = 'toast-container';
-        toastContainer.style.cssText = 'position:fixed; top:20px; right:20px; z-index:10000;';
+        toastContainer.style.cssText = 'position:fixed; top:50px; right:20px; z-index:10000;';
         document.body.appendChild(toastContainer);
       }
+
    		// 토스트 메시지 생성 토스트(Toast) = 알림 메시지 창 
       const toast = document.createElement('div');
       toast.className = 'toast';
-      toast.style.cssText = 'background:#323232; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+      toast.style.cssText = 'background:#007bff; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
       toast.textContent = message;
       toastContainer.appendChild(toast);
       // 3초 후 자동 제거
@@ -539,6 +547,7 @@
         setTimeout(() => toast.remove(), 300);
       }, 3000);
     }
+
  	// 새 증빙서류 항목을 UI에 추가
     function addNewDocumentToUI(document) {
       const container = document.querySelector('#attendance-tab .card');
@@ -565,6 +574,7 @@
             '<button class="btn btn-outline">반려</button>' +
           '</div>' +
         '</div>';
+
      // 목록 맨 위에 삽입
       const cardHeader = container.querySelector('.card-header');
       cardHeader.insertAdjacentHTML('afterend', newItemHTML);
@@ -578,7 +588,6 @@
       }, 3000);
     }// SSE 코드 종료
     
-    
     //증빙서류제출에 따른 처리시 제출 서류 화면 미리보기 (함수가 호출될 때 전달받은 attendId)
  	function attendFilePreview(attendId){	
 		//console.log("1. 받은 attendId:", attendId);
@@ -590,8 +599,7 @@
 		//화면 크기
 		window.open(url, 'AttendFilePreview', 
 		`width=1200,height=800,left=300,top=300,resizable=yes,scrollbars=yes`);
-    }		
-
+    }
   </script>
 </body>
 </html>

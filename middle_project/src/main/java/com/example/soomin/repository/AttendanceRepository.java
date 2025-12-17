@@ -25,7 +25,7 @@ public interface AttendanceRepository {
 	//SSE 기능 - attend_id를 사용하여 해당 강의의 담당 교수 member_number를 조회
 	public Integer findProfessorByAttendId(Integer attendId);
 	
-	// SSE 기능 - 알림에 필요한 학생 이름, 강의명, 출석일 등의 정보를 조회
+	// SSE 기능 - 알림에 필요한 학생 이름, 강의명, 출석일 등의 정보를 조회 추가
 	public AttendanceVO getAttendanceDetailsForNotification (Integer attendId);
 	
 	

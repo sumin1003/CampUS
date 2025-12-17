@@ -33,6 +33,6 @@ public interface ProfessorDashboardService {
 	//지도학생 목록 리스트
 	public List<ProfessorDashboardVO> mentorStuList(Integer memberNumber);
 	
-	//지도학생 목록 총점리스트
+	//지도학생 목록 총점리스트   
 	public List<ProfessorDashboardVO> enrollGradeList(Integer memberNumber);
 }

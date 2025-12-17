@@ -263,7 +263,7 @@ public class AttendanceServiceImpl implements AttendanceService{
         emitters.removeAll(deadEmitters);
     }
 	
-	// ========================================
+	// 학사팀 알림 전송 메소드 추가
 	// 학사팀 SSE 연결 생성 메소드 추가
 	// ========================================
 	public SseEmitter createEmitterForAdmin(Integer memberNumber) {

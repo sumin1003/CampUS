@@ -82,7 +82,7 @@
 	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
 	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="AttendanceVO">
-	    SELECT 
+	    SELECT
 	        T1.ATTEND_ID as attendId,
 	        T1.ATTEND_DATE as attendDate,
 	        T1.ATTEND_CONDITION as attendCondition,
@@ -99,4 +99,5 @@
 	    JOIN MEMBER T6 ON T2.MEMBER_NUMBER = T6.MEMBER_NUMBER
 	    WHERE T1.ATTEND_ID = #{attendId}
 	</select>
+	
 </mapper>

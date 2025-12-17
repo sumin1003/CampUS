@@ -40,6 +40,7 @@ public interface AttendanceService {
 	// 학사팀 알림 전송 메소드 추가
 	public void notifyAttendanceApprovalToAdmin(AttendanceVO vo);
 	
+	// 학사팀 알림 전송 메소드 추가
 	AttendanceVO getAttendanceDetailsForNotification(Integer attendId);
 }
 

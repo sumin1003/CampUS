@@ -55,6 +55,7 @@ public class ProfessorDashboardController {
 
 	// 2. 세션에서 가져온 회원 번호로 DB에서 MemberVO 객체를 조회합니다.
 	MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+	String majorName = loginService.getMajorNameByMemberNumber(memberNumber);//추가
 
 	if (member == null) {
 		return "redirect:/login";
@@ -63,7 +64,7 @@ public class ProfessorDashboardController {
 	m.addAttribute("MEMBER_NUMBER", member.getMember_number());
     m.addAttribute("MEMBER_ROLE", member.getMember_role());
 	m.addAttribute("member_name", member.getMember_name());
-	m.addAttribute("major_id", member.getMajor_id());
+	m.addAttribute("major_name", majorName);//추가
 	
 	//교수대쉬보드 조회(담당강의,수강학생,지도학생)
 	m.addAttribute("ProfDashboardList",professorDashboardService.ProfDashboardList(memberNumber));

@@ -55,7 +55,7 @@ public class AttendanceController {
         this.OAuth2LogoutHandler = OAuth2LogoutHandler;
     }
 
-	// attendance화면 표시
+	// attendance화면 표시 부분
 	@GetMapping("/attendance")
 	public String AttendanceList(HttpSession session, Model m) {
 		log.info("[AttendanceController-AttendanceList] 요청" + session);

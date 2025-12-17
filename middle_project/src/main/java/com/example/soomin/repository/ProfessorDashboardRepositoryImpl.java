@@ -42,7 +42,7 @@ public class ProfessorDashboardRepositoryImpl implements ProfessorDashboardRepos
 	
 	}
 
-	// 출석체크한 학생 리스트 저장
+	// 출석체크한 학생 리스트 저장 
 	public Integer saveAttendance (List<ProfessorDashboardVO> attendanceList) {
 		int totalRows = 0;
         

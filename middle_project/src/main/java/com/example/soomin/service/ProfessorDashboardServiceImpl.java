@@ -77,11 +77,7 @@ public class ProfessorDashboardServiceImpl implements ProfessorDashboardService{
 				log.info("날짜 가져오기 실패: "+dateStr,e);
 				continue;
 			}
-			
-			
-			
-			
-			
+
 			// 첫 시작일부터 16주 동안 매주 수업일 계산
 			LocalDate date = StartDate;
 			for (int i=0; i<16;i++) { //16주로 계산

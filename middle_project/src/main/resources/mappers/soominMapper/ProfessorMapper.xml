@@ -234,4 +234,5 @@
 	   WHERE T1.ATTEND_ID = #{attendId}
 
 	</select>
+	
 </mapper>
