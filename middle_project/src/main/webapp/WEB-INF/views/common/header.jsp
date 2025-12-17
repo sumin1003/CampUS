@@ -59,7 +59,7 @@
               </c:when>
               <c:when test="${MEMBER_ROLE eq 'PROFESSOR'}">
                 <c:choose>
-                  <c:when test="${not empty major_id}">${major_id}</c:when>
+                  <c:when test="${not empty major_name}">${major_name}</c:when>
                   <c:otherwise>교수</c:otherwise>
                 </c:choose>
               </c:when>

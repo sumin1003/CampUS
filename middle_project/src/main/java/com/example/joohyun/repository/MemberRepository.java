@@ -122,4 +122,6 @@ public interface MemberRepository {
 	//비밀번호 변경
 	void updatePasswordByMemberId(@Param("memberId") String memberId, @Param("password") String encodedPassword);
 
+	// 교수 로그인시 헤더에 학과명 보이기
+	String selectMajorNameByMemberNumber(Integer memberNumber);
 }

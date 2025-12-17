@@ -172,7 +172,7 @@ public class MemberRepositoryImpl implements MemberRepository {
 
 	// 인증번호 생성
 	@Override
-	public void insertCode(String memberId,  String code) {
+	public void insertCode(String memberId, String code) {
 		HashMap<String, Object> param = new HashMap<>();
 		param.put("memberId", memberId);
 		param.put("code", code);
@@ -196,10 +196,15 @@ public class MemberRepositoryImpl implements MemberRepository {
 
 	// 비밀번호 변경
 	@Override
-	public void updatePasswordByMemberId (String memberId, String encodedPassword) {
+	public void updatePasswordByMemberId(String memberId, String encodedPassword) {
 		HashMap<String, Object> param = new HashMap<>();
 		param.put("memberId", memberId);
 		param.put("password", encodedPassword);
 		sqlSession.update(NAMESPACE + "updatePasswordByMemberId", param);
+	}
+
+	// 교수 로그인시 헤더에 학과명 보이기
+	public String selectMajorNameByMemberNumber(Integer memberNumber) {
+		return sqlSession.selectOne(NAMESPACE + "selectMajorNameByMemberNumber", memberNumber);
 	}
 }
