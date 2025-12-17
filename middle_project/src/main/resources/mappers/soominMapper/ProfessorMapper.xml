@@ -20,7 +20,7 @@
 	    ) AS totalStudents,
 	    (
 	        SELECT COUNT(M.MEMBER_NUMBER)
-	        FROM MEMBER M
+	        FROM MEMBER M 
 	        WHERE M.MEMBER_MENTOR = #{memberNumber,jdbcType=NUMERIC}
 	          AND LOWER(M.MEMBER_ROLE) = 'student' 
 	    ) AS totalAdvisees

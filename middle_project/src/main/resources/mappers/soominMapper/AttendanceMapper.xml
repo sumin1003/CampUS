@@ -10,9 +10,7 @@
 			c.COURSE_NAME AS courseName,
 	        oc.OPEN_TOTAL_DAYS AS openTotalDays ,
 	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='지각' THEN a.ATTEND_DATE ELSE NULL END) AS lateCount,
-
 	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='결석' THEN a.ATTEND_DATE ELSE NULL END) AS absenceCount,
-	        
 	        oc.OPEN_ID AS openId,
 	        m.MEMBER_NUMBER AS memberNumber
 	    FROM MEMBER m

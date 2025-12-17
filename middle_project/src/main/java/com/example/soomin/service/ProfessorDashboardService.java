@@ -3,7 +3,7 @@ package com.example.soomin.service;
 import java.util.List;
 
 import com.example.soomin.domain.ProfessorDashboardVO;
-
+	
 public interface ProfessorDashboardService {
 	
 	//교수대시보드 헤더

@@ -18,7 +18,6 @@
 #advisee-tab {
     padding: 16px;
 }
-
 /* 학과 제목 */
 #advisee-tab .card-description {
     margin: 20px 0 10px;

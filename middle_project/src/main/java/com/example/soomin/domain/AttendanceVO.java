@@ -23,7 +23,7 @@ public class AttendanceVO {
 	private Integer enrollId;
 	private String attendAccept;
 	private String attendFileReason;
-	
+	  
 	private String memberName; //학생이름
 	private String professorName; //교수이름추가
 }

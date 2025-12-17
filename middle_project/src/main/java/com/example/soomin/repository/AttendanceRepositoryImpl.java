@@ -24,7 +24,7 @@ public class AttendanceRepositoryImpl implements AttendanceRepository{
 		log.info("[AttendanceRepositoryImpl-AttendanceList"+result);
 		return result;
 	}
-	
+	  
 	//학생 출석관리 과목별 조회
 	public List<AttendanceVO> AttendanceDetailList(Integer memberNumber) {
 		List<AttendanceVO> result = sess.selectList("com.example.soomin.repository.AttendanceRepository.AttendanceDetailList",memberNumber);

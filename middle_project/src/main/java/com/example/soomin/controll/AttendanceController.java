@@ -46,7 +46,7 @@ public class AttendanceController {
 
 	@Autowired
 	private AttendanceService attendanceService;
-
+  
 	// (메뉴)
 	@Autowired
 	private LoginService loginService;

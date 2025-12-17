@@ -51,7 +51,6 @@
     /* 참고: clip 속성은 곧 clip-path로 대체되지만, 아직 널리 쓰입니다. */
 }
 </style>
-
 </head>
 <body>
   <jsp:include page="/WEB-INF/views/common/header.jsp" />

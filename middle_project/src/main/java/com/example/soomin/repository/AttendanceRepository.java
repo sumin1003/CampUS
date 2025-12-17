@@ -6,7 +6,7 @@ import com.example.soomin.domain.AttendanceFileVO;
 import com.example.soomin.domain.AttendanceVO;
 
 public interface AttendanceRepository {
-	
+	  
 	//학생 출석관리 전체 조회
 	public List<AttendanceVO> AttendanceList(Integer memberNumber);
 	

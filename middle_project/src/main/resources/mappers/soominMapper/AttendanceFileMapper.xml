@@ -19,7 +19,7 @@
 		    #{attendFileMD5,jdbcType=VARCHAR},
 		    #{attendFileReason,jdbcType=VARCHAR},
 		    #{attendFileOrigin,jdbcType=VARCHAR}
-		)
+		)	
 	</insert>
 	
 	<select id='getAttendFile' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceFileVO'>

@@ -32,7 +32,7 @@ public class ProfessorDashboardController {
 
 	@Autowired
 	private ProfessorDashboardService professorDashboardService;
-	
+	  
 	//(메뉴)
 	@Autowired
 	private LoginService loginService;

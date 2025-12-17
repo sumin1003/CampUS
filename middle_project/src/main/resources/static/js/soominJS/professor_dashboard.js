@@ -1,7 +1,6 @@
 /**
  * 
  */
-
 //담당강의탭 출석체크하기에 학생리스트에 나올 openId db로 보내기
 function openAttendanceCheckList(openId) {  //buttonElement <button>태그 전체 
 	
