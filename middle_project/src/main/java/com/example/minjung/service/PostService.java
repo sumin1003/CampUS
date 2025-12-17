@@ -40,10 +40,22 @@ public interface PostService {
 	// 파일 삭제
 	void deletePostFile(int file_id);
 
-	// 좋아요 토글
-	void toggleLike(int post_id, boolean isLiked);
+	/**
+	 * 좋아요 토글 (DB 기반)
+	 * @param post_id 게시글 ID
+	 * @param member_number 회원 번호
+	 * @return 좋아요 여부 (true = 추가됨, false = 취소됨)
+	 */
+	boolean toggleLike(int post_id, int member_number);
+	
+	/**
+	 * 좋아요 확인
+	 * @param post_id 게시글 ID
+	 * @param member_number 회원 번호
+	 * @return 이미 좋아요를 눌렀으면 true
+	 */
+	boolean checkLikeExists(int post_id, int member_number);
 
 	// 조회수 증가
 	void updateViewCount(int post_id);
-
 }

@@ -1,7 +1,6 @@
-package com.example.minjung.controll;
+package com.example.minjung.controller;
 
 import java.io.File;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,9 +15,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.example.minjung.domain.*;
-import com.example.minjung.service.*;
-import com.example.minjung.util.MD5Generator;
+import com.example.minjung.domain.CommentsVO;
+import com.example.minjung.domain.MemberVO;
+import com.example.minjung.domain.PostVO;
+import com.example.minjung.domain.Post_FileVO;
+import com.example.minjung.domain.Post_ReportVO;
+import com.example.minjung.service.CommentsService;
+import com.example.minjung.service.LoginService;
+import com.example.minjung.service.PostService;
+import com.example.minjung.service.Post_ReportService;
+import com.example.util.MD5Generator;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -32,9 +38,12 @@ public class PostController {
 
 	@Autowired
 	private CommentsService commentsService;
-
+	
 	@Autowired
 	private Post_ReportService reportService;
+	
+	@Autowired
+	private LoginService loginService;
 
 	/*
 	 * @PostMapping("/community/write") public String writeSubmit(PostVO vo) {
@@ -46,7 +55,26 @@ public class PostController {
 	 */
 
 	@GetMapping("/community")
-	public String getPostList(PostVO vo, Model m) {
+	public String getPostList(PostVO vo, Model m, HttpSession session) {
+
+		//주현 수정 부분*********
+		// ✅ 1. 세션에서 MEMBER_NUMBER (Integer 타입)를 가져옵니다.
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+
+		if (memberNumber == null) {
+			return "redirect:/login";
+		}
+
+		MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+
+		if (member == null) {
+			return "redirect:/login";
+		}
+
+		// (메뉴)
+		m.addAttribute("member_name", member.getMember_name());
+		//주현 수정 부분*********
+				
 		// 초기 페이지 렌더링 (서버 사이드 렌더링)
 		List<PostVO> postList = postService.getPostList(vo);
 		log.info("==> /community 호출: 게시글 개수 = {}", postList.size());
@@ -59,8 +87,7 @@ public class PostController {
 	@ResponseBody
 	public List<PostVO> search(
 			@RequestParam(value = "category", required = false) String category,
-			@RequestParam(value = "keyword", required = false) String keyword
-			) {
+			@RequestParam(value = "keyword", required = false) String keyword) {
 
 		log.info("===> /community/search 호출: category={}, keyword={}", category, keyword);
 
@@ -89,31 +116,21 @@ public class PostController {
 			PostVO vo, HttpSession session) { // HttpSession 추가
 		try {
 
-			// 세션에서 로그인한 사용자 정보 가져오기
-			// 팀원들과 협의한 세션 키 이름을 사용해야 함
-			// 예: "loginMember", "loginUser", "member" 등
+			//주현 수정 부분*********
+			Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+            if (memberNumber == null) return "redirect:/login";
 
-			// ====테스트용 코드 (합치기 전까지 사용)===
-			vo.setMember_number(1);
+            MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+            if (member == null) return "redirect:/login";
 
-			/*
-			 * ===== 실제 배포용 코드 (합칠 때 주석 해제) ===== // 방법 1: MemberVO 객체를 세션에 저장한 경우 MemberVO
-			 * loginMember = (MemberVO) session.getAttribute("loginMember");
-			 * 
-			 * if(loginMember == null) { // 로그인 안 되어 있으면 로그인 페이지로 리다이렉트
-			 * log.warn("로그인하지 않은 사용자의 글쓰기 시도"); return "redirect:/login"; // 또는
-			 * "redirect:/login.jsp" }
-			 * 
-			 * // 로그인한 사용자의 member_number 세팅
-			 * vo.setMember_number(loginMember.getMember_number());
-			 * 
-			 * // 닉네임도 세션에서 가져올 수 있음 (선택사항) //
-			 * vo.setPost_nickname(loginMember.getMember_name());
-			 * 
-			 * log.info("글 작성 사용자: member_number={}, nickname={}",
-			 * loginMember.getMember_number();
-			 * ================================================
-			 */
+            // 게시글 작성자 정보 세팅
+            vo.setMember_number(member.getMember_number());
+		     // JSP에서 전달받은 닉네임 사용 (사용자가 입력한 값)
+		     // vo.setPost_nickname()은 이미 폼에서 자동으로 바인딩됨
+		     // 추가 코드 필요 없음!
+            //주현 수정 부분*********
+            
+			
 
 			log.info("===> 게시글 작성 시작");
 			log.info("첨부파일 개수: {}", post_file != null ? post_file.length : 0);
@@ -160,7 +177,7 @@ public class PostController {
 
 					// ------------------확장자, 저장경로
 					String savepath = System.getProperty("user.dir")
-							+ "\\src\\main\\resources\\static\\minjung_files\\community";
+							+ "\\src\\main\\resources\\static\\minjung_files\\community"; //상대경로
 					log.info("저장경로:" + savepath);
 
 					File saveDir = new File(savepath);
@@ -170,16 +187,20 @@ public class PostController {
 					}
 
 					// 실제 저장 위치
-					String filepath = savepath + "\\" + postfilename1;
+					String filepath = savepath +  File.separator + postfilename1;
 					post_file1.transferTo(new File(filepath));
 					log.info(filepath + "저장되었음");
+					
+					String dbPath = "\\minjung_files\\community\\" + postfilename1;
+					
 
 					// 여기서 Post_FileVO 생성
 					Post_FileVO post_fileVO = new Post_FileVO();
 					post_fileVO.setPost_id(postId); // 게시글 ID 반드시 넣기, 필수 FK 연결해야 됨
+
 					post_fileVO.setPost_file_origin(originPost_Filename);
 					post_fileVO.setPost_file_md5(postfilename1);
-					post_fileVO.setPost_file_savepath(filepath);
+					post_fileVO.setPost_file_savepath(dbPath);
 
 					// 게시글 저장이 아닌 파일만 저장.
 					postService.savePostFile(post_fileVO);
@@ -202,9 +223,21 @@ public class PostController {
 	}
 
 	@GetMapping("/post_detail")
-	public String postDetail(
-			@RequestParam("post_id") int post_id, Model m, HttpSession session) {
+	public String postDetail(@RequestParam("post_id") int post_id, Model m, HttpSession session) {
 
+		//주현 수정 부분*********
+		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
+        if (memberNumber == null) return "redirect:/login";
+
+        MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+        if (member == null) return "redirect:/login";
+
+        // 게시글 작성자 정보 세팅
+        m.addAttribute("member_name", member.getMember_name());
+        //주현 수정 부분*********
+		
+        postService.updateViewCount(post_id);
+        
 		// 게시글 조회
 		PostVO post = postService.getPostDetail(post_id);
 
@@ -215,18 +248,18 @@ public class PostController {
 		}
 
 		// 댓글 목록 조회
-		List<CommentsVO> comments = commentsService.getCommentsByPostId(post_id);
+		List<CommentsVO> commentList = commentsService.getCommentsByPostId(post_id);
 		int commentsCount = commentsService.getCommentsCount(post_id);
 
 		// 작성자 확인
-		Integer currentMemberNumber = 1; // 테스트용
-		boolean isAuthor = (currentMemberNumber != null && currentMemberNumber.equals(post.getMember_number()));
+		int currentMemberNumber = memberNumber; // 세션값 rkwudhrl
+		boolean isAuthor = (currentMemberNumber == post.getMember_number());
 
 		// 2) 조회수 증가 (선택 - 나중에 구현)
 		// postService.updateViewCount(post_id);
 
 		m.addAttribute("post", post);
-		m.addAttribute("comments", comments);
+		m.addAttribute("commentsList", commentList);
 		m.addAttribute("commentsCount", commentsCount);
 		m.addAttribute("isAuthor", isAuthor);
 		m.addAttribute("currentMemberNumber", currentMemberNumber);
@@ -234,32 +267,87 @@ public class PostController {
 		return "post_detail"; // -> post_detail.jsp
 	}
 
-	// 좋아요 토글
+	/**
+	 * 좋아요 토글 (DB 기반)클릭식 추가/취소
+	 */
 	@PostMapping("/post_like")
 	@ResponseBody
 	public Map<String, Object> toggleLike(
 			@RequestParam("post_id") int post_id,
-			@RequestParam("is_liked") boolean isLiked) {
-
+			HttpSession session) {
+		
 		Map<String, Object> result = new HashMap<>();
-
+		
 		try {
-			postService.toggleLike(post_id, isLiked);
-
-			// 업데이트 된 좋아요 수 조회
+			// 1. 세션에서 회원 번호 가져오기
+			Integer member_number = (Integer) session.getAttribute("MEMBER_NUMBER");
+			
+			if (member_number == null) {
+				result.put("success", false);
+				result.put("message", "로그인이 필요합니다.");
+				return result;
+			}
+			
+			log.info("===> 좋아요 토글: post_id={}, member_number={}", post_id, member_number);
+			
+			// 2. 좋아요 토글 (Service에서 처리)
+			boolean isLiked = postService.toggleLike(post_id, member_number);
+			
+			// 3. 업데이트된 좋아요 수 조회
 			PostVO post = postService.getPostDetail(post_id);
-
+			int likeCount = (post != null) ? post.getPost_like() : 0;
+			
 			result.put("success", true);
-			result.put("likeCount", post.getPost_like());
-
+			result.put("isLiked", isLiked);           // true = 추가됨, false = 취소됨
+			result.put("likeCount", likeCount);
+			
+			log.info("===> 좋아요 처리 완료: isLiked={}, likeCount={}", isLiked, likeCount);
+			
 		} catch (Exception e) {
 			log.error("좋아요 처리 중 오류", e);
 			result.put("success", false);
+			result.put("message", "좋아요 처리 중 오류가 발생했습니다.");
+				
 		}
-
+		
 		return result;
 	}
 
+	/**
+	 * 좋아요 상태 확인 (페이지 로드 시)
+	 */
+	@GetMapping("/post_like_check")
+	@ResponseBody
+	public Map<String, Object> checkLikeStatus(
+			@RequestParam("post_id") int post_id,
+			HttpSession session) {
+		
+		Map<String, Object> result = new HashMap<>();
+		
+		try {
+			Integer member_number = (Integer) session.getAttribute("MEMBER_NUMBER");
+			
+			if (member_number == null) {
+				result.put("success", false);
+				result.put("message", "로그인이 필요합니다");
+				return result;
+			}
+			
+			// 좋아요 확인
+			boolean isLiked = postService.checkLikeExists(post_id, member_number);
+			
+			result.put("success", true);
+			result.put("isLiked", isLiked);
+			
+		} catch (Exception e) {
+			log.error("좋아요 확인 중 오류", e);
+			result.put("success", false);
+			result.put("message", "상태 확인 중 오류가 발생했습니다.");
+		}
+		
+		return result;
+	}
+	
 	// 게시글 삭제
 	@PostMapping("/post_delete")
 	@ResponseBody
@@ -268,16 +356,15 @@ public class PostController {
 		Map<String, Object> result = new HashMap<>();
 
 		try {
-			// 테스트용
-			Integer member_number = 1;
+			
+			Integer member_number = (Integer) session.getAttribute("MEMBER_NUMBER");
 
-			/*
-			 * 실제 배포용 MemberVO loginMember = (MemberVO) session.getattribyte("loginMember");
-			 * if (loginMember == null) { result.put("success".false); result.put("message".
-			 * "로그인이 필요합니다."); return result; } Integer member_number =
-			 * loginMember.getMember_number();
-			 */
-
+			 if (member_number == null) { 
+				 result.put("success", false); 
+				 result.put("message", "로그인이 필요합니다."); 
+				 return result; 
+				 } 
+		
 			// 권한 체크: 작성자만 삭제 가능
 			PostVO post = postService.getPostDetail(post_id);
 			if (post == null || !member_number.equals(post.getMember_number())) {
@@ -288,125 +375,137 @@ public class PostController {
 			}
 
 			// 1. 신고 내역 먼저 삭제
-		try {
-			reportService.deleteReportsByPostId(post_id);
-			log.info("신고 내역 삭제 완료: post_id={}", post_id);
-		} catch (Exception e) {	
-			log.warn("신고 내역 삭제 중 오류 (무시하고 계속): {}", e.getMessage());
-		}
-		
-		// 2. 게시글 삭제
-			postService.deletePost(post_id);
-			log.info("게시글 삭제 완료: post_id={}", post_id);
-
-			result.put("success", true);
-			result.put("message","게시글이 삭제되었습니다.");
-			
-		} catch (Exception e) {
-			log.error("게시글 삭제 중 오류", e);
-			result.put("success", false);
-			result.put("message", "삭제 중 오류가 발생했습니다." + e.getMessage());
-		}
-		return result;
-	}
-
-	// 게시글 수정 데이터 가져오기 (AJAX)
-	@GetMapping("/post_edit_data")
-	@ResponseBody
-	public Map<String, Object> getPostEditData(
-			@RequestParam("post_id") int post_id, HttpSession session) {
-		Map<String, Object> result = new HashMap<>();
-
-		try {
-			// 권한 체크
-			Integer member_number = 1; // 테스트용
-
-			PostVO post = postService.getPostDetail(post_id);
-			if (post == null || !member_number.equals(post.getMember_number())) {
-				log.warn("권한 없는 게시글 수정 시도");
-				result.put("success", false);
-				result.put("message", "수정 권한이 없습니다.");
-				return result;
+			try {
+				reportService.deleteReportsByPostId(post_id);
+				log.info("신고 내역 삭제 완료: post_id={}", post_id);
+			} catch (Exception e) {	
+				log.warn("신고 내역 삭제 중 오류 (무시하고 계속): {}", e.getMessage());
 			}
-
-			result.put("success", true);
-			result.put("post", post);
 			
-		} catch (Exception e) {
-			log.error("게시글 데이터 조회 중 오류", e);
-			result.put("success", false);
-			result.put("message", "데이터 조회 중 오류가 발생했습니다.");
-		}
-		return result;
-	}
+			// 2. 게시글 삭제
+				postService.deletePost(post_id);
+				log.info("게시글 삭제 완료: post_id={}", post_id);
 
-	// 게시글 수정 처리
-	@PostMapping("/post_update")
-	@ResponseBody
-	public Map<String, Object> updatePost(
-			@RequestParam("post_id") int post_id,
-			@RequestParam("post_title") String post_title, 
-			@RequestParam("post_content") String post_content,
-			@RequestParam("post_category") String post_category, 
-			HttpSession session) {
-		Map<String, Object> result = new HashMap<>();
-
-		try {
-			Integer member_number = 1;
-
-			PostVO post = postService.getPostDetail(post_id);
-			if (post == null || !member_number.equals(post.getMember_number())) {
-				log.warn("권한 없는 게시글 수정 시도");
+				result.put("success", true);
+				result.put("message","게시글이 삭제되었습니다.");
+				
+			} catch (Exception e) {
+				log.error("게시글 삭제 중 오류", e);
 				result.put("success", false);
-				result.put("message", "수정 권한이 없습니다.");
-				return result;
+				result.put("message", "삭제 중 오류가 발생했습니다." + e.getMessage());
 			}
-
-			post.setPost_id(post_id);
-			post.setPost_title(post_title);
-			post.setPost_content(post_content);
-			post.setPost_category(post_category);
-
-			postService.updatePost(post);
-			log.info("게시글 수정 완료: post_id={}, title= {}", post_id, post_title);
-
-			result.put("success", true);
-			result.put("message", "게시글이 수정되었습니다.");
-			
-		} catch (Exception e) {
-			log.error("게시글 수정 중 오류", e);
-			result.put("success", false);
-			result.put("message", "수정 중 오류가 발생했습니다." + e.getMessage());
+			return result;
 		}
-		return result;
-	}
 
-	// 신고 접수
-	@PostMapping("/post_report")
-	@ResponseBody
-	public Map<String, Object> reportPost(
-			@RequestParam("post_id") int post_id,
-			@RequestParam("report_reason") String report_reason, 
-			HttpSession session) {
-		Map<String, Object> result = new HashMap<>();
+		// 게시글 수정 데이터 가져오기 (AJAX)
+		@GetMapping("/post_edit_data")
+		@ResponseBody
+		public Map<String, Object> getPostEditData(
+				@RequestParam("post_id") int post_id, HttpSession session) {
+			Map<String, Object> result = new HashMap<>();
 
-		try {
-			Post_ReportVO reportVO = new Post_ReportVO();
-			reportVO.setPost_id(post_id);
-			reportVO.setPost_report_reason(report_reason);
+			try {
+				// 권한 체크
+				Integer member_number = (Integer) session.getAttribute("MEMBER_NUMBER");
 
-			reportService.insertReport(reportVO);
-			log.info("게시글 신고 완료: post_id={}, reason={}", post_id, report_reason);
+				if (member_number == null) {
+					result.put("success", false);
+					result.put("message", "로그인이 필요합니다.");
+					return result;
+				}
+				
+				PostVO post = postService.getPostDetail(post_id);
+				if (post == null || !member_number.equals(post.getMember_number())) {
+					log.warn("권한 없는 게시글 수정 시도");
+					result.put("success", false);
+					result.put("message", "수정 권한이 없습니다.");
+					return result;
+				}
 
-			result.put("success", true);
-			result.put("message", "신고가 접수되었습니다.");
-			
-		} catch (Exception e) {
-			log.error("신고 처리 중 오류", e);
-			result.put("success", false);
-			result.put("message", "신고 처리 중 오류가 발생했습니다.");
+				result.put("success", true);
+				result.put("post", post);
+				
+			} catch (Exception e) {
+				log.error("게시글 데이터 조회 중 오류", e);
+				result.put("success", false);
+				result.put("message", "데이터 조회 중 오류가 발생했습니다.");
+			}
+			return result;
 		}
-		return result;
-	}
 
-}
+		// 게시글 수정 처리
+		@PostMapping("/post_update")
+		@ResponseBody
+		public Map<String, Object> updatePost(
+				@RequestParam("post_id") int post_id,
+				@RequestParam("post_title") String post_title, 
+				@RequestParam("post_content") String post_content,
+				@RequestParam("post_category") String post_category, 
+				HttpSession session) {
+			Map<String, Object> result = new HashMap<>();
+
+			try {
+				Integer member_number = (Integer) session.getAttribute("MEMBER_NUMBER");
+				
+				if (member_number == null) {
+					result.put("success", false);
+					result.put("message", "로그인이 필요합니다.");
+					return result; 
+				}
+
+				PostVO post = postService.getPostDetail(post_id);
+				if (post == null || !member_number.equals(post.getMember_number())) {
+					log.warn("권한 없는 게시글 수정 시도");
+					result.put("success", false);
+					result.put("message", "수정 권한이 없습니다.");
+					return result;
+				}
+
+				post.setPost_id(post_id);
+				post.setPost_title(post_title);
+				post.setPost_content(post_content);
+				post.setPost_category(post_category);
+
+				postService.updatePost(post);
+				log.info("게시글 수정 완료: post_id={}, title= {}", post_id, post_title);
+
+				result.put("success", true);
+				result.put("message", "게시글이 수정되었습니다.");
+				
+			} catch (Exception e) {
+				log.error("게시글 수정 중 오류", e);
+				result.put("success", false);
+				result.put("message", "수정 중 오류가 발생했습니다." + e.getMessage());
+			}
+			return result;
+		}
+
+		// 신고 접수
+		@PostMapping("/post_report")
+		@ResponseBody
+		public Map<String, Object> reportPost(
+				@RequestParam("post_id") int post_id,
+				@RequestParam("report_reason") String report_reason, 
+				HttpSession session) {
+			Map<String, Object> result = new HashMap<>();
+
+			try {
+				Post_ReportVO reportVO = new Post_ReportVO();
+				reportVO.setPost_id(post_id);
+				reportVO.setPost_report_reason(report_reason);
+
+				reportService.insertReport(reportVO);
+				log.info("게시글 신고 완료: post_id={}, reason={}", post_id, report_reason);
+
+				result.put("success", true);
+				result.put("message", "신고가 접수되었습니다.");
+				
+			} catch (Exception e) {
+				log.error("신고 처리 중 오류", e);
+				result.put("success", false);
+				result.put("message", "신고 처리 중 오류가 발생했습니다.");
+			}
+			return result;
+		}
+
+	}

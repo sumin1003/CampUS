@@ -104,44 +104,78 @@
 		WHERE post_id = #{post_id}
 
 	</select>
-	<!-- 좋아요 증가 -->
-	<update id="increaseLike" parameterType="int">
-		UPDATE post
-		SET post_like
-		= post_like + 1
-		WHERE post_id = #{post_id}
+
+	<update id="updatePost">
+		UPDATE POST
+		SET 
+			 POST_TITLE   = #{post_title}
+       		 ,POST_CONTENT = #{post_content}
+        	 ,POST_CATEGORY = #{post_category}
+		WHERE POST_ID = #{post_id}
 	</update>
 
-	<!-- 좋아요 감소 -->
-	<update id="decreaseLike" parameterType="int">
-		UPDATE post
-		SET post_like
-		= post_like - 1
-		WHERE post_id = #{post_id}
-		AND post_like > 0
-	</update>
-
-	<update id="updateViewCount" parameterType="int">
-		UPDATE post
-		SET
-		post_view = post_view + 1
-		WHERE post_id = #{post_id}
-	</update>
-
-	<update id="updatePost"
-		parameterType="com.example.minjung.domain.PostVO">
-		UPDATE post
-		SET post_title = #{post_title}
-		,post_content =
-		#{post_content}
-		,post_category = #{post_category}
-		WHERE post_id =
-		#{post_id}
-	</update>
-
-	<delete id="deletePost" parameterType="int">
-		DELETE FROM post
-		WHERE
-		post_id = #{post_id}
+	<delete id="deletePost">
+		DELETE FROM POST
+		WHERE POST_ID = #{post_id}
 	</delete>
+
+
+
+	<!-- ============================================ -->
+	<!-- 좋아요 관련 쿼리 (기존 PostMapper.xml에 추가) -->
+	<!-- ============================================ -->
+
+	<!-- 좋아요 확인: 이미 누른 사람인지 체크 (Map)-->
+	<select id="checkLikeExists" parameterType="map" resultType="int">
+		
+		SELECT COUNT(*)
+		FROM POST_LIKE
+		WHERE POST_ID = #{post_id}
+		AND MEMBER_NUMBER = #{member_number}
+	</select>
+
+	<!-- 좋아요 추가: DB에 기록 (Map)-->
+	<insert id="insertLike" parameterType="map">
+		INSERT INTO POST_LIKE (
+		POST_LIKE_ID,
+		POST_ID,
+		MEMBER_NUMBER
+		) VALUES (
+		SEQ_POST_LIKE.NEXTVAL,
+		#{post_id},
+		#{member_number}
+		)
+	</insert>
+
+	<!-- 좋아요 삭제: DB에서 기록 제거 (Map)-->
+	<delete id="deleteLike" parameterType="map">
+		DELETE FROM POST_LIKE
+		WHERE POST_ID = #{post_id}
+		AND MEMBER_NUMBER = #{member_number}
+	</delete>
+
+	<!-- 좋아요 수 증가 (int) -->
+	<update id="increaseLike">
+		UPDATE POST
+		SET POST_LIKE
+		= POST_LIKE + 1
+		WHERE POST_ID = #{post_id}
+	</update>
+
+	<!-- 좋아요 수 감소 (int) -->
+	<update id="decreaseLike" >
+		UPDATE POST
+		SET POST_LIKE
+		= POST_LIKE - 1
+		WHERE POST_ID = #{post_id}
+		AND POST_LIKE > 0
+	</update>
+
+	<!-- ⭐ 조회수 증가 (에러 해결용) -->
+	<update id="updateViewCount">
+		UPDATE POST
+		SET POST_VIEW = POST_VIEW + 1
+		WHERE POST_ID = #{post_id}
+	</update>
+
 </mapper>

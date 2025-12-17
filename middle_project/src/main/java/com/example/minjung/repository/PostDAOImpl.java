@@ -1,5 +1,6 @@
 package com.example.minjung.repository;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.example.minjung.domain.*;
-
 
 import lombok.extern.slf4j.Slf4j;
 @Slf4j
@@ -60,21 +60,56 @@ public class PostDAOImpl implements PostDAO {
     	log.info("===Mybatis deletePost() 호출");
     }
     
-    @Override
-    public void increaseLike(int post_id) {
-    	sess.update("com.example.minjung.repository.PostDAO.increaseLike", post_id);
-    	log.info("===Mybatis increaseLike() 호출");
-    }
-    
-    @Override
-    public void decreaseLike(int post_id) {
-    	sess.update("com.example.minjung.repository.PostDAO.decreaseLike", post_id);
-    	log.info("===Mybatis decreaseLike() 호출");
-    }
+
     
     @Override
     public void updateViewCount(int post_id) {
     	sess.update("com.example.minjung.repository.PostDAO.updateViewCount", post_id);
     	log.info("===Mybatis updateViewCount() 호출");
     }
+    
+    @Override
+    public int checkLikeExists(Map<String, Object> param) {
+        return sess.selectOne(
+            "com.example.minjung.repository.PostDAO.checkLikeExists",
+            param
+        );
+    }
+
+    @Override
+    public void insertLike(Map<String, Object> param) {
+        sess.insert(
+            "com.example.minjung.repository.PostDAO.insertLike",
+            param
+        );
+    }
+
+    @Override
+    public void deleteLike(Map<String, Object> param) {
+        sess.delete(
+            "com.example.minjung.repository.PostDAO.deleteLike",
+            param
+        );
+    }
+
+    @Override
+    public void increaseLike(int post_id) {
+        sess.update(
+            "com.example.minjung.repository.PostDAO.increaseLike",
+            post_id
+        );
+        log.info("===Mybatis increaseLike() 호출: post_id={}", post_id);
+    }
+
+    @Override
+    public void decreaseLike(int post_id) {
+        sess.update(
+            "com.example.minjung.repository.PostDAO.decreaseLike",
+            post_id
+        );
+        log.info("===Mybatis decreaseLike() 호출: post_id={}", post_id);
+    }
+
+    
+
 }
