@@ -127,7 +127,7 @@ function sendMessage(receiver) {
 }
 
 // 메시지 받기
-function showMessage(msg) {
+async function showMessage(msg) {
 	const box = $(".chat-main .chat-messages");
 	
 	const msgDate = new Date(msg.createdAt);
@@ -137,9 +137,11 @@ function showMessage(msg) {
 	//const timeString = msgDate.getHours() + ":"+String(msgDate.getMinutes()).padStart(2,'0');
 	const timeString = getTimeKey(msgDate);
 	
+	const result = await getNameByMemberNumber(msg.senderId);
 	
-	// senderId(학번) 조회해 이름 가져오기
-	getNameByMemberNumber(msg.senderId, function(result) {
+	
+	/*// senderId(학번) 조회해 이름 가져오기
+	getNameByMemberNumber(msg.senderId, function(result) {*/
 
 		// 채팅 날짜가 바뀌었으면 구분선 출력
 		if(lastMessageDate != currentDateKey) {
@@ -187,13 +189,26 @@ function showMessage(msg) {
 		
 		box.scrollTop(box[0].scrollHeight);
 		
-	});
+	/*});*/
 }
 
 
 // 기존 채팅내역(메세지) 불러오기 함수
-function loadChatMessages(roomNum) {
-	let param = {
+async function loadChatMessages(roomNum) {
+	const result = await $.ajax({
+		type: "GET"
+		, url: "getChatMessages"
+		, data: {roomId: roomNum}
+	});
+	
+	let box = $(".chat-main .chat-messages");
+	box.empty();
+	lastMessageDate = null;
+	
+	for(let msg of result) {
+		await showMessage(msg);
+	}
+	/*let param = {
 		roomId: roomNum
 	}
 	
@@ -218,7 +233,7 @@ function loadChatMessages(roomNum) {
 		, error: function(err) {
 			console.log("메세지를 조회하는 데 실패: "+err)
 		}
-	});
+	});*/
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -278,7 +293,7 @@ function getChattingRoomList() {
 //////////////////////////////////////////////////////////////////////////////
 
 // 학번으로 학생 검색 함수
-function getNameByMemberNumber(member_number, callback) {
+/*function getNameByMemberNumber(member_number, callback) {
 	
 	let params = {mNum : member_number}
 	
@@ -293,6 +308,23 @@ function getNameByMemberNumber(member_number, callback) {
 		, error: function(err) {
 			console.log("학번으로 회원 조회 실패: "+err);
 		}
+	})
+}*/
+function getNameByMemberNumber(member_number) {
+	
+	let params = {mNum : member_number}
+	
+	return $.ajax({
+		type: "GET"
+		, data: params
+		, url: "getNameByMemberNumber"
+		/*, success: function(result) {
+			//console.log(result);
+			//callback(result);
+		}
+		, error: function(err) {
+			console.log("학번으로 회원 조회 실패: "+err);
+		}*/
 	})
 }
 

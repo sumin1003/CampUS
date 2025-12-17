@@ -11,8 +11,9 @@
 <title>게시글 상세 - CampUS</title>
 <link rel="stylesheet" href="/css/common.css">
 <link rel="stylesheet" href="/css/post_detail_style.css">
-<style>
-</style>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script type="text/javascript" src="/js/minjungJS/minjung_post_detail.js"></script>
+
 </head>
 <body>
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
@@ -123,7 +124,7 @@
 							<input type="hidden" name="post_id" value="${post.post_id}">
 							<textarea class="form-textarea" name="comments_content"
 								placeholder="댓글을 입력하세요" style="margin-bottom: 12px;" required></textarea>
-							<button type="submit" class="btn btn-primary">댓글 작성</button>
+							<button type="button" class="btn btn-primary">댓글 작성</button>
 						</form>
 					</div>
 
@@ -146,9 +147,9 @@
 									<%-- 로그인한 사용자와 댓글 작성자가 같을 때만 버튼 표시 --%>
 									<c:if
 										test="${not empty currentMemberNumber && comment.member_number == currentMemberNumber}">
-										<button type="button" class="comment-edit-btn"
+										<button type="button" class="comment-edit-btn btn-outline"
 											onclick="editComment(this)">수정</button>
-										<button type="button" class="comment-delete-btn"
+										<button type="button" class="comment-delete-btn btn-outline"
 											onclick="deleteComment(this)">삭제</button>
 									</c:if>
 								</div>
@@ -161,6 +162,5 @@
 		</div>
 	</main>
 
-	<script src="/js/minjungJS/minjung_post_detail.js"></script>
 </body>
 </html>

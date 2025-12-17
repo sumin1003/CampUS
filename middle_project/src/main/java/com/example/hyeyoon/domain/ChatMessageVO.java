@@ -1,6 +1,6 @@
 package com.example.hyeyoon.domain;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -26,6 +26,6 @@ public class ChatMessageVO {
 	private String receiverId;
 	private String content;
 	
-	private LocalDateTime createdAt;
+	private Date createdAt;
 	
 }

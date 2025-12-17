@@ -17,7 +17,8 @@ public class ChatMessageService {
 	private final ChatMessageRepository chatMessageRepo;
 	
 	public ChatMessageVO save(ChatMessageVO msg) {
-		msg.setCreatedAt(java.time.LocalDateTime.now());  // 시간 추가
+		//msg.setCreatedAt(java.time.LocalDateTime.now());  // 시간 추가
+		msg.setCreatedAt(new java.util.Date());  // 시간 추가
 		
 		return chatMessageRepo.save(msg);
 	}

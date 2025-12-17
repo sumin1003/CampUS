@@ -1,18 +1,15 @@
 package com.example.minjung.controll;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.joohyun.service.LoginService;
 import com.example.minjung.domain.CommentsVO;
 import com.example.minjung.domain.MemberVO;
 import com.example.minjung.service.CommentsService;
-import com.example.minjung.service.LoginService;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +28,7 @@ public class CommentsController {
 	// =========================================================================
 	// 댓글 등록
 	// =========================================================================
-	@PostMapping("/comments_insert")
+	@PostMapping(value = "/comments_insert", produces = "application/json")
 	@ResponseBody
 	public boolean insertComments(
 			@RequestParam("post_id") int post_id,
@@ -49,7 +46,7 @@ public class CommentsController {
 
 		try {
             // 1-2. 📌 DB 유효성 검증: 세션 값이 실제 존재하는 유효한 회원인지 확인 (보안 강화)
-            MemberVO member = loginService.getMemberByMemberNumber(member_number);
+            com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(member_number);
             if (member == null) {
                 log.error("유효하지 않은 회원 번호({})로 댓글 등록 시도", member_number);
                 session.invalidate(); // 유효하지 않은 세션 강제 초기화
@@ -64,12 +61,13 @@ public class CommentsController {
 			
 			commentsService.insertComments(vo);
 			log.info("댓글 등록 완료: post_id={}, 작성자 member_number={}", post_id, member_number);
+			return true;
 		
 		} catch (Exception e) {
 			log.error("댓글 등록 중 심각한 오류 발생 (DB/MyBatis 문제 예상):", e);
 		}
+		return false;
 		
-		return true;
 	}
 	
 	// =========================================================================
@@ -88,7 +86,7 @@ public class CommentsController {
 		
 		try {
             // 1-1. 📌 DB 유효성 검증
-            MemberVO member = loginService.getMemberByMemberNumber(member_number);
+			com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(member_number);
             if (member == null) {
                 log.warn("DB에 없는 회원({})이 댓글 수정 시도", member_number);
                 session.invalidate();
@@ -136,7 +134,7 @@ public class CommentsController {
 			
 		try {
             // 1-1. 📌 DB 유효성 검증
-            MemberVO member = loginService.getMemberByMemberNumber(member_number);
+			com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(member_number);
             if (member == null) {
                 log.warn("DB에 없는 회원({})이 댓글 삭제 시도", member_number);
                 session.invalidate();

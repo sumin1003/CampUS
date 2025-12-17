@@ -45,10 +45,15 @@ $(document).ready(function() {
 	// ========================================
 	// 5. 댓글 작성 폼
 	// ========================================
-	$('#commentForm').on('submit', function(e) {
+	/*$('#commentForm').on('submit', function(e) {
 		e.preventDefault();
 		submitComment();
-	});
+	});*/
+
+	$("form#commentForm button").click(function(e) {
+		e.preventDefault();
+		submitComment();
+	})
 	
 	console.log('✅ 모든 이벤트 연결 완료!');
 });
@@ -304,7 +309,7 @@ function submitComment() {
 		data: formData,
 		dataType: 'json',
 		success: function(response) {
-			if (response) {
+			if (response == true || response.success) {
 				alert('댓글이 작성되었습니다.');
 				location.reload();
 			} else {
@@ -317,6 +322,7 @@ function submitComment() {
 		}
 	});
 }
+
 
 // ============================================
 // 함수: editComment()

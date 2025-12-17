@@ -65,7 +65,7 @@ public class PostController {
 			return "redirect:/login";
 		}
 
-		MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+		com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
 
 		if (member == null) {
 			return "redirect:/login";
@@ -120,7 +120,7 @@ public class PostController {
 			Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
             if (memberNumber == null) return "redirect:/login";
 
-            MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+            com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
             if (member == null) return "redirect:/login";
 
             // 게시글 작성자 정보 세팅
@@ -229,7 +229,7 @@ public class PostController {
 		Integer memberNumber = (Integer) session.getAttribute("MEMBER_NUMBER");
         if (memberNumber == null) return "redirect:/login";
 
-        MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
+        com.example.joohyun.domain.MemberVO member = loginService.getMemberByMemberNumber(memberNumber);
         if (member == null) return "redirect:/login";
 
         // 게시글 작성자 정보 세팅
