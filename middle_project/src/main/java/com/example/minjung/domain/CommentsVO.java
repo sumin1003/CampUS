@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class CommentsVO {
 	
+	//프로젝트파일에 수정중 이거는 임의로 쓰는 글이라 의미없음
 	private Integer comments_id;		//시퀀스 댓글
 	private Integer post_id;		//시퀀스 게시글
 	private String comments_content; //내용

@@ -16,32 +16,6 @@
 </head>
 <body>
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
-	<%-- <header class="header">
-		<div class="header-content">
-			<a href="dashboard.jsp" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li><a href="dashboard.jsp">대시보드</a></li>
-					<li><a href="timetable.jsp">시간표</a></li>
-					<li><a href="courses.jsp">강의조회</a></li>
-					<li><a href="community.jsp" class="active">커뮤니티</a></li>
-					<li><a href="attendance.jsp">출석관리</a></li>
-					<li><a href="graduation.jsp">졸업관리</a></li>
-					<li><a href="chat.jsp">채팅</a></li>
-				</ul>
-			</nav>
-			<!-- 헤더 부분 -->
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">${sessionScope.loginMember.member_name}</div>
-					<div class="user-role">${sessionscope.loginMember.member_id}
-						· ${sessionScope.loginMember.department}</div>
-				</div>
-				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
-					href="/logout" class="btn btn-outline">로그아웃</a>
-			</div>
-		</div>
-	</header> --%>
 
 	<main class="main-content">
 		<div class="container">
@@ -71,14 +45,14 @@
 						<h1 class="post-detail-title">${post.post_title}</h1>
 						<div class="post-detail-meta">
 							<div class="post-detail-author">
-								<span>${post.post_nickname}</span> <span> <fmt:formatDate
+								<span>익명</span> <span> <fmt:formatDate
 										value="${post.post_date}" pattern="yyyy-MM-dd HH:mm:ss" />
 								</span>
 							</div>
 							<div class="post-detail-stats">
-								<span>👍 ${post.post_like}</span> <span>💬 0</span>
-								<!-- 댓글 기능은 나중에 -->
-								<span>👁 ${post.post_view}</span>
+								<span>👍 ${post.post_like}</span> <span>💬 <c:out
+										value="${commentsCount}" default="0" /></span> <span>👁
+									${post.post_view}</span>
 							</div>
 						</div>
 					</div>
@@ -101,14 +75,15 @@
           </div> -->
 
 						<!-- 첨부 이미지가 있으면 표시 -->
+
 						<c:if test="${not empty post.fileList}">
 							<div style="margin-top: 16px;">
 								<c:forEach var="file" items="${post.fileList}">
 									<c:if test="${not empty file.post_file_md5}">
-										<img
-											src="${pageContext.request.contextPath}/minjung_files/community/${file.post_file_md5}"
+										<img src="/minjung_files/community/${file.post_file_md5}"
 											alt="${file.post_file_origin}"
-											style="max-width: 100%; border-radius: 8px; margin-bottom: 12px;" />
+											style="max-width: 100%; border-radius: 8px; margin-bottom: 12px;"
+											onerror="this.style.display='none'; console.error('이미지 로드 실패:',this.src);" />
 									</c:if>
 								</c:forEach>
 							</div>
@@ -136,43 +111,54 @@
 				</div>
 
 				<div class="comment-section">
-					<h3 style="font-weight: 600; margin-bottom: 20px;">댓글 0개</h3>
+					<%-- 댓글 개수를 Controller에서 받은 commentsCount 변수로 표시 --%>
+					<h3 style="font-weight: 600; margin-bottom: 20px;">
+						댓글 <span id="commentCountDisplay"><c:out
+								value="${commentsCount}" default="0" /></span> 개
+					</h3>
 
 					<div class="comment-input-area">
-						<form action="/comment" method="post">
+						<%-- JS의 fetch와 일치하도록 form action을 /comments_insert로 수정합니다. --%>
+						<form action="/comments_insert" method="post" id="commentForm">
 							<input type="hidden" name="post_id" value="${post.post_id}">
-							<textarea class="form-textarea" name="comment_content"
-								placeholder="댓글을 입력하세요" style="margin-bottom: 12px;"></textarea>
+							<textarea class="form-textarea" name="comments_content"
+								placeholder="댓글을 입력하세요" style="margin-bottom: 12px;" required></textarea>
 							<button type="submit" class="btn btn-primary">댓글 작성</button>
+						</form>
 					</div>
 
-					<!-- 댓글 목록은 나중에 구현 -->
-					<!--<div class="comment-item">
-						<div class="comment-header">
-							<span class="comment-author">철수</span> <span class="comment-date">2024.01.15
-								15:00</span>
-						</div>
-						<div class="comment-content">저도 참여하고 싶습니다!</div>
-					</div>
-
-					<div class="comment-item">
-						<div class="comment-header">
-							<span class="comment-author">영희</span> <span class="comment-date">2024.01.15
-								15:30</span>
-						</div>
-						<div class="comment-content">언제 만나실 계획이신가요?</div>
-					</div>
-
-					<div class="comment-item">
-						<div class="comment-header">
-							<span class="comment-author">민수</span> <span class="comment-date">2024.01.15
-								16:00</span>
-						</div>
-						<div class="comment-content">저도 같이 하고 싶어요! 연락 부탁드립니다.</div>
+					<%-- DB에서 불러온 댓글 목록을 표시하는 영역 --%>
+					<div class="comment-list" id="commentListArea">
+						<c:forEach var="comment" items="${commentsList}">
+							<%-- data-comment-id: JS의 수정/삭제 기능을 위해 댓글 ID를 HTML 속성으로 저장 --%>
+							<div class="comment-item"
+								data-comment-id="${comment.comments_id}"
+								data-member-number="${comment.member_number}">
+								<div class="comment-header">
+									<%-- CommentsVO에 있는 member_name을 사용하여 작성자 이름 출력 --%>
+									<span class="comment-author">익명</span> <span
+										class="comment-date"> <fmt:formatDate
+											value="${comment.comments_date}" pattern="yyyy.MM.dd HH:mm" />
+									</span>
+								</div>
+								<div class="comment-content">${comment.comments_content}</div>
+								<div class="comment-actions">
+									<%-- 로그인한 사용자와 댓글 작성자가 같을 때만 버튼 표시 --%>
+									<c:if
+										test="${not empty currentMemberNumber && comment.member_number == currentMemberNumber}">
+										<button type="button" class="comment-edit-btn"
+											onclick="editComment(this)">수정</button>
+										<button type="button" class="comment-delete-btn"
+											onclick="deleteComment(this)">삭제</button>
+									</c:if>
+								</div>
+							</div>
+						</c:forEach>
 					</div>
 				</div>
+
 			</div>
-		</div> -->
+		</div>
 	</main>
 
 	<script src="/js/minjungJS/minjung_post_detail.js"></script>

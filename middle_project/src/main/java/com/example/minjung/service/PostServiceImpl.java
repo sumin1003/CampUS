@@ -10,7 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.minjung.domain.*;
+import com.example.minjung.domain.PostVO;
+import com.example.minjung.domain.Post_FileVO;
 import com.example.minjung.repository.PostDAO;
 import com.example.minjung.repository.Post_FileDAO;
 
@@ -35,11 +36,13 @@ public class PostServiceImpl implements PostService {
 	public List<PostVO> getPostListByParams(Map<String, Object> params) {
 		return postDAO.getPostListByParams(params);
 	}
-	
-	/*
-	 * public void savePost(PostVO vo) { log.info("게시글 저장: {}", vo);
-	 * postDAO.savePost(vo); }
-	 */
+
+	// 게시글만 저장 (파일 없을 때)
+	public Integer savePost(PostVO vo) {
+		log.info("게시글 저장: {}", vo);
+		postDAO.savePost(vo);
+		return postDAO.selectId(); // 저장된 게시글 ID 반환
+	}
 
 	// 파일 정보만 저장하는 메서드
 	public void savePostFile(Post_FileVO fileVO) {
@@ -51,6 +54,7 @@ public class PostServiceImpl implements PostService {
 		return postDAO.selectId();
 	}
 
+	// 게시글 + 파일 함께 저장 (트랜잭션)
 	@Override
 	@Transactional
 	public Integer savePost(PostVO vo, Post_FileVO postFilevo) {
@@ -58,25 +62,22 @@ public class PostServiceImpl implements PostService {
 
 		// 1) 게시글 저장
 		log.info("게시글 저장 전: {}", vo);
-		//Integer result = postDAO.savePost(vo);
-		//log.info("게시글 저장 결과: {}", result);
+		postDAO.savePost(vo);
 
-		// 2) 파일 첨부된 상황
+		// 2) 방금 저장한 게시글의 ID 가져오기
+		Integer postId = postDAO.selectId();
+		log.info("생성된 POST_ID: {}", postId);
+
+		if (postId == null) {
+			log.error("===> POST_ID 조회 실패!");
+			throw new RuntimeException("POST_ID를 가져올 수 없습니다.");
+		}
+
+		// 3) 파일 첨부된 상황
 		if (postFilevo != null) {
 			log.info("===> 파일 정보 DB 저장 시작");
-
-			// 방금 저장한 게시글의 ID 가져오기
-			Integer postId = postDAO.selectId();
-			log.info("생성된 POST_ID: {}", postId);
-
-			if (postId == null) {
-				log.error("===> POST_ID 조회 실패!");
-				throw new RuntimeException("POST_ID를 가져올 수 없습니다.");
-			}
-
 			postFilevo.setPost_id(postId); // 포렌키 맺기
 			log.info("파일 정보 저장: {}", postFilevo);
-
 			postFileDAO.insertPost_File(postFilevo);
 			log.info("===> 파일 정보 DB 저장 완료");
 		} else {
@@ -84,7 +85,7 @@ public class PostServiceImpl implements PostService {
 		}
 
 		log.info("===> PostServiceImpl.savePost 완료");
-		return null;
+		return postId;
 	}
 
 	@Override
@@ -169,27 +170,49 @@ public class PostServiceImpl implements PostService {
 		}
 	}
 
-	// 좋아요 (증가, 감소)
 	@Override
-	@Transactional
-	public void toggleLike(int post_id, boolean isLiked) {
-		if (isLiked) {
-			postDAO.decreaseLike(post_id);
+	public boolean toggleLike(int post_id, int member_number) {
+
+log.info("===> Service: 좋아요 토글 - post_id={}, member_number={}", post_id, member_number);
+		
+		// 1. 좋아요 확인용 Map 생성
+		Map<String, Object> param = new HashMap<>();
+		param.put("post_id", post_id);
+		param.put("member_number", member_number);
+
+		int exists = postDAO.checkLikeExists(param);
+
+		if (exists > 0) {
+			// 이미 좋아요 → 취소
+			log.info("===> 좋아요 취소");
+			postDAO.deleteLike(param);
+			postDAO.decreaseLike(post_id);  // ⭐ int로 전달
+			return false;
 		} else {
-			postDAO.increaseLike(post_id);
+			// 좋아요 추가
+			log.info("===> 좋아요 추가");
+			postDAO.insertLike(param);
+			postDAO.increaseLike(post_id);  // ⭐ int로 전달
+			return true;
 		}
 	}
 
 	@Override
-	@Transactional
-	public void updateViewCount(int post_id) {
-		postDAO.updateViewCount(post_id);
+	public boolean checkLikeExists(int post_id, int member_number) {
+	    log.info("===> Service: 좋아요 확인 - post_id={}, member_number={}", post_id, member_number);
+		
+		Map<String, Object> param = new HashMap<>();
+	    param.put("post_id", post_id);
+	    param.put("member_number", member_number);
+
+	    int count = postDAO.checkLikeExists(param);
+	    return count > 0;
 	}
 
 	@Override
-	public Integer savePost(PostVO vo) {
-		// TODO Auto-generated method stub
-		return null;
+	public void updateViewCount(int post_id) {
+	    log.info("===> 조회수 증가: post_id={}", post_id);
+	    postDAO.updateViewCount(post_id);
 	}
 
 }
