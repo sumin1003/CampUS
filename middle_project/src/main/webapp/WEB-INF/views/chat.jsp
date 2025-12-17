@@ -24,30 +24,6 @@
 </head>
 <body>
 	<jsp:include page="/WEB-INF/views/common/header.jsp" />
-	<%-- <header class="header">
-		<div class="header-content">
-			<a href="dashboard.jsp" class="logo">CampUS</a>
-			<nav>
-				<ul class="nav-menu">
-					<li><a href="dashboard.jsp">대시보드</a></li>
-					<li><a href="timetable.jsp">시간표</a></li>
-					<li><a href="courses.jsp">강의조회</a></li>
-					<li><a href="community.jsp">커뮤니티</a></li>
-					<li><a href="attendance.jsp">출석관리</a></li>
-					<li><a href="graduation.jsp">졸업관리</a></li>
-					<li><a href="chat.jsp" class="active">채팅</a></li>
-				</ul>
-			</nav>
-			<div class="user-menu">
-				<div class="user-info">
-					<div class="user-name">${userInfo.MEMBER_NAME}</div>
-					<div class="user-role">${userInfo.MEMBER_NUMBER} · ${userInfo.MAJOR_NAME}</div>
-				</div>
-				<a href="mypage.jsp" class="btn btn-outline">마이페이지</a> <a
-					href="login.jsp" class="btn btn-outline">로그아웃</a>
-			</div>
-		</div>
-	</header> --%>
 
 	<main class="main-content">
 		<div class="container">
@@ -74,14 +50,8 @@
 						<h3 style="font-weight: 600;">💬 채팅</h3>
 					</div>
 
-					<!-- <div class="friend-item active">
-						<div class="friend-avatar">김</div>
-						<div class="friend-info">
-							<div class="friend-name">김철수</div>
-							<div class="friend-status">온라인</div>
-						</div>
-						<span class="friend-unread">3</span>
-					</div> -->
+					<!-- 동적으로 생성 (채팅방 목록) -->
+					
 				</div>
 
 				<div class="chat-main">
@@ -143,18 +113,7 @@
 				</div>
 
 				<div style="margin: 20px 0;">
-					<!-- <div
-						style="padding: 16px; background: var(--background); border-radius: 8px; margin-bottom: 12px;">
-						<div
-							style="display: flex; justify-content: space-between; align-items: center;">
-							<div>
-								<div style="font-weight: 600;">최민호</div>
-								<div style="color: var(--text-secondary); font-size: 14px;">20210045
-									· 컴퓨터공학과</div>
-							</div>
-							<button type="button" class="btn btn-primary">추가</button>
-						</div>
-					</div> -->
+					<!-- 동적으로 생성 -->
 				</div>
 
 				<div class="modal-footer">

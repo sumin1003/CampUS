@@ -1074,3 +1074,61 @@ async function updateChartsFromServer() {
 
 // 30초마다 자동 업데이트 (옵션)
 setInterval(updateChartsFromServer, 30000);*/
+
+
+///////////////////////////////////////////////////////////////////////////
+
+
+let eventSource = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const memberNumber = '${MEMBER_NUMBER}';  // 학사팀 직원 번호
+
+    if (memberNumber) {
+        // SSE 연결
+        eventSource = new EventSource('/attendance/admin/connect/' + memberNumber);
+
+        // 연결 성공
+        eventSource.addEventListener('connected', function(e) {
+            console.log('✅ 학사팀 SSE 연결 성공');
+        });
+
+        // 출석 처리 알림 수신
+        eventSource.addEventListener('attendanceApproved', function(e) {
+            const attendance = JSON.parse(e.data);
+            showToast(attendance.professorName + ' 교수님이 ' + 
+                      attendance.memberName + ' 학생의 출석을 처리했습니다');
+        });
+
+        // 재연결
+        eventSource.onerror = function() {
+            eventSource.close();
+            setTimeout(() => {
+                eventSource = new EventSource('/attendance/admin/connect/' + memberNumber);
+            }, 5000);
+        };
+    }
+});
+
+// 토스트 메시지
+function showToast(message) {
+    let toastContainer = document.querySelector('.toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.className = 'toast-container';
+        toastContainer.style.cssText = 'position:fixed; top:20px; right:20px; z-index:10000;';
+        document.body.appendChild(toastContainer);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.cssText = 'background:#323232; color:white; padding:16px 24px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
