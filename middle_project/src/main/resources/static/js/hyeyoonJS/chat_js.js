@@ -88,6 +88,12 @@ function getDateKey(date) {
 			+ String(date.getDate()).padStart(2, '0');
 }
 
+// 메시지 시간 HH:MM 형태로 변환 함수
+function getTimeKey(date) {
+	return date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
+}
+
+
 // 채팅방 날짜 구분선 함수
 function renderDateDivider(date) {
 	const year = date.getFullYear();
@@ -128,9 +134,11 @@ function showMessage(msg) {
 	const currentDateKey = getDateKey(msgDate);
 
 	// 메세지 oo:oo 로 수정
-	const timeString = msgDate.getHours() + ":"+String(msgDate.getMinutes()).padStart(2,'0');
+	//const timeString = msgDate.getHours() + ":"+String(msgDate.getMinutes()).padStart(2,'0');
+	const timeString = getTimeKey(msgDate);
 	
 	
+	// senderId(학번) 조회해 이름 가져오기
 	getNameByMemberNumber(msg.senderId, function(result) {
 
 		// 채팅 날짜가 바뀌었으면 구분선 출력
@@ -144,6 +152,7 @@ function showMessage(msg) {
 		let firstName = fullName.charAt(0);
 		
 		let div = "";
+		
 		
 		// 내가 보낸 메시지일 때
 		if(Number(msg.senderId) === Number(sessionMemberNumber)) {
@@ -167,6 +176,7 @@ function showMessage(msg) {
 					</div>`;
 		}
 		
+		
 		// DOM 객체로 만들어야 애니메이션 제어 가능
 		let $newMsg = $(div);
 		box.append($newMsg);
@@ -178,61 +188,6 @@ function showMessage(msg) {
 		box.scrollTop(box[0].scrollHeight);
 		
 	});
-	
-	
-	/*// 내가 보낸 메시지일 때
-	if(Number(msg.senderId) === Number(sessionMemberNumber)) {
-		
-		// 학번으로 이름 가져오기
-		//let fullName = null;
-		getNameByMemberNumber(msg.senderId, function(result) {
-			let fullName = result.MEMBER_NAME;
-			
-			let firstName = fullName.charAt(0);
-
-			let div = `<div class="message mine new">
-							<div class="message-avatar">${firstName}</div>
-							<div class="message-content">
-								<div class="message-author">나</div>
-								<div class="message-bubble">${msg.content}</div>
-								<div class="message-time">${timeString}</div>
-							</div>
-						</div>`;
-			box.append(div);
-			
-			// 애니메이션 끝난 뒤 클래스 제거
-			setTimeout(() => {
-			    $newMsg.removeClass("new");
-			}, 400);
-		})
-	}
-	else { // 상대방이 보낸 메시지일 때
-
-		// 학번으로 이름 가져오기
-		//let fullName = null;
-		getNameByMemberNumber(msg.senderId, function(result) {
-			let fullName = result.MEMBER_NAME;
-
-			let firstName = fullName.charAt(0);
-
-			let div = `<div class="message new">
-							<div class="message-avatar">${firstName}</div>
-							<div class="message-content">
-								<div class="message-author">${fullName}</div>
-								<div class="message-bubble">${msg.content}</div>
-								<div class="message-time">${timeString}</div>
-							</div>
-						</div>`;
-			box.append(div);
-			
-			// 애니메이션 끝난 뒤 클래스 제거
-			setTimeout(() => {
-			    $newMsg.removeClass("new");
-			}, 400);
-		})
-	}
-	
-	box.scrollTop(box[0].scrollHeight);*/
 }
 
 
@@ -254,64 +209,11 @@ function loadChatMessages(roomNum) {
 			lastMessageDate = null;
 			
 			for(let msg of result) {
-				// 내가 보낸 메세지일 때
 				
 				showMessage(msg);
-				/*if(msg.senderId == sessionMemberNumber) {  
-					// 메세지 oo:oo 로 수정
-					const date = new Date(msg.createdAt);
-					const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
-
-					// 학번으로 이름 가져오기
-					//let fullName = null;
-					getNameByMemberNumber(msg.senderId, function(result) {
-						//console.log("getNameByMemberNumber() 함수 result: "+result.MEMBER_NAME);
-						let fullName = result.MEMBER_NAME;
-
-						//console.log("학번으로 가져온 이름: "+fullName);
-
-						let firstName = fullName.charAt(0);
-
-						let div = `<div class="message mine">
-										<div class="message-avatar">${firstName}</div>
-										<div class="message-content">
-											<div class="message-author">나</div>
-											<div class="message-bubble">${msg.content}</div>
-											<div class="message-time">${timeString}</div>
-										</div>
-									</div>`;
-						box.append(div);
-					})
-					
-				}
-				// 상대가 보낸 메세지일 때
-				else {
-					// 메세지 oo:oo 로 수정
-					const date = new Date(msg.createdAt);
-					const timeString = date.getHours() + ":"+String(date.getMinutes()).padStart(2,'0');
-
-					// 학번으로 이름 가져오기
-					//let fullName = null;
-					getNameByMemberNumber(msg.senderId, function(result) {
-						let fullName = result.MEMBER_NAME;
-
-						//console.log(fullName);
-						let firstName = fullName.charAt(0);
-
-						let div = `<div class="message">
-										<div class="message-avatar">${firstName}</div>
-										<div class="message-content">
-											<div class="message-author">${fullName}</div>
-											<div class="message-bubble">${msg.content}</div>
-											<div class="message-time">${timeString}</div>
-										</div>
-									</div>`;
-						box.append(div);
-					})
-				}*/
+				
 			}
 			
-			//box.scrollTop(box[0].scrollHeight);
 		}
 		, error: function(err) {
 			console.log("메세지를 조회하는 데 실패: "+err)
