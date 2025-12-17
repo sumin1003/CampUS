@@ -63,4 +63,8 @@ public class LoginServiceImpl implements LoginService {
     	return memberRepository.findByMemberNumber(memberNumber);
     }
        
+    // 교수 로그인시 헤더에 학과명 보이기
+    public String getMajorNameByMemberNumber(Integer memberNumber) {
+        return memberRepository.selectMajorNameByMemberNumber(memberNumber);
+    }
 }    

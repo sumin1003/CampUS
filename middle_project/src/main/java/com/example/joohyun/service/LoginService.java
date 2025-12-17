@@ -27,4 +27,7 @@ public interface LoginService {
     MemberVO getMemberBySnsId(Integer snsId);
     
     MemberVO getMemberByMemberNumber(Integer memberNumber);
+    
+    // 교수 로그인시 헤더에 학과명 보이기
+    String getMajorNameByMemberNumber(Integer memberNumber);
 }
