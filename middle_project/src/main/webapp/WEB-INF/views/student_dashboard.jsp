@@ -10,7 +10,8 @@
 <title>대시보드 - CampUS</title>
 <link rel="stylesheet" href="css/dashboard_style.css">
 <link rel="stylesheet" href="css/common.css">
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script
+	src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="/js/minwoongJS/student_dashboard.js"></script>
 
 </head>
@@ -25,8 +26,8 @@
 					<div class="slide"
 						style="background: linear-gradient(135deg, #5b7cfa 0%, #7c9aff 100%);">
 						<div class="slide-content">
-							<h2>🎓 2024학년도 1학기 수강신청</h2>
-							<p>2024년 2월 5일 ~ 2월 9일</p>
+							<h2>🎓 2026학년도 1학기 수강신청</h2>
+							<p>2026년 2월 5일 ~ 2월 9일</p>
 						</div>
 					</div>
 					<div class="slide"
@@ -111,31 +112,17 @@
 						<h3 class="card-title">오늘의 일정</h3>
 						<p class="card-description">오늘 수업 일정</p>
 					</div>
-					<div>
-						<div class="schedule-item">
-							<div class="schedule-time">
-								<span>⏰</span> <span>09:00 - 10:30</span> <span
-									class="badge badge-primary">전공필수</span>
+					<div class="schedule">
+						<c:forEach items="${todayClass}" var="todayClass">
+							<div class="schedule-item">
+								<div class="schedule-time">
+									<span>⏰</span> <span>${todayClass.CLASS_TIME}</span> <span
+										class="badge badge-primary major-core">${todayClass.MAJOR_CORE}</span>
+								</div>
+								<div class="schedule-name">${todayClass.COURSE_NAME}</div>
+								<div class="schedule-room">📍 ${todayClass.OPEN_CLASSROOM}</div>
 							</div>
-							<div class="schedule-name">데이터베이스</div>
-							<div class="schedule-room">📍 공학관 301</div>
-						</div>
-						<div class="schedule-item">
-							<div class="schedule-time">
-								<span>⏰</span> <span>11:00 - 12:30</span> <span
-									class="badge badge-primary">전공필수</span>
-							</div>
-							<div class="schedule-name">알고리즘</div>
-							<div class="schedule-room">📍 공학관 205</div>
-						</div>
-						<div class="schedule-item">
-							<div class="schedule-time">
-								<span>⏰</span> <span>14:00 - 15:30</span> <span
-									class="badge badge-warning">전공선택</span>
-							</div>
-							<div class="schedule-name">웹프로그래밍</div>
-							<div class="schedule-room">📍 정보관 401</div>
-						</div>
+						</c:forEach>
 					</div>
 				</div>
 
@@ -173,6 +160,7 @@
 							<div class="stat-label">출석률</div>
 						</div>
 					</div>
+					
 					<div class="progress" style="margin: 16px 0;">
 						<div class="progress-bar"
 							style="width: ${((totalDays-totalAbsence-(totalLate/2.0)) * 100 /totalDays)}%;"></div>
@@ -244,38 +232,5 @@
 			</div>
 		</div>
 	</main>
-
-	<!-- <script>
-    // 슬라이더 기능
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const sliderWrapper = document.getElementById('sliderWrapper');
-    const dotsContainer = document.getElementById('sliderDots');
-
-    // 도트 생성
-    slides.forEach((_, index) => {
-      const dot = document.createElement('div');
-      dot.className = 'dot' + (index === 0 ? ' active' : '');
-      dot.onclick = () => goToSlide(index);
-      dotsContainer.appendChild(dot);
-    });
-
-    function goToSlide(index) {
-      currentSlide = index;
-      sliderWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
-      
-      document.querySelectorAll('.dot').forEach((dot, i) => {
-        dot.classList.toggle('active', i === currentSlide);
-      });
-    }
-
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % slides.length;
-      goToSlide(currentSlide);
-    }
-
-    // 자동 슬라이드
-    setInterval(nextSlide, 3000);
-  </script> -->
 </body>
 </html>

@@ -322,7 +322,7 @@
 							<table class="data-table">
 								<thead>
 									<tr>
-										<th><input type="checkbox" id="selectAll"></th>
+										<!-- <th><input type="checkbox" id="selectAll"></th> -->
 										<th>강의코드</th>
 										<th>강의명</th>
 										<th>교수</th>
@@ -393,7 +393,7 @@
 
 						<!-- 일괄 작업 버튼 -->
 						<div class="bulk-actions">
-							<button class="btn btn-outline">선택 항목 삭제</button>
+							<!-- <button class="btn btn-outline">선택 항목 삭제</button> -->
 							<button class="btn btn-outline">엑셀 다운로드</button>
 						</div>
 					</div>

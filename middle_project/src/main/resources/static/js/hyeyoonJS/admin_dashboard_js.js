@@ -185,7 +185,6 @@ function renderCourseTable(list) {
 						? `<span class="badge badge-primary">${a.MAJOR_CORE}</span>`
 						: `<span class="badge badge-tertiary">${a.MAJOR_CORE}</span>`
 		let tr = `<tr>
-					<td><input type="checkbox"></td>
 					<td>${a.COURSE_ID}</td>
 					<td>${a.COURSE_NAME}</td>
 					<td>${a.PROFESSOR_NAME}</td>
