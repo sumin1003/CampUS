@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.minjung.repository.PostDAO">
+
+	<!-- 기존 getPostList 유지(VO 기반) -->
+	<select id="getPostList"
+		resultType="com.example.minjung.domain.PostVO"
+		parameterType="com.example.minjung.domain.PostVO">
+		SELECT
+		p.*,
+		(SELECT COUNT(*) FROM COMMENTS c WHERE c.POST_ID =
+		p.POST_ID) as
+		comment_count
+		FROM POST p
+		WHERE 1=1
+
+		<!-- VO 기반 필드 이름을 사용한다면 VO 필드명에 맞춰 수정 필요 -->
+		<if test="post_category != null and post_category != ''">
+			AND p.POST_CATEGORY = #{post_category}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (
+			p.POST_TITLE LIKE '%' || #{keyword} || '%'
+			OR
+			p.POST_CONTENT LIKE '%' || #{keyword} || '%'
+			)
+		</if>
+
+		ORDER BY p.POST_DATE DESC
+	</select>
+
+	<!-- AJAX용: Map으로 category/keyword 전달 -->
+	<select id="getPostListByParams"
+		resultType="com.example.minjung.domain.PostVO" parameterType="map">
+		SELECT
+		p.*,
+		(SELECT COUNT(*) FROM COMMENTS c WHERE c.POST_ID =
+		p.POST_ID) as
+		comment_count
+		FROM POST p
+		WHERE 1=1
+
+		<!-- category가 비어있지 않고 'all'이 아니면 필터 -->
+		<if test="category != null and category != ''">
+			AND p.POST_CATEGORY = #{category}
+		</if>
+
+		<if test="keyword != null and keyword != ''">
+			AND (
+			p.POST_TITLE LIKE '%' || #{keyword} || '%'
+			OR
+			p.POST_CONTENT LIKE '%' || #{keyword} || '%'
+			)
+		</if>
+
+		ORDER BY p.POST_ID DESC
+	</select>
+
+	<insert id="savePost"
+		parameterType="com.example.minjung.domain.PostVO">
+		INSERT INTO post(
+		post_id
+		, post_nickname
+		, post_category
+		,
+		post_title
+		, post_content
+		, post_like
+		, post_view
+		, post_report
+		, post_date
+		, member_number
+		)
+		VALUES(
+		SEQ_POST.nextval
+		, #{post_nickname}
+		,
+		#{post_category}
+		, #{post_title}
+		, #{post_content}
+		,
+		#{post_like,jdbcType=INTEGER}
+		, #{post_view, jdbcType=INTEGER}
+		,
+		#{post_report}
+		, SYSDATE
+		, #{member_number, jdbcType=INTEGER}
+		)
+	</insert>
+
+	<select id="selectId" resultType="int">
+		SELECT SEQ_POST.currval FROM
+		dual
+	</select>
+
+	<select id="getPostDetail" parameterType="int"
+		resultType="com.example.minjung.domain.PostVO">
+		SELECT *
+		FROM post
+		WHERE post_id = #{post_id}
+
+	</select>
+
+	<update id="updatePost">
+		UPDATE POST
+		SET 
+			 POST_TITLE   = #{post_title}
+       		 ,POST_CONTENT = #{post_content}
+        	 ,POST_CATEGORY = #{post_category}
+		WHERE POST_ID = #{post_id}
+	</update>
+
+	<delete id="deletePost">
+		DELETE FROM POST
+		WHERE POST_ID = #{post_id}
+	</delete>
+
+
+
+	<!-- ============================================ -->
+	<!-- 좋아요 관련 쿼리 (기존 PostMapper.xml에 추가) -->
+	<!-- ============================================ -->
+
+	<!-- 좋아요 확인: 이미 누른 사람인지 체크 (Map)-->
+	<select id="checkLikeExists" parameterType="map" resultType="int">
+		
+		SELECT COUNT(*)
+		FROM POST_LIKE
+		WHERE POST_ID = #{post_id}
+		AND MEMBER_NUMBER = #{member_number}
+	</select>
+
+	<!-- 좋아요 추가: DB에 기록 (Map)-->
+	<insert id="insertLike" parameterType="map">
+		INSERT INTO POST_LIKE (
+		POST_LIKE_ID,
+		POST_ID,
+		MEMBER_NUMBER
+		) VALUES (
+		SEQ_POST_LIKE.NEXTVAL,
+		#{post_id},
+		#{member_number}
+		)
+	</insert>
+
+	<!-- 좋아요 삭제: DB에서 기록 제거 (Map)-->
+	<delete id="deleteLike" parameterType="map">
+		DELETE FROM POST_LIKE
+		WHERE POST_ID = #{post_id}
+		AND MEMBER_NUMBER = #{member_number}
+	</delete>
+
+	<!-- 좋아요 수 증가 (int) -->
+	<update id="increaseLike">
+		UPDATE POST
+		SET POST_LIKE
+		= POST_LIKE + 1
+		WHERE POST_ID = #{post_id}
+	</update>
+
+	<!-- 좋아요 수 감소 (int) -->
+	<update id="decreaseLike" >
+		UPDATE POST
+		SET POST_LIKE
+		= POST_LIKE - 1
+		WHERE POST_ID = #{post_id}
+		AND POST_LIKE > 0
+	</update>
+
+	<!-- ⭐ 조회수 증가 (에러 해결용) -->
+	<update id="updateViewCount">
+		UPDATE POST
+		SET POST_VIEW = POST_VIEW + 1
+		WHERE POST_ID = #{post_id}
+	</update>
+
+</mapper>

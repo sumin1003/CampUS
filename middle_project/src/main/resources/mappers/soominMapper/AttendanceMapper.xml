@@ -1,1 +1,102 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.soomin.repository.AttendanceRepository">
+		<!-- ATTEND_ACCEPT 'Y'가 아닌 것만 조회, 'Y'가 되면 출석조회에서 제외 됨 -->
+     <select id='AttendanceList' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceVO'> 
+     	SELECT 
+			c.COURSE_NAME AS courseName,
+	        oc.OPEN_TOTAL_DAYS AS openTotalDays ,
+	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='지각' THEN a.ATTEND_DATE ELSE NULL END) AS lateCount,
+	        COUNT(DISTINCT CASE WHEN a.ATTEND_CONDITION='결석' THEN a.ATTEND_DATE ELSE NULL END) AS absenceCount,
+	        oc.OPEN_ID AS openId,
+	        m.MEMBER_NUMBER AS memberNumber
+	    FROM MEMBER m
+	    JOIN ENROLLMENT e ON m.MEMBER_NUMBER = e.MEMBER_NUMBER
+	    JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+	    JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+	    LEFT JOIN ATTENDANCE a 
+	        ON e.ENROLL_ID = a.ENROLL_ID
+	        AND a.ATTEND_ACCEPT != 'Y'
+	    WHERE m.MEMBER_NUMBER = #{memberNumber} AND oc.OPEN_SEMESTER = '2025-2'
+	    GROUP BY c.COURSE_NAME, oc.OPEN_TOTAL_DAYS, oc.OPEN_ID, m.MEMBER_NUMBER
+	    ORDER BY c.COURSE_NAME
+	</select>
+	
+	<select id='AttendanceDetailList' parameterType="Integer" resultType='com.example.soomin.domain.AttendanceVO'>
+		SELECT 
+		    oc.OPEN_ID AS openId,
+		    a.ATTEND_ID AS attendId,
+		    a.ATTEND_DATE AS attendDate,
+		    a.ATTEND_CONDITION AS attendCondition,
+		    a.ATTEND_ACCEPT AS attendAccept,
+		    m.MEMBER_NUMBER AS memberNumber
+		FROM MEMBER m
+		JOIN ENROLLMENT e ON m.MEMBER_NUMBER = e.MEMBER_NUMBER
+		JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		INNER JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
+		WHERE m.MEMBER_NUMBER = #{memberNumber} 
+				AND a.ATTEND_CONDITION IN ('지각', '결석')
+				AND a.ATTEND_ACCEPT IN ('N','R')
+		ORDER BY oc.OPEN_ID, a.ATTEND_DATE
+	</select>
+	
+	<select id="AttendanceTotalDays" parameterType="Integer" resultType='java.lang.Integer'>
+		SELECT SUM(sub.OPEN_TOTAL_DAYS) AS totalDays
+		FROM (
+		    SELECT oc.OPEN_ID, oc.OPEN_TOTAL_DAYS
+		    FROM ENROLLMENT e
+		    JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		    WHERE e.MEMBER_NUMBER = #{memberNumber} AND oc.OPEN_SEMESTER = '2025-2'
+		    GROUP BY oc.OPEN_ID, oc.OPEN_TOTAL_DAYS
+			) sub
+		
+	</select>
+	
+	<select id="AttendanceTotal" parameterType="Integer" resultType='java.lang.Integer'>
+		SELECT
+		    NVL(SUM(CASE WHEN a.ATTEND_CONDITION = '지각' THEN 1 ELSE 0 END), 0) AS lateCount,
+		    NVL(SUM(CASE WHEN a.ATTEND_CONDITION = '결석' THEN 1 ELSE 0 END), 0) AS absenceCount
+		FROM ENROLLMENT e
+		JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		LEFT JOIN ATTENDANCE a ON e.ENROLL_ID = a.ENROLL_ID
+		WHERE e.MEMBER_NUMBER = #{memberNumber}
+		
+	</select>
+	
+	<update id='updateAttendanceAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
+		UPDATE attendance
+		SET attend_accept='WP'
+		WHERE attend_id=#{attendId}
+	</update>
+	
+	<select id="findProfessorByAttendId" parameterType="int" resultType="int">
+	    SELECT T2.MEMBER_NUMBER
+	    FROM ATTENDANCE T1 
+	    JOIN ENROLLMENT T3 ON T1.ENROLL_ID = T3.ENROLL_ID
+	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
+	    WHERE T1.ATTEND_ID = #{attendId}
+	</select>
+
+	<select id="getAttendanceDetailsForNotification" parameterType="int" resultType="com.example.soomin.domain.AttendanceVO">
+	    SELECT 
+	        T1.ATTEND_ID as attendId,
+	        T1.ATTEND_DATE as attendDate,
+	        T1.ATTEND_CONDITION as attendCondition,
+	        T1.ATTEND_ACCEPT as attendAccept,
+	        T4.MEMBER_NAME as memberName,
+	        T3.MEMBER_NUMBER as memberNumber,
+	        T5.COURSE_NAME as courseName,
+	        T6.MEMBER_NAME as professorName
+	    FROM ATTENDANCE T1
+	    JOIN ENROLLMENT T3 ON T1.ENROLL_ID = T3.ENROLL_ID
+	    JOIN OPEN_COURSE T2 ON T3.OPEN_ID = T2.OPEN_ID
+	    JOIN MEMBER T4 ON T3.MEMBER_NUMBER = T4.MEMBER_NUMBER
+	    JOIN COURSE T5 ON T2.COURSE_ID = T5.COURSE_ID
+	    JOIN MEMBER T6 ON T2.MEMBER_NUMBER = T6.MEMBER_NUMBER
+	    WHERE T1.ATTEND_ID = #{attendId}
+	</select>
+	
+</mapper>

@@ -106,3 +106,10 @@
       color: var(--text-primary);
       line-height: 1.6;
     }
+    .comment-edit-btn, .comment-delete-btn {
+    	cursor: pointer;
+    	padding: 3px;
+    	margin-right: 3px;
+    	margin-top: 5px;
+    	border-radius: 5px;
+    }

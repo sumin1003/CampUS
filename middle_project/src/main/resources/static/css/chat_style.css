@@ -27,6 +27,16 @@
 	margin-bottom: 16px;
 }
 
+
+
+.date-divider {
+	text-align: center;
+	margin: 16px 0;
+	color: #888;
+	font-size: 13px;
+}
+
+
 .friend-item {
 	padding: 16px;
 	border-radius: 8px;
@@ -97,6 +107,8 @@
 	border-radius: 12px;
 	display: flex;
 	flex-direction: column;
+	height: 100%;
+	min-height: 0;    /* flex 아이템이 overflow 되지 않도록 */
 }
 
 .chat-header {
@@ -107,7 +119,25 @@
 .chat-messages {
 	flex: 1;
 	padding: 24px;
-	overflow-y: auto;
+	overflow-y: auto; /* 스크롤 여기서 처리 */
+	min-height: 0;    /* flex 아이템이 overflow 되지 않도록 */
+}
+
+.message.new {
+	opacity: 0;
+	transform: translateY(20px);
+	animation: slideUp 0.35s ease-out forwards;
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 .message {

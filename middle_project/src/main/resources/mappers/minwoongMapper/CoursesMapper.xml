@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.minwoongMapper.CoursesMapper">
+	<select id = "selectSemesters" resultType="string">
+		select OPEN_SEMESTER from OPEN_COURSE group by OPEN_SEMESTER order by OPEN_SEMESTER desc
+	</select>
+	<select id="selectCourses" parameterType="hashmap" resultType="hashmap">
+		SELECT *
+		FROM (
+			SELECT ROWNUM rn, SUB.*
+			FROM (
+					SELECT c.COURSE_NAME, c.COURSE_ID, c.MAJOR_CORE, m.MEMBER_NAME,
+					c.COURSE_CREDIT, o.OPEN_CLASSROOM, o.OPEN_TIME, o.OPEN_SEMESTER, o.OPEN_ID
+					FROM member m
+					JOIN OPEN_COURSE o ON o.MEMBER_NUMBER = m.MEMBER_NUMBER
+					JOIN COURSE c ON c.COURSE_ID = o.COURSE_ID
+					<where>
+						<if test="courseName != null">
+							and c.COURSE_NAME LIKE '%${courseName}%'
+						</if>
+						<if test="courseId != null">
+							and c.COURSE_ID LIKE upper('%${courseId}%')
+						</if>
+						<if test="profName != null">
+							and m.MEMBER_NAME LIKE '%${profName}%'
+						</if>
+						<if test="semester != null">
+							and o.OPEN_SEMESTER = #{semester}  
+						</if>
+					</where>
+					ORDER BY COURSE_ID ASC
+				) SUB
+			)
+		<if test="pageNum != null">
+		WHERE rn <![CDATA[ >= ]]> 12*(${pageNum}-1)+1
+		 and rn <![CDATA[ <= ]]> 12*${pageNum}
+		</if>
+	</select>
+</mapper>

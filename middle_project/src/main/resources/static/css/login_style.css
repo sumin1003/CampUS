@@ -1,114 +1,136 @@
 @charset "UTF-8";
+
+/* 로그인 페이지 스타일 */
 .auth-links {
-  	  display: flex;
-  	  justify-content: center;
-	  text-align: center;
-	  margin-top: 1.5rem;
-	  font-size: 0.875rem;
-	}
-	
-    .login-container {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #5b7cfa 0%, #7c9aff 100%);
-      padding: 20px;
-    }
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
 
-    .login-card {
-      background: white;
-      border-radius: 16px;
-      padding: 40px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-    }
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #5b7cfa 0%, #7c9aff 100%);
+  padding: 20px;
+}
 
-    .login-header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
+.login-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
 
-    .login-logo {
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
 
-    .login-subtitle {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
+.login-logo {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
 
-    .kakao-login-btn {
-      width: 100%;
-      padding: 14px;
-      background: #FEE500;
-      color: #000000;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      transition: all 0.2s;
-      margin-bottom: 16px;
-    }
+.login-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
 
-    .kakao-login-btn:hover {
-      background: #FDD835;
-    }
+.kakao-login-btn {
+  width: 100%;
+  padding: 14px;
+  background: #FEE500;
+  color: #000000;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
 
-    .kakao-icon {
-      width: 24px;
-      height: 24px;
-    }
+.kakao-login-btn:hover {
+  background: #FDD835;
+}
 
-    .divider {
-      display: flex;
-      align-items: center;
-      margin: 24px 0;
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
+.kakao-icon {
+  width: 24px;
+  height: 24px;
+}
 
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 24px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
 
-    .divider span {
-      padding: 0 16px;
-    }
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
 
-    .admin-link {
-      text-align: center;
-      padding-top: 20px;
-      /* border-top: 1px solid var(--border); */
-    }
+.divider span {
+  padding: 0 16px;
+}
 
-    .admin-link a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 14px;
-    }
+.admin-link {
+  text-align: center;
+  padding-top: 20px;
+}
 
-    .admin-link a:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
+.admin-link a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+}
 
-    .btn-login {
-      width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      margin-top: 8px;
-    }
+.admin-link a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* login.jsp의 인라인 스타일 - 에러/성공 메시지 */
+.error-message {
+  background-color: #fee;
+  border: 1px solid #fcc;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  color: #c00;
+  text-align: center;
+}
+
+.success-message {
+  background-color: #efe;
+  border: 1px solid #cfc;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  color: #090;
+  text-align: center;
+}

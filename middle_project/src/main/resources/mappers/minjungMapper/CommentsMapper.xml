@@ -1,0 +1,75 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.minjung.repository.CommentsDAO">
+
+	<!-- 댓글 등록 -->
+	<insert id="insertComments"
+		parameterType="com.example.minjung.domain.CommentsVO">
+		INSERT INTO comments (
+		comments_id
+		,post_id
+		,comments_content
+		,comments_date
+		,member_number
+		)
+		VALUES (
+		SEQ_COMMENTS.nextval
+		, #{post_id}
+		, #{comments_content}
+		, SYSDATE
+		,
+		#{member_number}
+		)
+	</insert>
+
+	<!-- 특정 게시글의 댓글 목록 조회 (작성자 이름 포함) -->
+	<select id="getCommentsByPostId" parameterType="int"
+		resultType="com.example.minjung.domain.CommentsVO">
+		SELECT
+		c.comments_id
+		,c.post_id
+		,c.comments_content
+		,c.comments_date
+		,c.member_number
+		,m.member_name
+		FROM comments c
+		LEFT JOIN member m ON c.member_number = m.member_number
+		WHERE c.post_id = #{post_id}
+		ORDER BY c.comments_date ASC
+	</select>
+
+	<!-- 댓글 수정 -->
+	<update id="updateComments"
+		parameterType="com.example.minjung.domain.CommentsVO">
+		UPDATE comments
+		SET comments_content = #{comments_content}
+		WHERE comments_id = #{comments_id}
+	</update>
+
+	<!-- 댓글 삭제 -->
+	<delete id="deleteComments" parameterType="int">
+		DELETE FROM comments
+		WHERE comments_id = #{comments_id}
+	</delete>
+
+	<!-- 댓글 상세 조회 -->
+	<select id="getCommentsById" parameterType="int"
+		resultType="com.example.minjung.domain.CommentsVO">
+		SELECT
+		c.*
+		,m.member_name
+		FROM comments c
+		LEFT JOIN member m ON c.member_number = m.member_number
+		WHERE c.comments_id = #{comments_id}
+	</select>
+
+	<!-- 게시글의 댓글 개수 조회 -->
+	<select id="getCommentsCount" parameterType="int"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM comments
+		WHERE post_id = #{post_id}
+	</select>
+
+</mapper>

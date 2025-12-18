@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mappers.joohyunMapper.MemberMapper">
+
+	<!-- 0. 멤버 기본 컬럼 -->
+	<sql id="memberColumns">
+		MEMBER_NUMBER, MEMBER_ID, MEMBER_PASSWORD, MEMBER_NAME,
+		MEMBER_EMAIL, MEMBER_PHONE, MEMBER_ROLE, SNS_ID,
+		MAJOR_ID,
+		MEMBER_CONDITION, MEMBER_AY, MEMBER_CREDIT, MEMBER_MENTOR
+	</sql>
+
+	<!-- 1. 로그인 아이디로 조회 -->
+	<select id="findByMemberId"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_ID = #{memberId}
+	</select>
+
+	<!-- 2. 회원번호로 조회 -->
+	<select id="findByMemberNumber"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_NUMBER = #{memberNumber}
+	</select>
+
+	<!-- 3. 이메일로 조회 -->
+	<select id="findByMemberEmail"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE MEMBER_EMAIL = #{memberEmail}
+	</select>
+
+	<!-- 4. SNS ID로 조회 -->
+	<select id="findBySnsId"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT
+		<include refid="memberColumns" />
+		FROM MEMBER
+		WHERE SNS_ID = #{snsId}
+	</select>
+
+	<!-- 5. 새로운 회원 등록 -->
+	<insert id="save">
+		INSERT INTO MEMBER (
+		MEMBER_NUMBER, MEMBER_NAME,
+		MEMBER_ROLE,
+		MAJOR_ID, MEMBER_CONDITION, MEMBER_AY, MEMBER_CREDIT
+		)
+		VALUES (
+		#{member_number}, #{member_name}, #{member_role},
+		#{major_id},
+		#{member_condition}, #{member_ay}, #{member_credit}
+		)
+	</insert>
+
+	<!-- 6. 재가입 정보 업데이트 -->
+	<update id="updateNewMemberInfo">
+		UPDATE MEMBER
+		SET
+		MEMBER_ID = #{member_id},
+		MEMBER_PASSWORD = #{member_password},
+		MEMBER_EMAIL = #{member_email},
+		MEMBER_PHONE = #{member_phone},
+		MEMBER_CONDITION = #{member_condition}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 7. 일반 로그인 정보 업데이트 -->
+	<update id="updateLoginInfo">
+		UPDATE MEMBER
+		SET
+		<if test="member_email != null and member_email != ''">
+			MEMBER_EMAIL = #{member_email}
+		</if>
+		<if test="member_phone != null and member_phone != ''">
+			, MEMBER_PHONE = #{member_phone}
+		</if>
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 8. 비밀번호 업데이트 -->
+	<update id="updatePassword">
+		UPDATE MEMBER
+		SET MEMBER_PASSWORD = #{member_password}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 9. SNS 연동 업데이트 -->
+	<update id="updateSnsInfo">
+		UPDATE MEMBER
+		SET
+		SNS_ID = #{sns_id}
+		<if test="member_email != null and member_email != ''">
+			, MEMBER_EMAIL = #{member_email}
+		</if>
+		<if test="member_phone != null and member_phone != ''">
+			, MEMBER_PHONE = #{member_phone}
+		</if>
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 10. SNS ID 연동/해제 -->
+	<update id="updateSnsId">
+		UPDATE MEMBER
+		SET SNS_ID = #{snsId}
+		WHERE MEMBER_NUMBER
+		= #{memberNumber}
+	</update>
+
+	<!-- 11. 회원 전체 정보 업데이트 -->
+	<update id="update">
+		UPDATE MEMBER
+		SET
+		MEMBER_ID = #{member_id},
+		MEMBER_PASSWORD = #{member_password},
+		MEMBER_NAME = #{member_name},
+		MEMBER_EMAIL = #{member_email},
+		MEMBER_PHONE = #{member_phone},
+		MEMBER_ROLE = #{member_role},
+		SNS_ID = #{sns_id},
+		MAJOR_ID =
+		#{major_id},
+		MEMBER_CONDITION = #{member_condition},
+		MEMBER_AY =
+		#{member_ay},
+		MEMBER_CREDIT = #{member_credit},
+		MEMBER_MENTOR =
+		#{member_mentor}
+		WHERE MEMBER_NUMBER = #{member_number}
+	</update>
+
+	<!-- 12. 회원 탈퇴 (소프트 삭제) -->
+	<update id="withdrawMember">
+		UPDATE MEMBER
+		SET
+		MEMBER_CONDITION = 'DELETED',
+		MEMBER_ID = MEMBER_ID || '_DEL_' ||
+		TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_EMAIL = MEMBER_EMAIL ||
+		'_DEL_' ||
+		TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_PHONE =
+		MEMBER_PHONE || '_DEL_' || TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		MEMBER_PASSWORD = NULL,
+		SNS_ID = NULL
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</update>
+
+	<!-- 13. 멘토-멘티 관계 해제 -->
+	<update id="clearMentorRelations">
+		UPDATE MEMBER
+		SET MEMBER_MENTOR = NULL
+		WHERE
+		MEMBER_MENTOR = #{memberNumber}
+	</update>
+
+	<!-- 14. 회원 완전 삭제 -->
+	<delete id="delete">
+		DELETE FROM MEMBER
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</delete>
+
+	<!-- 15. 회원번호로 작성한 게시글 전체 삭제 -->
+	<delete id="deletePostsByMemberNumber">
+		DELETE FROM POST
+		WHERE MEMBER_NUMBER = #{memberNumber}
+	</delete>
+
+	<!-- 16. 회원번호로 작성한 댓글 전체 삭제 -->
+	<delete id="deleteCommentsByMemberNumber"
+		parameterType="Integer">
+		DELETE FROM COMMENTS
+		WHERE MEMBER_NUMBER =
+		#{memberNumber}
+	</delete>
+
+	<!-- 내 활동 -->
+	<!-- 게시글 단일 조회 -->
+	<select id="findPostById" parameterType="Integer"
+		resultType="com.example.joohyun.domain.PostVO">
+		SELECT
+		POST_ID,
+		POST_NICKNAME,
+		POST_CATEGORY,
+		POST_TITLE,
+		POST_CONTENT,
+		POST_DATE,
+		POST_LIKE,
+		POST_VIEW,
+		POST_REPORT,
+		MEMBER_NUMBER
+		FROM POST
+		WHERE POST_ID = #{postId}
+	</select>
+
+	<!-- 17. 게시글 단일 삭제 -->
+	<delete id="deletePostById" parameterType="Integer">
+		DELETE FROM POST
+		WHERE
+		POST_ID = #{postId}
+	</delete>
+
+
+	<!-- 18. 게시글 다중 삭제 -->
+	<delete id="deleteSelectedPosts" parameterType="list">
+		DELETE FROM POST
+		WHERE POST_ID IN
+		<foreach item="id" collection="list" open="(" separator=","
+			close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<!-- 19. 내가 작성한 게시글 목록 조회 -->
+	<select id="getMyPosts" parameterType="Integer" resultType="map">
+		SELECT
+		P.POST_ID,
+		P.POST_TITLE,
+		P.POST_DATE,
+		P.POST_CATEGORY,
+		P.POST_VIEW,
+		P.POST_LIKE,
+		P.POST_REPORT
+		FROM POST P
+		WHERE P.MEMBER_NUMBER =
+		#{memberNumber}
+		ORDER BY P.POST_DATE DESC
+	</select>
+
+
+	<!-- 20. 내가 작성한 댓글 목록 조회 -->
+	<select id="getMyComments" parameterType="Integer"
+		resultType="map">
+		SELECT
+		C.COMMENTS_ID,
+		C.COMMENTS_CONTENT,
+		C.COMMENTS_DATE,
+		C.POST_ID,
+		P.POST_TITLE,
+		P.POST_NICKNAME
+		FROM COMMENTS C
+		LEFT JOIN POST P
+		ON C.POST_ID = P.POST_ID
+		WHERE C.MEMBER_NUMBER = #{memberNumber}
+		ORDER
+		BY C.COMMENTS_DATE DESC
+	</select>
+
+	<!-- 19. 댓글 단일 조회 -->
+	<select id="findCommentById" parameterType="Integer"
+		resultType="com.example.joohyun.domain.CommentsVO">
+		SELECT
+		COMMENTS_ID,
+		POST_ID,
+		COMMENTS_CONTENT,
+		COMMENTS_DATE,
+		MEMBER_NUMBER
+		FROM COMMENTS
+		WHERE COMMENTS_ID = #{commentsId}
+	</select>
+
+
+	<!-- 21. 댓글 단일 삭제 -->
+	<delete id="deleteCommentById" parameterType="Integer">
+		DELETE FROM
+		COMMENTS
+		WHERE COMMENTS_ID = #{commentsId}
+	</delete>
+
+
+	<!-- 22. 댓글 다중 삭제 -->
+	<delete id="deleteSelectedComments" parameterType="list">
+		DELETE FROM COMMENTS
+		WHERE COMMENTS_ID IN
+		<foreach item="id" collection="list" open="(" separator=","
+			close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+	<!-- 비밀번호 찾기 12/16 -->
+
+	<!-- 아이디 + 이메일 동시에 일치하는 회원만 조회 -->
+	<select id="findByIdAndEmail"
+		resultType="com.example.joohyun.domain.MemberVO">
+		SELECT *
+		FROM MEMBER
+		WHERE MEMBER_ID = #{memberId}
+		AND MEMBER_EMAIL = #{email}
+	</select>
+
+	<!-- 인증번호 생성 -->
+	<insert id="insertCode">
+		INSERT INTO PASSWORD_RESET
+		VALUES (#{memberId},
+		#{code}, SYSDATE + (10/1440))
+	</insert>
+
+	<!-- 기존 인증번호 제거 -->
+	<delete id="deleteOld">
+		DELETE FROM PASSWORD_RESET WHERE MEMBER_ID =
+		#{memberId}
+	</delete>
+
+	<!-- 인증번호 검증 -->
+	<select id="checkCode" resultType="Integer">
+		SELECT COUNT(*)
+		FROM
+		PASSWORD_RESET
+		WHERE MEMBER_ID = #{memberId}
+		AND AUTH_CODE = #{code}
+		AND
+		EXPIRE_TIME > SYSDATE
+	</select>
+
+	<!-- 비밀번호 변경 -->
+	<update id="updatePasswordByMemberId">
+		UPDATE MEMBER
+		SET MEMBER_PASSWORD = #{password}
+		WHERE MEMBER_ID = #{memberId}
+	</update>
+	
+	<!-- 교수 로그인시 헤더에 학과명 보이기 -->
+	<select id="selectMajorNameByMemberNumber" resultType="String">
+        SELECT mj.major_name
+        FROM member m
+        JOIN major mj ON m.major_id = mj.major_id
+        WHERE m.member_number = #{memberNumber}
+    </select>
+
+</mapper>

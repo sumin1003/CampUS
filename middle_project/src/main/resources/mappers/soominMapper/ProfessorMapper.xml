@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.soomin.repository.ProfessorDashboardRepository">
+		<!-- 담당강의와 수강학생은 2025-2학기 기준 // 지도학생은 MEMBER_CONDITION 'j' 재학 기준으로 데이터를 가져왔음 -->
+     <select id='ProfDashboardList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'> 
+     	SELECT
+	    (
+	        SELECT COUNT(OC.COURSE_ID)
+	        FROM OPEN_COURSE OC
+	        WHERE OC.MEMBER_NUMBER = #{memberNumber,jdbcType=NUMERIC} AND OC.OPEN_SEMESTER = '2025-2'
+	    ) AS totalCourses,
+	    (
+	        SELECT COUNT(E.MEMBER_NUMBER)
+	        FROM ENROLLMENT E
+	        JOIN OPEN_COURSE OC ON E.OPEN_ID = OC.OPEN_ID
+	        WHERE OC.MEMBER_NUMBER = #{memberNumber,jdbcType=NUMERIC} AND OC.OPEN_SEMESTER = '2025-2'
+	    ) AS totalStudents,
+	    (
+	        SELECT COUNT(M.MEMBER_NUMBER)
+	        FROM MEMBER M 
+	        WHERE M.MEMBER_MENTOR = #{memberNumber,jdbcType=NUMERIC}
+	          AND LOWER(M.MEMBER_ROLE) = 'student' 
+	    ) AS totalAdvisees
+		FROM DUAL
+	</select>
+	<select id='AssignedCoursesList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'> 
+     	SELECT 
+		    OC.OPEN_ID openId,
+		    C.COURSE_ID courseId,
+		    C.COURSE_NAME courseName,
+		    C.MAJOR_CORE majorCore,
+		    OC.OPEN_TIME openTime,
+		    OC.OPEN_DATE openDate,
+		    OC.OPEN_SEMESTER openSemester,
+		    (SELECT COUNT(E.ENROLL_ID) FROM ENROLLMENT E WHERE E.OPEN_ID = OC.OPEN_ID) enrolledCount
+		FROM 
+		    OPEN_COURSE OC
+		JOIN 
+		    COURSE C ON OC.COURSE_ID = C.COURSE_ID
+		WHERE 
+		    OC.MEMBER_NUMBER = #{memberNumber, jdbcType=NUMERIC} AND OC.OPEN_SEMESTER = '2025-2'
+		    ORDER BY 
+		    OC.OPEN_SEMESTER DESC, C.COURSE_NAME
+	</select>
+	
+	<select id="getAllAssignedSemesters" parameterType="Integer" resultType="String">
+    	SELECT DISTINCT 
+	        OPEN_SEMESTER
+	    FROM 
+	        OPEN_COURSE
+	    WHERE 
+	        MEMBER_NUMBER = #{memberNumber}
+	    ORDER BY 
+	        OPEN_SEMESTER DESC
+	</select>
+	
+	<resultMap id="StudentsScoreResultMap" type="com.example.soomin.domain.ProfessorDashboardVO">
+      	<id column="attendId" property="attendId"/>
+	    <result column="enrollId" property="enrollId"/>
+	    <result column="attendDate" property="attendDate"/>
+	    <result column="attendCondition" property="attendCondition"/>
+	    <result column="attendAccept" property="attendAccept"/>
+	    <result column="attendReason" property="attendReason"/>
+	    <result column="fileOriginName" property="fileOriginName"/>
+	    <result column="memberName" property="memberName"/>
+	    <result column="memberNumber" property="memberNumber"/>
+	    <result column="majorName" property="majorName"/>
+	    <result column="courseName" property="courseName"/>
+	</resultMap>
+    
+    <select id='studentsList' parameterType="Integer" resultMap='StudentsScoreResultMap'> 
+     	SELECT 
+		    m.member_number AS memberNumber,    
+		    m.member_name AS memberName,
+		    e.enroll_id AS enrollId,
+		    e.enroll_final_test AS finalTest,
+		    e.enroll_mid_test AS midTest,
+		    e.enroll_task AS task
+		FROM 
+		    MEMBER m
+		JOIN 
+		    ENROLLMENT e 
+		    ON m.member_number = e.member_number
+		JOIN
+		    OPEN_COURSE oc
+		    ON e.open_id = oc.open_id
+		WHERE 
+		    e.open_id = #{openId} 
+
+		ORDER BY 
+		    m.member_number ASC
+	</select>
+	
+	<insert id="saveAttendance" parameterType="com.example.soomin.domain.ProfessorDashboardVO">
+    INSERT INTO ATTENDANCE(
+        ATTEND_ID,
+        ENROLL_ID,
+        ATTEND_DATE,
+        ATTEND_CONDITION,
+        ATTEND_ACCEPT
+    ) VALUES (
+        SEQ_ATTENDANCE.NEXTVAL,
+        #{enrollId, jdbcType=NUMERIC},
+        TO_DATE(#{attendDate}, 'YYYY.MM.DD'),
+        #{attendCondition},
+        'N'
+    )
+	</insert>
+	
+	<update id="saveScoreList" parameterType="com.example.soomin.domain.ProfessorDashboardVO">
+	    UPDATE ENROLLMENT
+	    SET
+	        ENROLL_MID_TEST = #{midTest, jdbcType=NUMERIC},
+	        ENROLL_FINAL_TEST = #{finalTest, jdbcType=NUMERIC},
+	        ENROLL_TASK = #{task, jdbcType=NUMERIC},
+	
+	        ENROLL_GRADE = #{enrollGrade}
+	    WHERE
+	        ENROLL_ID = #{enrollId}
+	</update>
+	<select id='attendStuList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'> 
+     	select
+		        a.ATTEND_ID				attendId,
+		        a.ENROLL_ID				enrollId,
+		        TO_CHAR(a.ATTEND_DATE, 'YYYY.MM.DD') attendDate,
+		        a.ATTEND_CONDITION		attendCondition,
+		        a.ATTEND_ACCEPT			attendAccept,
+		        af.ATTEND_FILE_REASON	attendReason,
+		        af.ATTEND_FILE_ORIGIN	fileOriginName,
+		        m.MEMBER_NAME			memberName,
+		        m.MEMBER_NUMBER			memberNumber,
+		        mj.MAJOR_NAME			majorName,
+		        c.COURSE_NAME			courseName
+		from  ATTENDANCE a inner join ATTEND_FILE af
+		on a.ATTEND_ID=af.ATTEND_ID
+		join ENROLLMENT e
+		on a.ENROLL_ID=e.ENROLL_ID
+		join OPEN_COURSE oc
+		on e.OPEN_ID=oc.OPEN_ID
+		join COURSE c
+        on oc.COURSE_ID = c.COURSE_ID 
+		join MEMBER m
+		on e.MEMBER_NUMBER=m.MEMBER_NUMBER
+		join MAJOR mj
+		on m.MAJOR_ID=mj.MAJOR_ID
+		where a.ATTEND_ACCEPT='WP' and oc.MEMBER_NUMBER=#{memberNumber}
+	</select>
+	<update id='attendAccept' parameterType='com.example.soomin.domain.AttendanceFileVO'>
+		UPDATE attendance
+		SET attend_accept=#{attendAccept}
+		WHERE attend_id=#{attendId}
+	</update>
+	<select id='mentorStuList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
+		SELECT 
+		    m.MEMBER_NUMBER		memberNumber,
+		    m.MEMBER_NAME		memberName,
+		    ma.MAJOR_NAME		majorName,
+		    m.MEMBER_AY			memberAY,
+		    (EXTRACT(YEAR FROM SYSDATE) - TO_NUMBER(m.MEMBER_AY) + 1) AS currentYear,
+		    m.MEMBER_EMAIL		memberEmail,
+		    m.MEMBER_PHONE		memberPhone,
+		    m.MEMBER_CONDITION	memberCondition,
+		    NVL((
+	            SELECT SUM(c.COURSE_CREDIT)
+	            FROM ENROLLMENT e
+	            JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+	            JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+	            WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
+	              AND oc.OPEN_SEMESTER = '2025-2'
+	        		), 0)	memberCredit,
+
+       	 	NVL((
+            SELECT SUM(
+                CASE e.ENROLL_GRADE
+                    WHEN 'A+' THEN 4.5
+                    WHEN 'A0' THEN 4.0
+                    WHEN 'B+' THEN 3.5
+                    WHEN 'B0' THEN 3.0
+                    WHEN 'C+' THEN 2.5
+                    WHEN 'C0' THEN 2.0
+                    WHEN 'D+' THEN 1.5
+                    WHEN 'D0' THEN 1.0
+                    WHEN 'F'  THEN 0
+                END * c.COURSE_CREDIT
+            )
+            FROM ENROLLMENT e
+		    JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		    JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+		    WHERE e.MEMBER_NUMBER = m.MEMBER_NUMBER
+		        AND oc.OPEN_SEMESTER = '2025-2'
+		        AND e.ENROLL_GRADE IS NOT NULL
+		), 0) totalGradePoint
+		FROM MEMBER m
+		JOIN MAJOR ma ON m.MAJOR_ID = ma.MAJOR_ID
+		WHERE m.MEMBER_MENTOR = #{memberNumber}
+		  AND LOWER(m.MEMBER_ROLE) = 'student'
+		ORDER BY m.MEMBER_NUMBER
+	</select>
+	<select id='enrollGradeList' parameterType="Integer" resultType='com.example.soomin.domain.ProfessorDashboardVO'>
+		SELECT 
+		    e.MEMBER_NUMBER		memberNumber,
+		    c.COURSE_NAME		courseName,
+		    e.ENROLL_GRADE		enrollGrade
+		FROM ENROLLMENT e
+		JOIN OPEN_COURSE oc ON e.OPEN_ID = oc.OPEN_ID
+		JOIN COURSE c ON oc.COURSE_ID = c.COURSE_ID
+		WHERE e.MEMBER_NUMBER IN (
+		    SELECT MEMBER_NUMBER
+		    FROM MEMBER
+		    WHERE MEMBER_MENTOR =	#{memberNumber}
+		      AND LOWER(MEMBER_ROLE) = 'student'
+		)
+		AND oc.OPEN_SEMESTER = '2025-2'
+		ORDER BY e.MEMBER_NUMBER, c.COURSE_NAME
+	</select>
+	<select id="getAttendanceDetailsForAdmin"
+        parameterType="int"
+        resultType="com.example.soomin.domain.AttendanceVO">
+
+	   SELECT
+	       T1.ATTEND_ID        AS attendId,
+	       T1.ATTEND_DATE      AS attendDate,
+	       T4.MEMBER_NAME      AS memberName,
+	       T5.COURSE_NAME      AS courseName,
+	       T1.ATTEND_ACCEPT    AS attendAccept
+	   FROM ATTENDANCE T1
+	   JOIN ENROLLMENT T2 ON T1.ENROLL_ID = T2.ENROLL_ID
+	   JOIN OPEN_COURSE T3 ON T2.OPEN_ID = T3.OPEN_ID
+	   JOIN MEMBER T4 ON T2.MEMBER_NUMBER = T4.MEMBER_NUMBER
+	   JOIN COURSE T5 ON T3.COURSE_ID = T5.COURSE_ID
+	   WHERE T1.ATTEND_ID = #{attendId}
+
+	</select>
+	
+</mapper>
